@@ -27,6 +27,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+~$*
 
 # Ignore other unrelated VSK projects in root workspace
 vsk_attendance_backend/
