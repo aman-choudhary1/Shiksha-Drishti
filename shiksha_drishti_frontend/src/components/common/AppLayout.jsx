@@ -641,6 +641,10 @@ export default function AppLayout() {
             </Box>
           </Box>
 
+          {/* Page-specific actions: a page can portal its buttons here
+              (State Overview puts Filters / Reports / TV Kiosk here). */}
+          <Box id="sd-header-slot" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mr: { xs: 0.5, sm: 1 }, '&:empty': { display: 'none' } }} />
+
           {/* Right Controls */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Tooltip title="Help & Guide">

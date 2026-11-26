@@ -29,8 +29,23 @@ app.use(helmet({
 }));
 
 // CORS
+// CORS_ORIGIN may list several origins, comma-separated. In development any
+// localhost / 127.0.0.1 port is also accepted, because Vite moves to 5174,
+// 5175 ... when 5173 is already taken by another app. Production allows only
+// the listed origins.
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
+const isDevCors = process.env.NODE_ENV !== 'production';
+const LOCAL_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin(origin, callback) {
+    // No Origin header: same-origin requests, curl, mobile apps.
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || (isDevCors && LOCAL_DEV_ORIGIN.test(origin))) {
+      return callback(null, true);
+    }
+    return callback(null, false); // browser blocks it; no CORS headers sent
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,

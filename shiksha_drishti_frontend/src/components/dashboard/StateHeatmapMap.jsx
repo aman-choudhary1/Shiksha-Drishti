@@ -216,6 +216,7 @@ export default function StateHeatmapMap({
   onSelectDistrict = () => {},
   loading = false,
   showRankingsAtBottom = false,
+  compact = false, // home screen: map only, fits beside the KPI cards
 }) {
   const [geoFeatures, setGeoFeatures] = useState([]);
   const [metricMode, setMetricMode] = useState('avg_score'); // 'avg_score', 'pass_rate', 'high_achievers', 'remedial'
@@ -442,10 +443,14 @@ export default function StateHeatmapMap({
   return (
     <Card
       elevation={0}
+      className={compact ? 'sdx-map-compact' : undefined}
       sx={{
-        p: { xs: 1.75, sm: 2.75 },
-        mb: 3,
-        borderRadius: 1.5,
+        p: compact ? { xs: 1.5, sm: 2 } : { xs: 1.75, sm: 2.75 },
+        mb: compact ? 0 : 3,
+        height: compact ? '100%' : undefined,
+        display: compact ? 'flex' : undefined,
+        flexDirection: compact ? 'column' : undefined,
+        borderRadius: compact ? '20px' : 1.5,
         background: '#ffffff',
         border: '1px solid #e2e8f0',
         boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 24px -5px rgba(15, 23, 42, 0.04)',
@@ -457,9 +462,9 @@ export default function StateHeatmapMap({
         flexWrap: 'wrap',
         justifyContent: 'space-between',
         alignItems: 'center',
-        mb: 2.5,
-        gap: 2,
-        pb: 2,
+        mb: compact ? 1.5 : 2.5,
+        gap: compact ? 1.25 : 2,
+        pb: compact ? 1.25 : 2,
         borderBottom: '1px solid #f1f5f9',
       }}>
         {/* Left: Branding & Status */}
@@ -528,10 +533,10 @@ export default function StateHeatmapMap({
           flexWrap: 'wrap'
         }}>
           {[
-            { id: 'avg_score', label: 'Average Score', icon: <BarChart2 size={13} /> },
-            { id: 'pass_rate', label: 'Pass Rate %', icon: <CheckCircle2 size={13} /> },
-            { id: 'high_achievers', label: 'High Achievers (≥70%)', icon: <Award size={13} /> },
-            { id: 'remedial', label: 'Remedial (<40%)', icon: <AlertTriangle size={13} /> },
+            { id: 'avg_score', short: 'Avg score', label: 'Average Score', icon: <BarChart2 size={13} /> },
+            { id: 'pass_rate', short: 'Pass %', label: 'Pass Rate %', icon: <CheckCircle2 size={13} /> },
+            { id: 'high_achievers', short: '≥70%', label: 'High Achievers (≥70%)', icon: <Award size={13} /> },
+            { id: 'remedial', short: '<40%', label: 'Remedial (<40%)', icon: <AlertTriangle size={13} /> },
           ].map(btn => {
             const active = metricMode === btn.id;
             return (
@@ -556,8 +561,9 @@ export default function StateHeatmapMap({
                     color: '#0f172a',
                   }
                 }}
+                title={btn.label}
               >
-                {btn.label}
+                {compact ? btn.short : btn.label}
               </Button>
             );
           })}
@@ -589,7 +595,12 @@ export default function StateHeatmapMap({
       {/* ── Main GIS Cockpit: 2-Column Responsive Layout ── */}
       <Box sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', lg: '1fr 380px', xl: '1fr 420px' },
+        gridTemplateColumns: compact
+          ? { xs: '1fr', xl: 'minmax(0, 1fr) 300px' }
+          : { xs: '1fr', lg: '1fr 380px', xl: '1fr 420px' },
+        flex: compact ? 1 : undefined,
+        gridTemplateRows: compact ? 'minmax(0, 1fr)' : undefined,
+        minHeight: 0,
         gap: 2.5,
         alignItems: 'stretch',
         width: '100%',
@@ -598,6 +609,7 @@ export default function StateHeatmapMap({
         {/* ── Column 1: Interactive SVG Cartography Canvas ── */}
         <Box
           ref={mapCanvasRef}
+          className={compact ? 'sdx-map-canvas' : undefined}
           sx={{
             position: 'relative',
             borderRadius: 1.5,
@@ -609,7 +621,8 @@ export default function StateHeatmapMap({
             background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
             border: '1px solid #e2e8f0',
             boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.02)',
-            minHeight: { xs: 480, md: 580, lg: 640 },
+            minHeight: compact ? { xs: 420, lg: 0 } : { xs: 480, md: 580, lg: 640 },
+            height: compact ? '100%' : undefined,
             width: '100%',
             overflow: 'hidden',
             boxSizing: 'border-box',
@@ -627,9 +640,11 @@ export default function StateHeatmapMap({
                 CHHATTISGARH STATE GIS • 33 DISTRICTS
               </Typography>
             </Box>
+            {!compact && (
             <Typography sx={{ fontSize: '0.62rem', fontWeight: 600, color: '#94a3b8', fontFamily: 'monospace' }}>
               LAT 17.7°–24.2° N | LON 80.0°–84.8° E • DATUM WGS-84
             </Typography>
+            )}
           </Box>
 
           {/* Top-Right: Zoom & Pan HUD Controls */}
@@ -694,8 +709,8 @@ export default function StateHeatmapMap({
             viewBox={`0 0 ${mapWidth} ${mapHeight}`}
             style={{
               width: '100%',
-              height: 'auto',
-              maxHeight: '640px',
+              height: compact ? '100%' : 'auto',
+              maxHeight: compact ? '100%' : '640px',
               display: 'block',
             }}
           >
@@ -1031,14 +1046,17 @@ export default function StateHeatmapMap({
           )}
         </Box>
 
-        {/* ── Column 2: GIS Telemetry & District Intelligence Dossier ── */}
-        <Box sx={{
+        {/* ── Column 2: GIS Telemetry & District Intelligence Dossier ──
+             compact (home): only on wide screens, scrolling inside its own box */}
+        <Box className={compact ? 'sdx-map-rail' : undefined} sx={{
           background: '#ffffff',
-          borderRadius: 1.5,
+          borderRadius: compact ? '16px' : 1.5,
           border: '1px solid #e2e8f0',
           boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
           p: { xs: 2, sm: 2.25 },
-          display: 'flex',
+          minHeight: 0,
+          overflowY: compact ? 'auto' : undefined,
+          display: compact ? { xs: 'none', xl: 'flex' } : 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
         }}>

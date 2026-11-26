@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   Box, Typography, Grid, Card, CardContent, Chip, CircularProgress,
@@ -28,6 +29,7 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, AreaChart, Area,
 } from 'recharts';
 import { stateApi } from '../../services/api';
+import { StateHero, CountUpValue, HomeToolbar } from './stateUi';
 import AdminStudentPerformance from './AdminStudentPerformance';
 import StateHeatmapMap, { DistrictRankingsCard } from './StateHeatmapMap';
 import SubjectTrendAnalysis from './SubjectTrendAnalysis';
@@ -120,6 +122,10 @@ function CustomLightTooltip({ active, payload, label }) {
   );
 }
 
+// KPI card, refreshed look (StateDashboardV2.css .sdx-kpi) with the liquid
+// wave behind it (index.css .liquid-wave). When the metric is a share,
+// `progress` (0-100) sets both the thin bar and the water level, so the card
+// fills as high as its percentage; otherwise `waveTop` sets a fixed level.
 function StateKpiCard({
   label,
   value,
@@ -131,220 +137,44 @@ function StateKpiCard({
   icon,
   badge,
   onClick,
-  actionText,
-  delay = 0,
+  progress,
 }) {
-  const gTo = gradientTo || color;
+  const hasBar = typeof progress === 'number' && Number.isFinite(progress);
+  // Keep a little water even at 0% and a little air even at 100%, so the wave stays visible.
+  const waterTop = hasBar ? `${100 - Math.max(8, Math.min(92, progress))}%` : waveTop;
   return (
     <motion.div
       variants={kpiCardVariants}
-      whileHover={{ y: -5, transition: { duration: 0.2, ease: 'easeOut' } }}
-      whileTap={{ scale: 0.98 }}
-      style={{
-        height: '100%',
-        width: '100%',
-        minWidth: 0,
-        maxWidth: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        boxSizing: 'border-box',
-      }}
+      whileTap={onClick ? { scale: 0.985 } : undefined}
+      style={{ height: '100%', width: '100%', minWidth: 0 }}
     >
-      <Card
-        elevation={0}
+      <div
+        className={`sdx-kpi ${onClick ? 'clickable' : ''}`}
+        style={{ '--c': color, '--c2': gradientTo || color }}
         onClick={onClick}
+        onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
         role={onClick ? 'button' : undefined}
         tabIndex={onClick ? 0 : undefined}
-        className="metric-card-modern"
-        sx={{
-          p: 0,
-          width: '100%',
-          maxWidth: '100%',
-          minWidth: 0,
-          boxSizing: 'border-box',
-          borderRadius: 1.5,
-          border: '1px solid #e2e8f0',
-          background: '#ffffff',
-          boxShadow: '0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.02)',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'relative',
-          overflow: 'hidden',
-          cursor: onClick ? 'pointer' : 'default',
-          transition: 'all 0.28s cubic-bezier(0.4, 0, 0.2, 1)',
-          '&:hover': {
-            borderColor: `${color}66`,
-            boxShadow: `0 14px 28px -4px ${alpha(color, 0.22)}, 0 4px 12px rgba(15, 23, 42, 0.04)`,
-            '& .kpi-icon-glow': {
-              transform: 'scale(1.08)',
-              boxShadow: `0 4px 16px ${alpha(color, 0.35)}`,
-            },
-            '& .kpi-arrow': {
-              transform: 'translateX(3px)',
-              opacity: 1,
-            },
-            '& .liquid-wave': {
-              opacity: 0.26,
-              animationDuration: '2.2s',
-            },
-          },
-        }}
       >
-        {/* Top vibrant gradient stripe */}
-        <Box sx={{
-          position: 'absolute', top: 0, left: 0, right: 0,
-          height: 3.5, flexShrink: 0,
-          background: `linear-gradient(90deg, ${color}, ${gTo})`,
-          boxShadow: `0 1px 8px ${color}66`,
-          zIndex: 2,
-        }} />
-
-        {/* Liquid Wave Effect Container (Attendance Admin Dashboard signature) */}
-        <div className="liquid-wave-container">
-          <div
-            className={`liquid-wave liquid-wave-${waveColor}`}
-            style={{
-              top: waveTop,
-              backgroundColor: color,
-            }}
-          />
+        <div className="liquid-wave-container" aria-hidden="true">
+          <div className={`liquid-wave liquid-wave-${waveColor}`} style={{ top: waterTop, backgroundColor: color }} />
         </div>
-
-        {/* Card Content (Layered safely above moving water with zIndex 2) */}
-        <Box
-          className="metric-card-content"
-          sx={{
-            p: { xs: 1.75, sm: 2, md: 2.25 },
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            position: 'relative',
-            zIndex: 2,
-            minWidth: 0,
-            boxSizing: 'border-box',
-          }}
-        >
-          {/* Header Row: Title & Value on Left, Glowing Icon on Right */}
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.25, minWidth: 0, mb: 1.25 }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 0, flex: 1 }}>
-              <Typography sx={{
-                fontSize: '0.72rem',
-                fontWeight: 800,
-                color: '#64748b',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                lineHeight: 1.2,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}>
-                {label}
-              </Typography>
-
-              {/* Large Metric Number Display */}
-              <Typography sx={{
-                fontSize: { xs: '1.65rem', sm: '1.8rem', md: '1.95rem' },
-                fontWeight: 900,
-                color: '#0f172a',
-                lineHeight: 1.15,
-                letterSpacing: '-0.035em',
-                fontFamily: '"Plus Jakarta Sans", "Outfit", sans-serif',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}>
-                {value}
-              </Typography>
-            </Box>
-
-            {/* Glowing Icon Container (Attendance Dashboard signature) */}
-            <Box
-              className="kpi-icon-glow"
-              sx={{
-                width: 40, height: 40,
-                borderRadius: 1.5,
-                background: `linear-gradient(135deg, ${alpha(color, 0.16)} 0%, ${alpha(color, 0.06)} 100%)`,
-                border: `1px solid ${alpha(color, 0.3)}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: color,
-                flexShrink: 0,
-                boxShadow: `0 2px 10px ${alpha(color, 0.16)}`,
-                transition: 'all 0.25s ease',
-              }}
-            >
-              {icon}
-            </Box>
-          </Box>
-
-          {/* Context Breakdown Footer with Pill Badge & Arrow */}
-          <Box sx={{
-            mt: 'auto',
-            pt: 1.1,
-            borderTop: '1px dashed #e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 0.75,
-            minWidth: 0,
-          }}>
-            {/* Left Subtext with colored status dot */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, minWidth: 0, flex: 1, overflow: 'hidden' }}>
-              <Box sx={{
-                width: 6, height: 6,
-                borderRadius: '50%',
-                background: color,
-                boxShadow: `0 0 6px ${color}88`,
-                flexShrink: 0,
-              }} />
-              <Typography sx={{
-                fontSize: '0.71rem',
-                color: '#64748b',
-                fontWeight: 600,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}>
-                {sub}
-              </Typography>
-            </Box>
-
-            {/* Right Badge or Clickable Action Arrow */}
-            {badge && (
-              <Chip
-                label={badge}
-                size="small"
-                sx={{
-                  background: alpha(color, 0.1),
-                  color: color,
-                  fontWeight: 800,
-                  height: 20,
-                  borderRadius: 1.5,
-                  border: `1px solid ${alpha(color, 0.25)}`,
-                  fontSize: '0.63rem',
-                  px: 0.4,
-                  flexShrink: 0,
-                  letterSpacing: '0.02em',
-                }}
-              />
-            )}
-
-            {onClick && (
-              <KeyboardArrowRight
-                className="kpi-arrow"
-                sx={{
-                  fontSize: 16,
-                  color: color,
-                  opacity: 0.65,
-                  transition: 'all 0.2s ease',
-                  flexShrink: 0,
-                }}
-              />
-            )}
-          </Box>
-        </Box>
-      </Card>
+        <div className="sdx-kpi-top">
+          <span className="sdx-kpi-icon" aria-hidden="true">{icon}</span>
+          {badge && <span className="sdx-kpi-badge" title={String(badge)}>{badge}</span>}
+        </div>
+        <div className="sdx-kpi-label" title={String(label)}>{label}</div>
+        <div className="sdx-kpi-value"><CountUpValue value={value} /></div>
+        {hasBar && (
+          <div className="sdx-kpi-bar" aria-hidden="true">
+            <span style={{ width: `${Math.max(2, Math.min(100, progress))}%` }} />
+          </div>
+        )}
+        <div className="sdx-kpi-foot">
+          <span className="sdx-kpi-sub" title={typeof sub === 'string' ? sub : undefined}>{sub}</span>
+          {onClick && <span className="sdx-kpi-go" aria-hidden="true"><KeyboardArrowRight sx={{ fontSize: 18 }} /></span>}
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -1185,7 +1015,12 @@ export default function StateDashboard() {
   const [previewReportType, setPreviewReportType] = useState('executive-dossier');
 
   // Search & Multi-Dimension Filters
-  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(false);
+  // AppLayout's header slot: State Overview puts its toolbar buttons there.
+  const [headerSlot, setHeaderSlot] = useState(null);
+  useEffect(() => {
+    setHeaderSlot(document.getElementById('sd-header-slot'));
+  }, []);
   const [searchTerm, setSearchTerm]         = useState('');
   const [districtFilter, setDistrictFilter] = useState('ALL');
   const [classFilter, setClassFilter]       = useState('ALL');
@@ -2016,7 +1851,24 @@ export default function StateDashboard() {
       gap: 2,
       boxSizing: 'border-box',
     }}>
+      {/* ── State Overview: one slim toolbar while the filters are closed ── */}
+      {activeTab === 0 && !isFilterExpanded && (() => {
+        const toolbar = (
+          <HomeToolbar
+            inHeader={Boolean(headerSlot)}
+            session="2026-27"
+            activeFilters={activeFiltersCount}
+            onOpenFilters={() => setIsFilterExpanded(true)}
+            onTv={() => setIsTvKioskOpen(true)}
+            onReports={() => setActiveTab(11)}
+            onRefresh={fetchAll}
+          />
+        );
+        return headerSlot ? createPortal(toolbar, headerSlot) : toolbar;
+      })()}
+
       {/* ── State System Multi-Dimension Filter Bar (Top Position with Collapse/Expand) ─── */}
+      {(activeTab !== 0 || isFilterExpanded) && (
       <motion.div {...fadeUp}>
         <Card
           elevation={0}
@@ -2230,7 +2082,8 @@ export default function StateDashboard() {
             </Box>
           </Box>
 
-          {/* ── Active Section Breadcrumb & Status Indicator ── */}
+          {/* ── Active Section Breadcrumb & Status Indicator (not on the home tab) ── */}
+          {activeTab !== 0 && (
           <Box sx={{
             borderTop: '1px solid #f1f5f9',
             background: '#f8fafc',
@@ -2280,6 +2133,7 @@ export default function StateDashboard() {
               Use the left sidebar to navigate across all dashboard modules
             </Typography>
           </Box>
+          )}
 
           {/* Mini active filter summary chips row when collapsed */}
           {!isFilterExpanded && activeFiltersCount > 0 && (
@@ -2522,6 +2376,7 @@ export default function StateDashboard() {
           </Collapse>
         </Card>
       </motion.div>
+      )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
       {/* TAB 0: State Overview (Command Center) */}
@@ -2530,126 +2385,133 @@ export default function StateDashboard() {
         {activeTab === 0 && (
           <motion.div key="tab0" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
 
-            {/* ── Full-Width Responsive KPI Grid (Section-Wise: Only in State Overview) ── */}
-            <Box
-              component={motion.div}
-              variants={kpiGridVariants}
-              initial="hidden"
-              animate="show"
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                  md: 'repeat(3, minmax(0, 1fr))',
-                  xl: 'repeat(6, minmax(0, 1fr))',
-                },
-                gap: { xs: 1.5, sm: 2 },
-                width: '100%',
-                maxWidth: '100%',
-                minWidth: 0,
-                boxSizing: 'border-box',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Card 1: Total Schools */}
-              <StateKpiCard
-                label={districtFilter !== 'ALL' ? `${districtFilter} Schools` : 'Total Schools'}
-                value={(filteredKpis.total_schools || 0).toLocaleString('en-IN')}
-                sub={`${filteredKpis.total_blocks || 0} Blocks · ${filteredKpis.total_clusters || 0} Clusters`}
-                color="#0284c7"
-                gradientTo="#38bdf8"
-                waveColor="blue"
-                waveTop="25%"
-                icon={<School sx={{ fontSize: 22 }} />}
-                badge={districtFilter !== 'ALL' ? districtFilter : 'Infrastructure'}
-                delay={0}
-                onClick={() => setActiveTab(6)}
-              />
+            {/* ── Home: KPI cards on the left, map on the right, one screen ── */}
+            <Box className="sdx-home-split">
+              {/* KPI cards: 2 x 3 beside the map */}
+              <Box
+                component={motion.div}
+                className="sdx-home-kpis"
+                variants={kpiGridVariants}
+                initial="hidden"
+                animate="show"
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+                  gridAutoRows: '1fr',
+                  gap: { xs: 1.5, sm: 2 },
+                  width: '100%',
+                  maxWidth: '100%',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
+                  overflow: 'visible',
+                }}
+              >
+                {/* Card 1: Total Schools */}
+                <StateKpiCard
+                  label={districtFilter !== 'ALL' ? `${districtFilter} Schools` : 'Total Schools'}
+                  value={(filteredKpis.total_schools || 0).toLocaleString('en-IN')}
+                  sub={`${filteredKpis.total_blocks || 0} Blocks · ${filteredKpis.total_clusters || 0} Clusters`}
+                  color="#0284c7"
+                  gradientTo="#38bdf8"
+                  waveColor="blue"
+                  waveTop="25%"
+                  icon={<School sx={{ fontSize: 22 }} />}
+                  badge={districtFilter !== 'ALL' ? districtFilter : 'Infrastructure'}
+                  delay={0}
+                  onClick={() => setActiveTab(6)}
+                />
+  
+                {/* Card 2: Enrolled Students */}
+                <StateKpiCard
+                  label={districtFilter !== 'ALL' ? `${districtFilter} Students` : 'Enrolled Students'}
+                  value={(filteredKpis.total_students || 0).toLocaleString('en-IN')}
+                  sub={`♂ ${(filteredKpis.male_students || 0).toLocaleString('en-IN')} · ♀ ${(filteredKpis.female_students || 0).toLocaleString('en-IN')} (${filteredKpis.gender_ratio_girls_pct || 52}%)`}
+                  color="#8b5cf6"
+                  gradientTo="#a855f7"
+                  waveColor="purple"
+                  waveTop="20%"
+                  icon={<People sx={{ fontSize: 22 }} />}
+                  badge="Cohort"
+                  delay={1}
+                  onClick={() => setActiveTab(5)}
+                  progress={Number(filteredKpis.gender_ratio_girls_pct || 0)}
+                />
+  
+                {/* Card 3: Teaching Cadre */}
+                <StateKpiCard
+                  label={districtFilter !== 'ALL' ? `${districtFilter} Teachers` : 'Teaching Cadre'}
+                  value={(filteredKpis.total_teachers || 0).toLocaleString('en-IN')}
+                  sub={`${filteredKpis.assessment_compliance || 0}% Assessment Compliance`}
+                  color="#f59e0b"
+                  gradientTo="#fbbf24"
+                  waveColor="amber"
+                  waveTop="30%"
+                  icon={<AssignmentTurnedIn sx={{ fontSize: 22 }} />}
+                  badge="Faculty"
+                  delay={2}
+                  onClick={() => setActiveTab(10)}
+                  progress={Number(filteredKpis.assessment_compliance || 0)}
+                />
+  
+                {/* Card 4: Average Academic Score */}
+                <StateKpiCard
+                  label={districtFilter !== 'ALL' ? `${districtFilter} Avg Score` : 'State Avg Score'}
+                  value={`${filteredKpis.state_avg_score || 0}%`}
+                  sub={`Pass Rate: ${filteredKpis.pass_rate_pct || 0}% (≥40% marks)`}
+                  color="#10b981"
+                  gradientTo="#34d399"
+                  waveColor="green"
+                  waveTop={`calc(100% - ${Math.min(100, Math.max(15, filteredKpis.state_avg_score || 64))}%)`}
+                  icon={<TrendingUp sx={{ fontSize: 22 }} />}
+                  badge={filteredKpis.state_avg_score >= 75 ? 'Excellent' : filteredKpis.state_avg_score >= 60 ? 'Good' : 'Average'}
+                  delay={3}
+                  onClick={() => setActiveTab(0)}
+                  progress={Number(filteredKpis.state_avg_score || 0)}
+                />
+  
+                {/* Card 5: High Achievers */}
+                <StateKpiCard
+                  label="High Achievers"
+                  value={(filteredKpis.high_achievers_count || 0).toLocaleString('en-IN')}
+                  sub={`${filteredKpis.total_students > 0 ? Math.round((filteredKpis.high_achievers_count / filteredKpis.total_students) * 100) : 0}% of cohort scoring ≥70%`}
+                  color="#06b6d4"
+                  gradientTo="#22d3ee"
+                  waveColor="cyan"
+                  waveTop="45%"
+                  icon={<EmojiEvents sx={{ fontSize: 22 }} />}
+                  badge="≥70% Score"
+                  delay={4}
+                  onClick={() => { setActiveTab(0); setTierFilter('Excellent'); }}
+                  progress={filteredKpis.total_students > 0 ? (filteredKpis.high_achievers_count / filteredKpis.total_students) * 100 : 0}
+                />
+  
+                {/* Card 6: Remedial & Critical */}
+                <StateKpiCard
+                  label="Remedial Needs"
+                  value={(filteredKpis.remedial_count || 0).toLocaleString('en-IN')}
+                  sub={`${filteredKpis.critical_schools_count || 0} critical schools require action`}
+                  color="#ef4444"
+                  gradientTo="#f87171"
+                  waveColor="rose"
+                  waveTop="70%"
+                  icon={<Warning sx={{ fontSize: 22 }} />}
+                  badge="<40% Score"
+                  delay={5}
+                  onClick={() => { setActiveTab(0); setTierFilter('Needs Attention'); }}
+                  progress={filteredKpis.total_students > 0 ? (filteredKpis.remedial_count / filteredKpis.total_students) * 100 : 0}
+                />
+              </Box>
 
-              {/* Card 2: Enrolled Students */}
-              <StateKpiCard
-                label={districtFilter !== 'ALL' ? `${districtFilter} Students` : 'Enrolled Students'}
-                value={(filteredKpis.total_students || 0).toLocaleString('en-IN')}
-                sub={`♂ ${(filteredKpis.male_students || 0).toLocaleString('en-IN')} · ♀ ${(filteredKpis.female_students || 0).toLocaleString('en-IN')} (${filteredKpis.gender_ratio_girls_pct || 52}%)`}
-                color="#8b5cf6"
-                gradientTo="#a855f7"
-                waveColor="purple"
-                waveTop="20%"
-                icon={<People sx={{ fontSize: 22 }} />}
-                badge="Cohort"
-                delay={1}
-                onClick={() => setActiveTab(5)}
-              />
-
-              {/* Card 3: Teaching Cadre */}
-              <StateKpiCard
-                label={districtFilter !== 'ALL' ? `${districtFilter} Teachers` : 'Teaching Cadre'}
-                value={(filteredKpis.total_teachers || 0).toLocaleString('en-IN')}
-                sub={`${filteredKpis.assessment_compliance || 0}% Assessment Compliance`}
-                color="#f59e0b"
-                gradientTo="#fbbf24"
-                waveColor="amber"
-                waveTop="30%"
-                icon={<AssignmentTurnedIn sx={{ fontSize: 22 }} />}
-                badge="Faculty"
-                delay={2}
-                onClick={() => setActiveTab(10)}
-              />
-
-              {/* Card 4: Average Academic Score */}
-              <StateKpiCard
-                label={districtFilter !== 'ALL' ? `${districtFilter} Avg Score` : 'State Avg Score'}
-                value={`${filteredKpis.state_avg_score || 0}%`}
-                sub={`Pass Rate: ${filteredKpis.pass_rate_pct || 0}% (≥40% marks)`}
-                color="#10b981"
-                gradientTo="#34d399"
-                waveColor="green"
-                waveTop={`calc(100% - ${Math.min(100, Math.max(15, filteredKpis.state_avg_score || 64))}%)`}
-                icon={<TrendingUp sx={{ fontSize: 22 }} />}
-                badge={filteredKpis.state_avg_score >= 75 ? 'Excellent' : filteredKpis.state_avg_score >= 60 ? 'Good' : 'Average'}
-                delay={3}
-                onClick={() => setActiveTab(0)}
-              />
-
-              {/* Card 5: High Achievers */}
-              <StateKpiCard
-                label="High Achievers"
-                value={(filteredKpis.high_achievers_count || 0).toLocaleString('en-IN')}
-                sub={`${filteredKpis.total_students > 0 ? Math.round((filteredKpis.high_achievers_count / filteredKpis.total_students) * 100) : 0}% of cohort scoring ≥70%`}
-                color="#06b6d4"
-                gradientTo="#22d3ee"
-                waveColor="cyan"
-                waveTop="45%"
-                icon={<EmojiEvents sx={{ fontSize: 22 }} />}
-                badge="≥70% Score"
-                delay={4}
-                onClick={() => { setActiveTab(0); setTierFilter('Excellent'); }}
-              />
-
-              {/* Card 6: Remedial & Critical */}
-              <StateKpiCard
-                label="Remedial Needs"
-                value={(filteredKpis.remedial_count || 0).toLocaleString('en-IN')}
-                sub={`${filteredKpis.critical_schools_count || 0} critical schools require action`}
-                color="#ef4444"
-                gradientTo="#f87171"
-                waveColor="rose"
-                waveTop="70%"
-                icon={<Warning sx={{ fontSize: 22 }} />}
-                badge="<40% Score"
-                delay={5}
-                onClick={() => { setActiveTab(0); setTierFilter('Needs Attention'); }}
-              />
+              <Box className="sdx-home-map">
+                <StateHeatmapMap
+                  districtData={filteredDistricts || districts}
+                  selectedDistrict={districtFilter}
+                  onSelectDistrict={(dist) => setDistrictFilter(dist)}
+                  loading={loading}
+                  compact
+                />
+              </Box>
             </Box>
-
-            {/* ── State GIS 2D Vector Heatmap (Tier 1 Core Monitoring) ── */}
-            <StateHeatmapMap
-              districtData={filteredDistricts || districts}
-              selectedDistrict={districtFilter}
-              onSelectDistrict={(dist) => setDistrictFilter(dist)}
-              loading={loading}
-            />
 
             {/* Row 1: Grade Distribution & District Performance Chart */}
             <Box sx={{

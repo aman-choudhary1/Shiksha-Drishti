@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Question Bank Management Portal | VSK Shiksha Drishti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-icon">📚</div>
+        <div class="brand-titles">
+          <h1>Question Bank Management System</h1>
+          <p>Excel-Based Ingestion & Practice-Test Question Repository • VSK CG</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="dbHealthStatus" class="status-pill">
+          <span class="status-dot"></span>
+          <span>Connecting...</span>
+        </div>
+
+        <a href="/api/question-imports/template" class="btn btn-secondary" download title="Download official Excel template with sample questions">
+          📥 Download Template (.xlsx)
+        </a>
+
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <input 
+            type="password" 
+            id="adminApiKeyInput" 
+            class="form-control" 
+            style="width: 170px; padding: 7px 12px; font-size: 0.75rem;" 
+            placeholder="Admin API Key" 
+            value="vsk_admin_secret_key_2026"
+            title="Administrator API Key for secure imports and deletions"
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab-btn active" data-tab="tab-upload">
+        📤 Upload & Validate Excel
+      </button>
+      <button class="nav-tab-btn" data-tab="tab-questions">
+        📚 Question Bank Explorer
+      </button>
+      <button class="nav-tab-btn" data-tab="tab-history">
+        📋 Import History & Audit
+      </button>
+    </nav>
+
+    <!-- ─── TAB 1: UPLOAD & IMPORT ───────────────────────────────── -->
+    <main id="tab-upload" class="tab-pane active">
+      <section class="card">
+        <h2 class="card-title">
+          <span>📤 Upload Examination Excel Workbook</span>
+        </h2>
+        <p class="card-subtitle">
+          Upload <code>.xlsx</code> containing bilingual questions in <strong>Questions</strong> sheet and metadata in <strong>Upload_Metadata</strong> sheet.
+        </p>
+
+        <!-- Drag & Drop Zone -->
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="fileInput" accept=".xlsx" style="display: none;">
+          <div class="dropzone-icon">📁</div>
+          <div class="dropzone-text">
+            <h3>Drag and drop your Excel file here, or click to browse</h3>
+            <p>Supported format: Microsoft Excel (.xlsx) • Max size: 5 MB</p>
+          </div>
+          <div id="selectedFileInfo" class="file-info-badge" style="display: none;">
+            📄 <span id="fileName">None</span> (<span id="fileSize">0 KB</span>)
+            <button type="button" id="clearFileBtn" style="background: none; border: none; color: #F87171; cursor: pointer; font-weight: bold; margin-left: 6px;">✕</button>
+          </div>
+        </div>
+
+        <!-- Optional Metadata & Import Configurations -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inputExamName">Exam Name (Optional Override)</label>
+            <input type="text" id="inputExamName" class="form-control" placeholder="e.g. CGTET">
+          </div>
+          <div class="form-group">
+            <label for="inputExamYear">Exam Year (Optional Override)</label>
+            <input type="number" id="inputExamYear" class="form-control" placeholder="e.g. 2016" min="1900" max="2100">
+          </div>
+          <div class="form-group">
+            <label for="selectMode">Import Mode</label>
+            <select id="selectMode" class="form-control">
+              <option value="strict">Strict (Fail on any error - Recommended)</option>
+              <option value="partial">Partial (Import valid rows, report errors)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="selectDuplicatePolicy">Duplicate Policy</label>
+            <select id="selectDuplicatePolicy" class="form-control">
+              <option value="reject_duplicates">Reject if Duplicates Exist</option>
+              <option value="skip_existing">Skip Existing Database Records</option>
+              <option value="replace_exam">Replace All Exam Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="replaceConfirmWrap" style="display: none; margin-top: 12px;">
+          <label class="checkbox-label" style="color: #F87171;">
+            <input type="checkbox" id="checkConfirmReplace">
+            <strong>⚠️ Confirm destructive replacement:</strong> I authorize deleting existing questions for this exam and replacing them with this upload.
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions-bar">
+          <button type="button" id="btnValidate" class="btn btn-secondary" disabled>
+            🔍 Validate File (ड्राई-रन)
+          </button>
+          <button type="button" id="btnImport" class="btn btn-primary" disabled>
+            🚀 Import Questions to Database
+          </button>
+          <span id="loadingIndicator" style="display: none; color: var(--accent-blue); font-size: 0.875rem;">
+            ⏳ Processing file, please wait...
+          </span>
+        </div>
+      </section>
+
+      <!-- Alert Message Box -->
+      <div id="statusAlert" style="display: none;"></div>
+
+      <!-- Validation & Preview Results Section -->
+      <section id="validationResultsSection" class="card" style="display: none;">
+        <h2 class="card-title">
+          <span>📊 Validation Report & Question Preview</span>
+        </h2>
+        <p class="card-subtitle" id="validationMetaSubtitle">
+          Examination: <strong id="resExamName">—</strong> | Year: <strong id="resExamYear">—</strong>
+        </p>
+
+        <!-- KPI Row -->
+        <div class="kpi-row">
+          <div class="kpi-card kpi-total">
+            <span class="kpi-label">Total Rows</span>
+            <span class="kpi-value" id="kpiTotal">0</span>
+          </div>
+          <div class="kpi-card kpi-valid">
+            <span class="kpi-label">Valid Questions</span>
+            <span class="kpi-value" id="kpiValid" style="color: var(--accent-emerald);">0</span>
+          </div>
+          <div class="kpi-card kpi-invalid">
+            <span class="kpi-label">Invalid Rows</span>
+            <span class="kpi-value" id="kpiInvalid" style="color: var(--accent-rose);">0</span>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <span class="kpi-label">Warnings</span>
+            <span class="kpi-value" id="kpiWarnings" style="color: var(--accent-amber);">0</span>
+          </div>
+        </div>
+
+        <!-- Invalid Rows Table (if any) -->
+        <div id="invalidRowsContainer" style="display: none; margin-bottom: 24px;">
+          <h3 style="font-size: 0.95rem; color: #FCA5A5; margin-bottom: 10px;">
+            ⚠️ Defective Rows Requiring Correction:
+          </h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Excel Row</th>
+                  <th>Question #</th>
+                  <th>Subject</th>
+                  <th>Validation Issue(s)</th>
+                </tr>
+              </thead>
+              <tbody id="invalidRowsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Duplicate Warnings (if any) -->
+        <div id="duplicateWarningsContainer" style="display: none; margin-bottom: 24px;" class="alert alert-warning">
+          <div>
+            <strong>⚠️ Potential Duplicate Questions Flagged:</strong>
+            <ul id="duplicateWarningsList" style="margin-left: 20px; margin-top: 6px; font-size: 0.8125rem;"></ul>
+          </div>
+        </div>
+
+        <!-- Question Preview Cards -->
+        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 14px;">
+          Sample Questions Preview:
+        </h3>
+        <div id="previewCardsList" class="questions-grid"></div>
+      </section>
+    </main>
+
+    <!-- ─── TAB 2: QUESTION BANK EXPLORER ───────────────────────── -->
+    <main id="tab-questions" class="tab-pane">
+      <section class="card">
+        <h2 class="card-title">📚 Question Bank Repository</h2>
+        <p class="card-subtitle">Browse and verify stored bilingual examination questions</p>
+
+        <!-- Filters -->
+        <div class="form-grid" style="margin-bottom: 20px;">
+          <div class="form-group">
+            <label for="filterExamSelect">Filter by Exam</label>
+            <select id="filterExamSelect" class="form-control">
+              <option value="">All Exams</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filterSubjectSelect">Filter by Subject</label>
+            <select id="filterSubjectSelect" class="form-control">
+              <option value="">All Subjects</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filterSearchInput">Search Keywords (English / Hindi)</label>
+            <input type="text" id="filterSearchInput" class="form-control" placeholder="Search question text...">
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="checkShowAnswerKeys" checked>
+              <span>🔑 Show Correct Answer Keys (Admin)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="questionsExplorerList" class="questions-grid">
+          <p style="color: var(--text-muted);">Loading questions...</p>
+        </div>
+
+        <!-- Pagination -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+          <button type="button" id="btnPrevPage" class="btn btn-secondary" disabled>← Previous</button>
+          <span id="pageInfoSpan" style="font-size: 0.8125rem; color: var(--text-secondary);">Page 1 of 1</span>
+          <button type="button" id="btnNextPage" class="btn btn-secondary" disabled>Next →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ─── TAB 3: IMPORT HISTORY & AUDIT ────────────────────────── -->
+    <main id="tab-history" class="tab-pane">
+      <section class="card">
+        <h2 class="card-title">📋 Import Audit History</h2>
+        <p class="card-subtitle">Historical log of all Excel question uploads, row counts, and status</p>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>File Name</th>
+                <th>Exam & Year</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Imported</th>
+                <th>Failed</th>
+                <th>Timestamp</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading import history...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ─── Modal Dialog for Inspecting Error Logs ───────────────── -->
+  <div id="errorDetailsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size: 1.1rem; font-weight: 700;">Job Error Details</h3>
+        <button type="button" id="closeModalBtn" style="background: none; border: none; color: var(--text-secondary); font-size: 1.4rem; cursor: pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modalErrorContent">{}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
