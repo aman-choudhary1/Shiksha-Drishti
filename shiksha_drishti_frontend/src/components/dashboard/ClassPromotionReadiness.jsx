@@ -77,7 +77,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{
               width: 44, height: 44, borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #059669, #0284c7)',
+              background: 'linear-gradient(135deg, #059669, #4f46e5)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               color: '#ffffff', boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)'
             }}>
@@ -138,7 +138,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
         gap: 2
       }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #0284c7' }}>
+        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
           <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
             Total Evaluated Cohort
           </Typography>
@@ -200,7 +200,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
 
         {loading ? (
           <Box sx={{ minHeight: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CircularProgress size={36} sx={{ color: '#0284c7' }} />
+            <CircularProgress size={36} sx={{ color: '#4f46e5' }} />
           </Box>
         ) : classBreakdown.length > 0 ? (
           <ResponsiveContainer width="100%" height={280}>
@@ -254,7 +254,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
                   fontSize: '0.7rem',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  background: statusFilter === tab.id ? '#0f3460' : '#f1f5f9',
+                  background: statusFilter === tab.id ? '#312e81' : '#f1f5f9',
                   color: statusFilter === tab.id ? '#ffffff' : '#475569',
                 }}
               />
@@ -311,7 +311,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
                         Roll #{st.roll_number || 'N/A'} · {st.gender || 'Coh'}
                       </Typography>
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#0284c7' }}>
+                    <TableCell sx={{ fontWeight: 700, color: '#4f46e5' }}>
                       {st.class_name}
                     </TableCell>
                     <TableCell>
@@ -322,7 +322,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
                         {st.district_name} · {st.block_name}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800, color: st.overall_pct >= 70 ? '#059669' : st.overall_pct >= 50 ? '#0284c7' : '#dc2626' }}>
+                    <TableCell align="right" sx={{ fontWeight: 800, color: st.overall_pct >= 70 ? '#059669' : st.overall_pct >= 50 ? '#4f46e5' : '#dc2626' }}>
                       {st.overall_pct}%
                     </TableCell>
                     <TableCell>
@@ -368,8 +368,8 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
                           textTransform: 'none',
                           py: 0.2,
                           px: 1,
-                          borderColor: isAtRisk ? '#dc2626' : '#0284c7',
-                          color: isAtRisk ? '#dc2626' : '#0284c7',
+                          borderColor: isAtRisk ? '#dc2626' : '#4f46e5',
+                          color: isAtRisk ? '#dc2626' : '#4f46e5',
                         }}
                       >
                         Nudge

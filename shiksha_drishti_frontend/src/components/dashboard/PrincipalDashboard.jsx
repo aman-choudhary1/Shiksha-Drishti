@@ -35,13 +35,13 @@ import AcademicOverview from './AcademicOverview';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
-  a: '#0284c7',      // Sky Blue
-  b: '#6366f1',      // Indigo
+  a: '#4f46e5',      // Sky Blue
+  b: '#0ea5e9',      // Indigo
   c: '#f59e0b',      // Amber
   remedial: '#ef4444'// Rose
 };
 
-const PIE_PALETTE = ['#10b981', '#0284c7', '#6366f1', '#f59e0b', '#ef4444'];
+const PIE_PALETTE = ['#10b981', '#4f46e5', '#0ea5e9', '#f59e0b', '#ef4444'];
 
 // ── Wave Sparkline KPI Card Component ──
 function PrincipalKpiCard({ label, value, sub, color, gradientTo, icon, badge, trend, wavePoints, onClick, actionText }) {
@@ -364,8 +364,8 @@ export default function PrincipalDashboard() {
   // Chart Data: Grade Distribution Pie Data
   const gradePieData = useMemo(() => [
     { name: 'A+ (≥90%)', value: gradeDist.a_plus || 0, color: '#10b981' },
-    { name: 'A (75-89%)', value: gradeDist.a || 0, color: '#0284c7' },
-    { name: 'B (60-74%)', value: gradeDist.b || 0, color: '#6366f1' },
+    { name: 'A (75-89%)', value: gradeDist.a || 0, color: '#4f46e5' },
+    { name: 'B (60-74%)', value: gradeDist.b || 0, color: '#0ea5e9' },
     { name: 'C (40-59%)', value: gradeDist.c || 0, color: '#f59e0b' },
     { name: 'Remedial (<40%)', value: gradeDist.remedial || 0, color: '#ef4444' },
   ], [gradeDist]);
@@ -444,8 +444,8 @@ export default function PrincipalDashboard() {
   if (loading && !overview) {
     return (
       <Box sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '65vh' }}>
-        <CircularProgress size={48} sx={{ color: '#0284c7', mb: 2 }} />
-        <Typography variant="h6" sx={{ color: '#0f3460', fontWeight: 800 }}>
+        <CircularProgress size={48} sx={{ color: '#4f46e5', mb: 2 }} />
+        <Typography variant="h6" sx={{ color: '#312e81', fontWeight: 800 }}>
           Loading Principal Command Center...
         </Typography>
         <Typography variant="body2" sx={{ color: '#64748b' }}>
@@ -460,8 +460,8 @@ export default function PrincipalDashboard() {
       label: 'Total Students (कुल छात्र)',
       value: kpis.total_students || 0,
       sub: `Boys: ${kpis.male_students || 0} · Girls: ${kpis.female_students || 0}`,
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       icon: <People sx={{ fontSize: 18 }} />,
       badge: 'Enrolled',
       wavePoints: 'M0,32 Q35,14 70,26 T140,16 T210,24 T280,10 L280,45 L0,45 Z',
@@ -480,8 +480,8 @@ export default function PrincipalDashboard() {
       label: 'School Average (औसत अंक)',
       value: `${kpis.overall_avg_pct || 0}%`,
       sub: 'Academic Grade B+',
-      color: '#6366f1',
-      gradientTo: '#818cf8',
+      color: '#0ea5e9',
+      gradientTo: '#38bdf8',
       icon: <TrendingUp sx={{ fontSize: 18 }} />,
       badge: 'Score',
       wavePoints: 'M0,30 Q35,18 70,28 T140,12 T210,22 T280,8 L280,45 L0,45 Z',
@@ -518,7 +518,7 @@ export default function PrincipalDashboard() {
           background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #eff6ff 100%)',
           color: '#0f172a',
           borderRadius: 3,
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(2, 132, 199, 0.05)',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(79, 70, 229, 0.05)',
           overflow: 'hidden',
           border: '1px solid #e2e8f0',
           position: 'relative',
@@ -531,7 +531,7 @@ export default function PrincipalDashboard() {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(2, 132, 199, 0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }} />
 
@@ -542,9 +542,9 @@ export default function PrincipalDashboard() {
                   <Avatar sx={{
                     width: 44, height: 44,
                     borderRadius: 2,
-                    background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                    background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                     color: '#ffffff',
-                    boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                    boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
                   }}>
                     <School sx={{ fontSize: 24, color: '#ffffff' }} />
                   </Avatar>
@@ -623,15 +623,15 @@ export default function PrincipalDashboard() {
                     onClick={handlePrint}
                     sx={{
                       borderRadius: 2,
-                      background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                      background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                       color: '#ffffff',
                       fontWeight: 800,
                       py: 0.5,
                       px: 1.4,
                       fontSize: '0.75rem',
                       textTransform: 'none',
-                      boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
-                      '&:hover': { background: 'linear-gradient(135deg, #0369a1 0%, #075985 100%)' }
+                      boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
+                      '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)' }
                     }}
                   >
                     Print Report (PDF)
@@ -693,9 +693,9 @@ export default function PrincipalDashboard() {
               textOverflow: 'ellipsis',
               transition: 'all 0.2s ease',
               '&.Mui-selected': {
-                color: '#0f3460',
+                color: '#312e81',
                 fontWeight: 800,
-                background: 'rgba(2, 132, 199, 0.04)',
+                background: 'rgba(79, 70, 229, 0.04)',
               },
               '&:hover': {
                 background: 'rgba(241, 245, 249, 0.6)',
@@ -704,7 +704,7 @@ export default function PrincipalDashboard() {
             '& .MuiTabs-indicator': {
               height: 3,
               borderRadius: '3px 3px 0 0',
-              background: 'linear-gradient(90deg, #0f3460, #0284c7)',
+              background: 'linear-gradient(90deg, #312e81, #4f46e5)',
             }
           }}
         >
@@ -769,11 +769,11 @@ export default function PrincipalDashboard() {
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-                  <PieIcon sx={{ color: '#0284c7', fontSize: 18 }} />
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                  <PieIcon sx={{ color: '#4f46e5', fontSize: 18 }} />
                   Grade Distribution (ग्रेड वितरण)
                 </Typography>
-                <Chip label={`${kpis.total_students || 0} Students`} size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f0f9ff', color: '#0284c7', height: 20, fontSize: '0.68rem', border: '1px solid rgba(2,132,199,0.2)' }} />
+                <Chip label={`${kpis.total_students || 0} Students`} size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#eef2ff', color: '#4f46e5', height: 20, fontSize: '0.68rem', border: '1px solid rgba(79,70,229,0.2)' }} />
               </Box>
 
               {/* Pie Chart Container */}
@@ -804,7 +804,7 @@ export default function PrincipalDashboard() {
                   textAlign: 'center',
                   pointerEvents: 'none'
                 }}>
-                  <Typography sx={{ fontWeight: 800, color: '#0f3460', lineHeight: 1, fontSize: '1.25rem' }}>
+                  <Typography sx={{ fontWeight: 800, color: '#312e81', lineHeight: 1, fontSize: '1.25rem' }}>
                     {kpis.total_students || 0}
                   </Typography>
                   <Typography sx={{ color: '#64748b', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase' }}>
@@ -846,11 +846,11 @@ export default function PrincipalDashboard() {
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap', gap: 1 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-                  <BarChart sx={{ color: '#e89005', fontSize: 18 }} />
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                  <BarChart sx={{ color: '#ea7a1a', fontSize: 18 }} />
                   Class-wise Performance & Pass Rate (कक्षा-वार प्रदर्शन)
                 </Typography>
-                <Chip label="Class 6 to 8" size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#eff6ff', color: '#0284c7', height: 20, fontSize: '0.68rem', border: '1px solid rgba(2,132,199,0.2)' }} />
+                <Chip label="Class 6 to 8" size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#eff6ff', color: '#4f46e5', height: 20, fontSize: '0.68rem', border: '1px solid rgba(79,70,229,0.2)' }} />
               </Box>
 
               <Box sx={{ width: '100%', height: 220 }}>
@@ -861,7 +861,7 @@ export default function PrincipalDashboard() {
                     <YAxis domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
                     <RechartsTooltip />
                     <Legend wrapperStyle={{ paddingTop: 4, fontSize: 11, fontWeight: 700 }} />
-                    <Bar dataKey="Class Average %" fill="#0284c7" radius={[3, 3, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="Class Average %" fill="#4f46e5" radius={[3, 3, 0, 0]} maxBarSize={26} />
                     <Bar dataKey="Pass Rate %" fill="#10b981" radius={[3, 3, 0, 0]} maxBarSize={26} />
                   </RechartsBarChart>
                 </ResponsiveContainer>
@@ -871,8 +871,8 @@ export default function PrincipalDashboard() {
 
           {/* Class-wise Matrix Cards Grid (4-4-4 or 5-Column Responsive Grid) */}
           <Box sx={{ mb: 2.5 }}>
-            <Typography sx={{ fontWeight: 800, color: '#0f3460', mb: 1.2, display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-              <ClassOutlined sx={{ color: '#0284c7', fontSize: 18 }} />
+            <Typography sx={{ fontWeight: 800, color: '#312e81', mb: 1.2, display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+              <ClassOutlined sx={{ color: '#4f46e5', fontSize: 18 }} />
               Class-wise Academic Achievement (कक्षा-वार शैक्षणिक उपलब्धि)
             </Typography>
 
@@ -884,7 +884,7 @@ export default function PrincipalDashboard() {
             }}>
               {classPerf.map((c) => {
                 const passPct = c.enrolled_count > 0 ? Math.round(((c.enrolled_count - c.remedial_count) / c.enrolled_count) * 100) : 0;
-                const statusColor = c.avg_score_pct >= 65 ? '#10b981' : c.avg_score_pct >= 50 ? '#0284c7' : '#e11d48';
+                const statusColor = c.avg_score_pct >= 65 ? '#10b981' : c.avg_score_pct >= 50 ? '#4f46e5' : '#e11d48';
                 return (
                   <Card key={c.class_id} elevation={0} sx={{
                     borderRadius: 2.5,
@@ -904,13 +904,13 @@ export default function PrincipalDashboard() {
                   }}>
                     <Box>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
-                        <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.85rem' }}>
+                        <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.85rem' }}>
                           {c.class_name}
                         </Typography>
                         <Chip
                           label={`${c.enrolled_count} Students`}
                           size="small"
-                          sx={{ borderRadius: 1.5, background: '#f0f9ff', color: '#0284c7', fontWeight: 700, fontSize: '0.67rem', height: 20, border: '1px solid rgba(2,132,199,0.15)' }}
+                          sx={{ borderRadius: 1.5, background: '#eef2ff', color: '#4f46e5', fontWeight: 700, fontSize: '0.67rem', height: 20, border: '1px solid rgba(79,70,229,0.15)' }}
                         />
                       </Box>
 
@@ -950,7 +950,7 @@ export default function PrincipalDashboard() {
                           setSelectedClass(c.class_id);
                           handleTabChange(null, 1);
                         }}
-                        sx={{ fontSize: '0.68rem', fontWeight: 800, p: 0, minWidth: 'auto', color: '#0284c7', textTransform: 'none' }}
+                        sx={{ fontSize: '0.68rem', fontWeight: 800, p: 0, minWidth: 'auto', color: '#4f46e5', textTransform: 'none' }}
                       >
                         Details →
                       </Button>
@@ -981,7 +981,7 @@ export default function PrincipalDashboard() {
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.2 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
                   <AutoAwesome sx={{ color: '#8b5cf6', fontSize: 18 }} />
                   Subject Mastery Ranking (विषय-वार दक्षता)
                 </Typography>
@@ -997,7 +997,7 @@ export default function PrincipalDashboard() {
                     <RechartsTooltip formatter={(val) => [`${val}%`, 'Avg Score']} />
                     <Bar dataKey="average" fill="#8b5cf6" radius={[0, 3, 3, 0]} maxBarSize={18}>
                       {subjectChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.average >= 65 ? '#10b981' : entry.average >= 60 ? '#0284c7' : '#f59e0b'} />
+                        <Cell key={`cell-${index}`} fill={entry.average >= 65 ? '#10b981' : entry.average >= 60 ? '#4f46e5' : '#f59e0b'} />
                       ))}
                     </Bar>
                   </RechartsBarChart>
@@ -1017,7 +1017,7 @@ export default function PrincipalDashboard() {
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.2 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
                   <ShowChart sx={{ color: '#10b981', fontSize: 18 }} />
                   Assessment Progress Trajectory (आकलन प्रगति)
                 </Typography>
@@ -1029,15 +1029,15 @@ export default function PrincipalDashboard() {
                   <AreaChart data={examTrajectoryData.slice(0, 8)} margin={{ top: 10, right: 15, left: -15, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorAvg" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0}/>
+                        <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0}/>
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                     <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 10 }} />
                     <YAxis domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
                     <RechartsTooltip formatter={(val) => [`${val}%`]} />
-                    <Area type="monotone" dataKey="average" stroke="#0284c7" strokeWidth={2} fillOpacity={1} fill="url(#colorAvg)" name="Avg Score %" />
+                    <Area type="monotone" dataKey="average" stroke="#4f46e5" strokeWidth={2} fillOpacity={1} fill="url(#colorAvg)" name="Avg Score %" />
                   </AreaChart>
                 </ResponsiveContainer>
               </Box>
@@ -1048,14 +1048,14 @@ export default function PrincipalDashboard() {
           <Card elevation={0} sx={{
             borderRadius: 3,
             p: 2.2,
-            background: 'linear-gradient(135deg, #071526 0%, #0f2744 100%)',
+            background: 'linear-gradient(135deg, #0f0c29 0%, #0f2744 100%)',
             color: '#ffffff',
-            border: '1px solid rgba(56, 189, 248, 0.18)',
-            boxShadow: '0 4px 20px rgba(7, 21, 38, 0.35)',
+            border: '1px solid rgba(129, 140, 248, 0.18)',
+            boxShadow: '0 4px 20px rgba(15, 12, 41, 0.35)',
             mb: 2
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1.5 }}>
-              <Box sx={{ width: 32, height: 32, borderRadius: 2, background: 'linear-gradient(135deg, #e89005, #f59e0b)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 32, height: 32, borderRadius: 2, background: 'linear-gradient(135deg, #ea7a1a, #f59e0b)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AutoAwesome sx={{ fontSize: 17, color: '#ffffff' }} />
               </Box>
               <Box>
@@ -1075,7 +1075,7 @@ export default function PrincipalDashboard() {
               width: '100%',
             }}>
               <Box sx={{ p: 1.5, borderRadius: 2, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <Typography sx={{ color: '#38bdf8', fontWeight: 800, fontSize: '0.78rem' }}>
+                <Typography sx={{ color: '#818cf8', fontWeight: 800, fontSize: '0.78rem' }}>
                   📐 Class 6 & 7 — Mathematics (Fractions & Integers)
                 </Typography>
                 <Typography sx={{ color: '#cbd5e1', fontSize: '0.74rem', mt: 0.5, lineHeight: 1.5 }}>
@@ -1226,7 +1226,7 @@ export default function PrincipalDashboard() {
                         <Avatar sx={{
                           width: 26, height: 26, borderRadius: 1.5, fontSize: '0.72rem', fontWeight: 800,
                           background: st.gender === 'F' ? '#fdf2f8' : '#eff6ff',
-                          color: st.gender === 'F' ? '#db2777' : '#0284c7'
+                          color: st.gender === 'F' ? '#db2777' : '#4f46e5'
                         }}>
                           {st.student_name.charAt(0)}
                         </Avatar>
@@ -1240,13 +1240,13 @@ export default function PrincipalDashboard() {
                         </Box>
                       </Box>
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#0f3460', fontSize: '0.78rem' }}>{st.class_name}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: '#312e81', fontSize: '0.78rem' }}>{st.class_name}</TableCell>
                     <TableCell sx={{ color: '#475569', fontSize: '0.75rem' }}>{st.guardian_name || 'N/A'}</TableCell>
                     <TableCell>
                       <Typography sx={{
                         fontWeight: 800,
                         fontSize: '0.82rem',
-                        color: st.avg_pct >= 75 ? '#10b981' : st.avg_pct >= 40 ? '#0284c7' : '#e11d48'
+                        color: st.avg_pct >= 75 ? '#10b981' : st.avg_pct >= 40 ? '#4f46e5' : '#e11d48'
                       }}>
                         {st.avg_pct > 0 ? `${st.avg_pct}%` : 'N/A'}
                       </Typography>
@@ -1280,7 +1280,7 @@ export default function PrincipalDashboard() {
                       />
                     </TableCell>
                     <TableCell align="center">
-                      <IconButton size="small" onClick={() => setSelectedStudentForModal(st)} sx={{ color: '#0284c7', p: 0.5 }}>
+                      <IconButton size="small" onClick={() => setSelectedStudentForModal(st)} sx={{ color: '#4f46e5', p: 0.5 }}>
                         <Visibility fontSize="small" />
                       </IconButton>
                     </TableCell>
@@ -1327,18 +1327,18 @@ export default function PrincipalDashboard() {
                 justifyContent: 'space-between',
                 transition: 'all 0.2s ease',
                 '&:hover': {
-                  borderColor: '#0284c7',
+                  borderColor: '#4f46e5',
                   transform: 'translateY(-2px)',
-                  boxShadow: '0 6px 18px rgba(2,132,199,0.1)',
+                  boxShadow: '0 6px 18px rgba(79,70,229,0.1)',
                 }
               }}>
                 <Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                     <Box sx={{ minWidth: 0, flex: 1, pr: 1 }}>
-                      <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.88rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.88rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {ex.assessment_name}
                       </Typography>
-                      <Typography sx={{ color: '#0284c7', fontWeight: 700, fontSize: '0.72rem' }}>
+                      <Typography sx={{ color: '#4f46e5', fontWeight: 700, fontSize: '0.72rem' }}>
                         {ex.class_name} · Teacher: {ex.teacher_name}
                       </Typography>
                     </Box>
@@ -1362,13 +1362,13 @@ export default function PrincipalDashboard() {
                     <Grid container spacing={1}>
                       <Grid item xs={6}>
                         <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>Exam Average</Typography>
-                        <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.2rem', lineHeight: 1.2 }}>
+                        <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.2rem', lineHeight: 1.2 }}>
                           {ex.avg_score_pct}%
                         </Typography>
                       </Grid>
                       <Grid item xs={6}>
                         <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>Evaluated</Typography>
-                        <Typography sx={{ fontWeight: 800, color: '#0284c7', fontSize: '1.2rem', lineHeight: 1.2 }}>
+                        <Typography sx={{ fontWeight: 800, color: '#4f46e5', fontSize: '1.2rem', lineHeight: 1.2 }}>
                           {ex.evaluated_students} / {ex.total_students}
                         </Typography>
                       </Grid>
@@ -1383,7 +1383,7 @@ export default function PrincipalDashboard() {
                     {ex.subject_breakdown?.map((sb, idx) => (
                       <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Typography sx={{ color: '#334155', fontWeight: 600, fontSize: '0.72rem' }}>{sb.subject_name}</Typography>
-                        <Typography sx={{ fontWeight: 800, fontSize: '0.72rem', color: sb.avg_marks >= 60 ? '#10b981' : sb.avg_marks >= 40 ? '#0284c7' : '#e11d48' }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: '0.72rem', color: sb.avg_marks >= 60 ? '#10b981' : sb.avg_marks >= 40 ? '#4f46e5' : '#e11d48' }}>
                           {sb.avg_marks}%
                         </Typography>
                       </Box>
@@ -1420,10 +1420,10 @@ export default function PrincipalDashboard() {
               <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>
                 Total Questions Evaluated
               </Typography>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.4rem', my: 0.3 }}>
+              <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.4rem', my: 0.3 }}>
                 {loStats.total} Questions
               </Typography>
-              <Typography sx={{ color: '#0284c7', fontSize: '0.7rem', fontWeight: 600 }}>
+              <Typography sx={{ color: '#4f46e5', fontSize: '0.7rem', fontWeight: 600 }}>
                 School Average: {loStats.avgScore}%
               </Typography>
             </Card>
@@ -1470,7 +1470,7 @@ export default function PrincipalDashboard() {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
               <Box>
                 <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                  <AutoAwesome sx={{ color: '#0284c7', fontSize: 20 }} />
+                  <AutoAwesome sx={{ color: '#4f46e5', fontSize: 20 }} />
                   Question-Wise Marks & Revision Diagnostics (प्रश्नवार प्राप्तांक एवं पुनरावृत्ति विश्लेषण)
                 </Typography>
                 <Typography sx={{ color: '#64748b', fontSize: '0.74rem', mt: 0.2 }}>
@@ -1526,10 +1526,10 @@ export default function PrincipalDashboard() {
                     cursor: 'pointer',
                     borderRadius: 1.8,
                     height: 26,
-                    background: selectedLoPriority === item.val ? '#0f3460' : '#f1f5f9',
+                    background: selectedLoPriority === item.val ? '#312e81' : '#f1f5f9',
                     color: selectedLoPriority === item.val ? '#ffffff' : '#475569',
-                    border: selectedLoPriority === item.val ? '1px solid #0f3460' : '1px solid #e2e8f0',
-                    '&:hover': { background: selectedLoPriority === item.val ? '#0f3460' : '#e2e8f0' }
+                    border: selectedLoPriority === item.val ? '1px solid #312e81' : '1px solid #e2e8f0',
+                    '&:hover': { background: selectedLoPriority === item.val ? '#312e81' : '#e2e8f0' }
                   }}
                 />
               ))}
@@ -1577,7 +1577,7 @@ export default function PrincipalDashboard() {
                                   fontSize: '0.68rem',
                                   height: 22,
                                   background: isUrgent ? '#fee2e2' : '#f1f5f9',
-                                  color: isUrgent ? '#b91c1c' : '#0f3460',
+                                  color: isUrgent ? '#b91c1c' : '#312e81',
                                 }}
                               />
                               <Chip
@@ -1600,7 +1600,7 @@ export default function PrincipalDashboard() {
                           </TableCell>
 
                           <TableCell>
-                            <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.78rem' }}>
+                            <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.78rem' }}>
                               {lo.class_name}
                             </Typography>
                             <Typography sx={{ color: '#64748b', fontSize: '0.68rem', fontWeight: 600 }}>
@@ -1699,18 +1699,18 @@ export default function PrincipalDashboard() {
           <Card elevation={0} sx={{ p: 2.2, borderRadius: 3, mb: 2, background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(15,23,42,0.04)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Avatar sx={{ width: 44, height: 44, borderRadius: 2, background: 'linear-gradient(135deg, #0f3460, #0284c7)', color: '#ffffff', boxShadow: '0 4px 12px rgba(2,132,199,0.25)' }}>
+                <Avatar sx={{ width: 44, height: 44, borderRadius: 2, background: 'linear-gradient(135deg, #312e81, #4f46e5)', color: '#ffffff', boxShadow: '0 4px 12px rgba(79,70,229,0.25)' }}>
                   <CompareArrows sx={{ fontSize: 24 }} />
                 </Avatar>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                    <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: { xs: '1rem', sm: '1.18rem' }, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                    <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: { xs: '1rem', sm: '1.18rem' }, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
                       Class Subject Performance Benchmark & Cohort Segregation Studio
                     </Typography>
                     <Chip
                       label="RELATIVE MEAN ANALYSIS"
                       size="small"
-                      sx={{ borderRadius: 1.5, background: '#0284c7', color: '#ffffff', fontWeight: 800, fontSize: '0.64rem', height: 20 }}
+                      sx={{ borderRadius: 1.5, background: '#4f46e5', color: '#ffffff', fontWeight: 800, fontSize: '0.64rem', height: 20 }}
                     />
                   </Box>
                   <Typography sx={{ color: '#64748b', fontSize: '0.76rem', fontWeight: 500, mt: 0.2 }}>
@@ -1728,15 +1728,15 @@ export default function PrincipalDashboard() {
                   onClick={handleExportBenchmarkExcel}
                   sx={{
                     borderRadius: 2,
-                    background: 'linear-gradient(135deg, #0f3460 0%, #0284c7 100%)',
+                    background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
                     color: '#ffffff',
                     fontWeight: 800,
                     fontSize: '0.74rem',
                     textTransform: 'none',
                     py: 0.6,
                     px: 1.8,
-                    boxShadow: '0 2px 8px rgba(2,132,199,0.25)',
-                    '&:hover': { background: '#0f3460' }
+                    boxShadow: '0 2px 8px rgba(79,70,229,0.25)',
+                    '&:hover': { background: '#312e81' }
                   }}
                 >
                   Export Excel (.xlsx)
@@ -1861,7 +1861,7 @@ export default function PrincipalDashboard() {
                       }}
                       sx={{ borderRadius: 2, fontSize: '0.78rem', fontWeight: 700, background: '#f8fafc' }}
                     >
-                      <MenuItem value="AUTO" sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#0284c7' }}>
+                      <MenuItem value="AUTO" sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#4f46e5' }}>
                         🎯 Auto Class Avg ({benchmarkData?.benchmark_stats?.class_subject_avg_pct || 75}%)
                       </MenuItem>
                       <MenuItem value="75" sx={{ fontSize: '0.78rem', fontWeight: 700 }}>75% Target Benchmark</MenuItem>
@@ -1920,13 +1920,13 @@ export default function PrincipalDashboard() {
                         fontWeight: 700,
                         fontSize: '0.72rem',
                         cursor: 'pointer',
-                        background: isCur ? 'linear-gradient(135deg, #0f3460, #0284c7)' : '#f1f5f9',
+                        background: isCur ? 'linear-gradient(135deg, #312e81, #4f46e5)' : '#f1f5f9',
                         color: isCur ? '#ffffff' : '#334155',
-                        border: isCur ? '1px solid #0f3460' : '1px solid #e2e8f0',
-                        boxShadow: isCur ? '0 2px 6px rgba(2,132,199,0.25)' : 'none',
+                        border: isCur ? '1px solid #312e81' : '1px solid #e2e8f0',
+                        boxShadow: isCur ? '0 2px 6px rgba(79,70,229,0.25)' : 'none',
                         transition: 'all 0.2s',
                         '&:hover': {
-                          background: isCur ? '#0f3460' : '#e2e8f0',
+                          background: isCur ? '#312e81' : '#e2e8f0',
                           transform: 'translateY(-1px)'
                         }
                       }}
@@ -1940,7 +1940,7 @@ export default function PrincipalDashboard() {
           {/* Loading Indicator */}
           {benchmarkLoading ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 8 }}>
-              <CircularProgress size={36} sx={{ color: '#0284c7', mb: 1.5 }} />
+              <CircularProgress size={36} sx={{ color: '#4f46e5', mb: 1.5 }} />
               <Typography sx={{ color: '#64748b', fontWeight: 700, fontSize: '0.84rem' }}>
                 Analyzing Class Performance & Calculating Cohort Benchmarks...
               </Typography>
@@ -1968,9 +1968,9 @@ export default function PrincipalDashboard() {
                 <Card elevation={0} sx={{
                   p: 2,
                   borderRadius: 2.8,
-                  background: 'linear-gradient(135deg, #0f3460 0%, #17467d 100%)',
+                  background: 'linear-gradient(135deg, #312e81 0%, #17467d 100%)',
                   color: '#ffffff',
-                  boxShadow: '0 4px 16px rgba(15,52,96,0.18)',
+                  boxShadow: '0 4px 16px rgba(49,46,129,0.18)',
                   position: 'relative',
                   overflow: 'hidden',
                 }}>
@@ -2075,33 +2075,33 @@ export default function PrincipalDashboard() {
                   p: 2,
                   borderRadius: 2.8,
                   background: '#ffffff',
-                  border: '1px solid #c7d2fe',
-                  borderTop: '4px solid #6366f1',
-                  boxShadow: '0 2px 8px rgba(99,102,241,0.08)',
+                  border: '1px solid #bae6fd',
+                  borderTop: '4px solid #0ea5e9',
+                  boxShadow: '0 2px 8px rgba(14,165,233,0.08)',
                 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.2 }}>
-                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: '#3730a3', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: '#7c3aed', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Evaluation Health & Fidelity
                     </Typography>
                     <Chip
                       label="≥40% THRESHOLD"
                       size="small"
-                      sx={{ height: 18, fontSize: '0.6rem', fontWeight: 900, background: '#eef2ff', color: '#4f46e5', border: '1px solid #c7d2fe' }}
+                      sx={{ height: 18, fontSize: '0.6rem', fontWeight: 900, background: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd' }}
                     />
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8, mb: 0.8 }}>
-                    <Typography sx={{ fontSize: { xs: '1.75rem', sm: '2rem' }, fontWeight: 900, color: '#4338ca', lineHeight: 1 }}>
+                    <Typography sx={{ fontSize: { xs: '1.75rem', sm: '2rem' }, fontWeight: 900, color: '#0369a1', lineHeight: 1 }}>
                       {benchmarkData.benchmark_stats.pass_rate_pct}%
                     </Typography>
-                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#3730a3' }}>
+                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#7c3aed' }}>
                       Pass Rate
                     </Typography>
                   </Box>
                   <Box sx={{ p: 0.8, borderRadius: 1.6, background: '#f5f3ff', border: '1px solid #ede9fe' }}>
-                    <Typography sx={{ fontSize: '0.68rem', color: '#4338ca', fontWeight: 700 }}>
+                    <Typography sx={{ fontSize: '0.68rem', color: '#0369a1', fontWeight: 700 }}>
                       Tested Demographic: <strong>{benchmarkData.benchmark_stats.male_count} Boys · {benchmarkData.benchmark_stats.female_count} Girls</strong>
                     </Typography>
-                    <Typography sx={{ fontSize: '0.64rem', color: '#6366f1', fontWeight: 700, mt: 0.2 }}>
+                    <Typography sx={{ fontSize: '0.64rem', color: '#0ea5e9', fontWeight: 700, mt: 0.2 }}>
                       100% Evaluation Completion Rate
                     </Typography>
                   </Box>
@@ -2118,8 +2118,8 @@ export default function PrincipalDashboard() {
                 {/* Left Chart: Score Distribution vs Benchmark Reference Line */}
                 <Card elevation={0} sx={{ p: 2, borderRadius: 2.8, background: '#ffffff', border: '1px solid #e2e8f0' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                    <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                      <BarChart sx={{ color: '#0284c7', fontSize: 18 }} />
+                    <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                      <BarChart sx={{ color: '#4f46e5', fontSize: 18 }} />
                       Student Score Distribution & Benchmark Marker
                     </Typography>
                     <Chip
@@ -2143,7 +2143,7 @@ export default function PrincipalDashboard() {
                         />
                         <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                           {(benchmarkData.distribution_bins || []).map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color || '#0284c7'} />
+                            <Cell key={`cell-${index}`} fill={entry.color || '#4f46e5'} />
                           ))}
                         </Bar>
                       </RechartsBarChart>
@@ -2154,8 +2154,8 @@ export default function PrincipalDashboard() {
                 {/* Right Chart: Cross-Subject Matrix for this Class */}
                 <Card elevation={0} sx={{ p: 2, borderRadius: 2.8, background: '#ffffff', border: '1px solid #e2e8f0' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                    <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                      <Insights sx={{ color: '#6366f1', fontSize: 18 }} />
+                    <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.86rem', display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                      <Insights sx={{ color: '#0ea5e9', fontSize: 18 }} />
                       {benchmarkData.selected_class?.class_name} Performance Across All Subjects
                     </Typography>
                     <Typography sx={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600 }}>
@@ -2187,7 +2187,7 @@ export default function PrincipalDashboard() {
                           {(benchmarkData.class_subject_matrix || []).map((entry, index) => (
                             <Cell
                               key={`cell-sub-${index}`}
-                              fill={entry.is_current ? '#0f3460' : entry.avg_score_pct >= 75 ? '#10b981' : entry.avg_score_pct >= 60 ? '#0284c7' : '#ef4444'}
+                              fill={entry.is_current ? '#312e81' : entry.avg_score_pct >= 75 ? '#10b981' : entry.avg_score_pct >= 60 ? '#4f46e5' : '#ef4444'}
                               cursor="pointer"
                             />
                           ))}
@@ -2215,7 +2215,7 @@ export default function PrincipalDashboard() {
                         textTransform: 'none',
                         py: 0.5,
                         px: 1.4,
-                        background: cohortViewMode === 'split' ? '#0f3460' : 'transparent',
+                        background: cohortViewMode === 'split' ? '#312e81' : 'transparent',
                         borderColor: '#cbd5e1',
                         color: cohortViewMode === 'split' ? '#ffffff' : '#475569',
                       }}
@@ -2275,9 +2275,9 @@ export default function PrincipalDashboard() {
                         textTransform: 'none',
                         py: 0.5,
                         px: 1.4,
-                        background: cohortViewMode === 'all' ? '#0284c7' : 'transparent',
+                        background: cohortViewMode === 'all' ? '#4f46e5' : 'transparent',
                         borderColor: '#cbd5e1',
-                        color: cohortViewMode === 'all' ? '#ffffff' : '#0284c7',
+                        color: cohortViewMode === 'all' ? '#ffffff' : '#4f46e5',
                       }}
                     >
                       📋 Unified Roster ({benchmarkData.benchmark_stats?.total_students_tested || 0})
@@ -2454,7 +2454,7 @@ export default function PrincipalDashboard() {
                                             const fullSt = students.find(x => String(x.id) === String(s.student_id));
                                             setSelectedStudentForModal(fullSt || s);
                                           }}
-                                          sx={{ color: '#0284c7', p: 0.5, '&:hover': { background: '#e0f2fe' } }}
+                                          sx={{ color: '#4f46e5', p: 0.5, '&:hover': { background: '#e0e7ff' } }}
                                         >
                                           <Visibility sx={{ fontSize: 17 }} />
                                         </IconButton>
@@ -2593,7 +2593,7 @@ export default function PrincipalDashboard() {
                 return (
                   <Card elevation={0} sx={{ borderRadius: 2.8, border: '1px solid #e2e8f0', background: '#ffffff', overflow: 'hidden' }}>
                     <Box sx={{ p: 1.5, background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.86rem' }}>
+                      <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.86rem' }}>
                         {cohortViewMode === 'above' ? '📈 Above Average Cohort Master List' : cohortViewMode === 'below' ? '⚠️ Below Average Remedial Cohort List' : '📋 Unified Class Subject Performance Roster'}
                       </Typography>
                       <Chip label={`${activeListToRender.length} Students Listed`} size="small" sx={{ fontWeight: 800, fontSize: '0.68rem', height: 22 }} />
@@ -2627,7 +2627,7 @@ export default function PrincipalDashboard() {
                               const isCrit = s.score_pct < 40;
                               return (
                                 <TableRow key={s.student_id} hover sx={{ '&:last-child td': { border: 0 } }}>
-                                  <TableCell sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.78rem' }}>
+                                  <TableCell sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.78rem' }}>
                                     #{s.roll_number}
                                   </TableCell>
                                   <TableCell sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.8rem' }}>
@@ -2705,9 +2705,9 @@ export default function PrincipalDashboard() {
               })()}
 
               {/* 6. Strategic Pedagogical Directives Callout Card */}
-              <Card elevation={0} sx={{ p: 2, mt: 2, borderRadius: 2.8, background: '#f8fafc', border: '1px solid #e2e8f0', borderLeft: '4px solid #0284c7' }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.84rem', mb: 0.8, display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                  <AutoAwesome sx={{ color: '#0284c7', fontSize: 18 }} />
+              <Card elevation={0} sx={{ p: 2, mt: 2, borderRadius: 2.8, background: '#f8fafc', border: '1px solid #e2e8f0', borderLeft: '4px solid #4f46e5' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.84rem', mb: 0.8, display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                  <AutoAwesome sx={{ color: '#4f46e5', fontSize: 18 }} />
                   Principal Pedagogical Directives for {benchmarkData.selected_class?.class_name} · {benchmarkData.selected_subject?.name}
                 </Typography>
                 <Grid container spacing={1.5}>
@@ -2762,12 +2762,12 @@ export default function PrincipalDashboard() {
                 Assessment entry compliance, student results, and submission timelines for each teacher
               </Typography>
             </Box>
-            <Chip label={`${teachers.length} Teachers`} size="small" sx={{ borderRadius: 1.5, background: '#eff6ff', color: '#0284c7', fontWeight: 800, fontSize: '0.72rem', border: '1px solid rgba(2,132,199,0.2)' }} />
+            <Chip label={`${teachers.length} Teachers`} size="small" sx={{ borderRadius: 1.5, background: '#eff6ff', color: '#4f46e5', fontWeight: 800, fontSize: '0.72rem', border: '1px solid rgba(79,70,229,0.2)' }} />
           </Box>
 
           {/* Teacher Visual Chart */}
           <Box sx={{ mb: 2, p: 1.8, background: '#f8fafc', borderRadius: 2.5, border: '1px solid #e2e8f0' }}>
-            <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.78rem', mb: 1 }}>
+            <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.78rem', mb: 1 }}>
               Teacher-wise Average Student Score (%)
             </Typography>
             <Box sx={{ width: '100%', height: 150 }}>
@@ -2777,7 +2777,7 @@ export default function PrincipalDashboard() {
                   <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 11, fontWeight: 700 }} />
                   <YAxis domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
                   <RechartsTooltip formatter={(val) => [`${val}%`, 'Avg Score']} />
-                  <Bar dataKey="score" fill="#0284c7" radius={[3, 3, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="score" fill="#4f46e5" radius={[3, 3, 0, 0]} maxBarSize={28} />
                 </RechartsBarChart>
               </ResponsiveContainer>
             </Box>
@@ -2802,7 +2802,7 @@ export default function PrincipalDashboard() {
                   <TableRow key={t.id} hover sx={{ '&:last-child td': { border: 0 } }}>
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Avatar sx={{ width: 30, height: 30, borderRadius: 1.8, background: 'linear-gradient(135deg, #0f3460, #0284c7)', color: '#ffffff', fontWeight: 800, fontSize: '0.78rem' }}>
+                        <Avatar sx={{ width: 30, height: 30, borderRadius: 1.8, background: 'linear-gradient(135deg, #312e81, #4f46e5)', color: '#ffffff', fontWeight: 800, fontSize: '0.78rem' }}>
                           {t.full_name.charAt(0)}
                         </Avatar>
                         <Box>
@@ -2826,7 +2826,7 @@ export default function PrincipalDashboard() {
                         ))}
                       </Stack>
                     </TableCell>
-                    <TableCell align="center" sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.85rem' }}>
+                    <TableCell align="center" sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.85rem' }}>
                       {t.total_assessments}
                     </TableCell>
                     <TableCell align="center">
@@ -2859,12 +2859,12 @@ export default function PrincipalDashboard() {
                           fontSize: '0.68rem',
                           height: 20,
                           background: t.status === 'EXCELLENT' ? '#ecfdf5' : t.status === 'IN_PROGRESS' ? '#eff6ff' : '#ffe4e6',
-                          color: t.status === 'EXCELLENT' ? '#10b981' : t.status === 'IN_PROGRESS' ? '#0284c7' : '#e11d48'
+                          color: t.status === 'EXCELLENT' ? '#10b981' : t.status === 'IN_PROGRESS' ? '#4f46e5' : '#e11d48'
                         }}
                       />
                     </TableCell>
                     <TableCell align="center">
-                      <IconButton size="small" onClick={() => setSelectedTeacherForModal(t)} sx={{ color: '#0284c7', p: 0.5 }}>
+                      <IconButton size="small" onClick={() => setSelectedTeacherForModal(t)} sx={{ color: '#4f46e5', p: 0.5 }}>
                         <Visibility fontSize="small" />
                       </IconButton>
                     </TableCell>
@@ -2891,7 +2891,7 @@ export default function PrincipalDashboard() {
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Avatar sx={{ width: 36, height: 36, borderRadius: 2, background: 'linear-gradient(135deg, #0f3460, #0284c7)', color: '#ffffff', fontWeight: 800 }}>
+            <Avatar sx={{ width: 36, height: 36, borderRadius: 2, background: 'linear-gradient(135deg, #312e81, #4f46e5)', color: '#ffffff', fontWeight: 800 }}>
               {selectedStudentForModal?.student_name?.charAt(0)}
             </Avatar>
             <Box>
@@ -2913,7 +2913,7 @@ export default function PrincipalDashboard() {
             <Grid item xs={6} sm={3}>
               <Box sx={{ p: 1.2, background: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', textAlign: 'center' }}>
                 <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>Overall Avg</Typography>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.2rem' }}>{selectedStudentForModal?.avg_pct}%</Typography>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.2rem' }}>{selectedStudentForModal?.avg_pct}%</Typography>
               </Box>
             </Grid>
             <Grid item xs={6} sm={3}>
@@ -2925,7 +2925,7 @@ export default function PrincipalDashboard() {
             <Grid item xs={6} sm={3}>
               <Box sx={{ p: 1.2, background: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', textAlign: 'center' }}>
                 <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>Tests Taken</Typography>
-                <Typography sx={{ fontWeight: 800, color: '#0284c7', fontSize: '1.2rem' }}>{selectedStudentForModal?.total_tests_taken}</Typography>
+                <Typography sx={{ fontWeight: 800, color: '#4f46e5', fontSize: '1.2rem' }}>{selectedStudentForModal?.total_tests_taken}</Typography>
               </Box>
             </Grid>
             <Grid item xs={6} sm={3}>
@@ -2957,7 +2957,7 @@ export default function PrincipalDashboard() {
                   const pct = ed.marks !== null ? Math.round((ed.marks / ed.max_marks) * 100) : 0;
                   return (
                     <TableRow key={idx} sx={{ '&:last-child td': { border: 0 } }}>
-                      <TableCell sx={{ fontWeight: 700, color: '#0f3460', fontSize: '0.78rem' }}>{ed.assessment_name}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: '#312e81', fontSize: '0.78rem' }}>{ed.assessment_name}</TableCell>
                       <TableCell sx={{ fontWeight: 600, fontSize: '0.78rem' }}>{ed.subject}</TableCell>
                       <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.78rem' }}>
                         {ed.is_absent ? 'Absent' : `${ed.marks} / ${ed.max_marks}`}
@@ -2972,7 +2972,7 @@ export default function PrincipalDashboard() {
                             height: 20,
                             fontSize: '0.68rem',
                             background: ed.is_absent ? '#fee2e2' : pct >= 60 ? '#ecfdf5' : pct >= 40 ? '#eff6ff' : '#ffe4e6',
-                            color: ed.is_absent ? '#dc2626' : pct >= 60 ? '#10b981' : pct >= 40 ? '#0284c7' : '#e11d48'
+                            color: ed.is_absent ? '#dc2626' : pct >= 60 ? '#10b981' : pct >= 40 ? '#4f46e5' : '#e11d48'
                           }}
                         />
                       </TableCell>
@@ -2998,7 +2998,7 @@ export default function PrincipalDashboard() {
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Avatar sx={{ width: 36, height: 36, borderRadius: 2, background: 'linear-gradient(135deg, #0f3460, #0284c7)', color: '#ffffff', fontWeight: 800 }}>
+            <Avatar sx={{ width: 36, height: 36, borderRadius: 2, background: 'linear-gradient(135deg, #312e81, #4f46e5)', color: '#ffffff', fontWeight: 800 }}>
               {selectedTeacherForModal?.full_name?.charAt(0)}
             </Avatar>
             <Box>
@@ -3030,7 +3030,7 @@ export default function PrincipalDashboard() {
               <Grid item xs={6}>
                 <Box sx={{ p: 1.2, border: '1px solid #e2e8f0', borderRadius: 2, textAlign: 'center' }}>
                   <Typography sx={{ color: '#64748b', fontSize: '0.68rem', fontWeight: 700 }}>Total Assessments</Typography>
-                  <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.2rem', mt: 0.2 }}>{selectedTeacherForModal?.total_assessments}</Typography>
+                  <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.2rem', mt: 0.2 }}>{selectedTeacherForModal?.total_assessments}</Typography>
                 </Box>
               </Grid>
               <Grid item xs={6}>

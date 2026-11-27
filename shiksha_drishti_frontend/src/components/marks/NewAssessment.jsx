@@ -155,7 +155,7 @@ export default function NewAssessment() {
               icon={<School sx={{ fontSize: '0.9rem !important' }} />}
               label={`${user.school_name}`}
               size="small"
-              sx={{ background: 'rgba(15, 52, 96, 0.08)', color: '#0f3460', fontWeight: 700, fontSize: '0.75rem', borderRadius: '4px' }}
+              sx={{ background: 'rgba(49, 46, 129, 0.08)', color: '#312e81', fontWeight: 700, fontSize: '0.75rem', borderRadius: '4px' }}
             />
           )}
         </Box>
@@ -176,7 +176,7 @@ export default function NewAssessment() {
                   width: 36,
                   height: 36,
                   borderRadius: '4px',
-                  background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                  background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
@@ -200,7 +200,7 @@ export default function NewAssessment() {
 
               {loadingData ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                  <CircularProgress size={32} sx={{ color: '#0284c7' }} />
+                  <CircularProgress size={32} sx={{ color: '#4f46e5' }} />
                 </Box>
               ) : (
                 <Grid container spacing={2.5}>
@@ -346,7 +346,7 @@ export default function NewAssessment() {
                       sx={{
                         borderRadius: '4px',
                         py: 1,
-                        background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                        background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                         fontWeight: 700,
                       }}
                     >
@@ -369,8 +369,8 @@ export default function NewAssessment() {
               boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)',
               height: '100%',
             }}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f3460', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <AutoAwesome sx={{ color: '#0284c7', fontSize: 20 }} />
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#312e81', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <AutoAwesome sx={{ color: '#4f46e5', fontSize: 20 }} />
                 छत्तीसगढ़ मूल्यांकन दिशा-निर्देश
               </Typography>
               <Typography variant="body2" sx={{ color: '#64748b', mb: 2, fontSize: '0.82rem', lineHeight: 1.5 }}>

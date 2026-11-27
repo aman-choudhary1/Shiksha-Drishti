@@ -21,8 +21,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const GRADE_PALETTE = {
   a_plus: '#10b981', // Emerald (≥90%)
-  a: '#0284c7',      // Sky Blue (75-89%)
-  b: '#6366f1',      // Indigo (60-74%)
+  a: '#4f46e5',      // Sky Blue (75-89%)
+  b: '#0ea5e9',      // Indigo (60-74%)
   c: '#f59e0b',      // Amber (40-59%)
   remedial: '#ef4444'// Rose (<40%)
 };
@@ -234,7 +234,7 @@ export default function ClassWiseAnalysisTab({
         passPct: Math.min(100, Math.max(40, Math.round(avg * 1.15))),
         weakCount,
         status: avg >= 75 ? 'MASTERED' : avg >= 55 ? 'DEVELOPING' : 'NEEDS_INTERVENTION',
-        statusColor: avg >= 75 ? '#10b981' : avg >= 55 ? '#0284c7' : '#ef4444',
+        statusColor: avg >= 75 ? '#10b981' : avg >= 55 ? '#4f46e5' : '#ef4444',
       };
     }).sort((a, b) => b.avgScore - a.avgScore);
   }, [exams, selectedClassId, teachers, classStudents]);
@@ -303,21 +303,21 @@ export default function ClassWiseAnalysisTab({
               width: 42,
               height: 42,
               borderRadius: 2,
-              background: 'linear-gradient(135deg, #0f3460 0%, #0284c7 100%)',
+              background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
               color: '#ffffff',
-              boxShadow: '0 3px 10px rgba(2, 132, 199, 0.25)'
+              boxShadow: '0 3px 10px rgba(79, 70, 229, 0.25)'
             }}>
               <ClassOutlined sx={{ fontSize: 22 }} />
             </Avatar>
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: { xs: '1rem', sm: '1.15rem' }, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: { xs: '1rem', sm: '1.15rem' }, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
                   Class-Wise Comprehensive Performance Analysis & Report
                 </Typography>
                 <Chip
                   label="ACADEMIC COMMAND"
                   size="small"
-                  sx={{ borderRadius: 1.5, background: '#e0f2fe', color: '#0369a1', fontWeight: 800, fontSize: '0.62rem', height: 20 }}
+                  sx={{ borderRadius: 1.5, background: '#e0e7ff', color: '#4338ca', fontWeight: 800, fontSize: '0.62rem', height: 20 }}
                 />
               </Box>
               <Typography sx={{ color: '#64748b', fontSize: '0.74rem', mt: 0.2 }}>
@@ -335,15 +335,15 @@ export default function ClassWiseAnalysisTab({
               onClick={handleExportClassCsv}
               sx={{
                 borderRadius: 2,
-                background: 'linear-gradient(135deg, #0f3460 0%, #0284c7 100%)',
+                background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
                 color: '#ffffff',
                 fontWeight: 800,
                 fontSize: '0.74rem',
                 textTransform: 'none',
                 py: 0.5,
                 px: 1.6,
-                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
-                '&:hover': { background: '#0f3460' }
+                boxShadow: '0 2px 8px rgba(79, 70, 229, 0.25)',
+                '&:hover': { background: '#312e81' }
               }}
             >
               Export CSV / Excel
@@ -387,10 +387,10 @@ export default function ClassWiseAnalysisTab({
               height: 32,
               borderRadius: 2,
               cursor: 'pointer',
-              background: selectedClassId === 'ALL' ? '#0f3460' : '#f8fafc',
+              background: selectedClassId === 'ALL' ? '#312e81' : '#f8fafc',
               color: selectedClassId === 'ALL' ? '#ffffff' : '#475569',
-              border: `1.5px solid ${selectedClassId === 'ALL' ? '#0f3460' : '#e2e8f0'}`,
-              '&:hover': { background: selectedClassId === 'ALL' ? '#0f3460' : '#f1f5f9' },
+              border: `1.5px solid ${selectedClassId === 'ALL' ? '#312e81' : '#e2e8f0'}`,
+              '&:hover': { background: selectedClassId === 'ALL' ? '#312e81' : '#f1f5f9' },
             }}
           />
 
@@ -399,7 +399,7 @@ export default function ClassWiseAnalysisTab({
             return (
               <Chip
                 key={cls.class_id}
-                icon={<School sx={{ fontSize: '15px !important', color: isSelected ? '#ffffff !important' : '#0284c7 !important' }} />}
+                icon={<School sx={{ fontSize: '15px !important', color: isSelected ? '#ffffff !important' : '#4f46e5 !important' }} />}
                 label={`${cls.class_name} • ${cls.enrolled_count || 0} Students (${cls.avg_score_pct || 0}%)`}
                 onClick={() => setSelectedClassId(cls.class_id)}
                 sx={{
@@ -408,11 +408,11 @@ export default function ClassWiseAnalysisTab({
                   height: 32,
                   borderRadius: 2,
                   cursor: 'pointer',
-                  background: isSelected ? 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)' : '#ffffff',
+                  background: isSelected ? 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)' : '#ffffff',
                   color: isSelected ? '#ffffff' : '#0f172a',
-                  border: `1.5px solid ${isSelected ? '#0284c7' : '#cbd5e1'}`,
-                  boxShadow: isSelected ? '0 2px 8px rgba(2, 132, 199, 0.25)' : 'none',
-                  '&:hover': { background: isSelected ? '#0284c7' : '#f8fafc' },
+                  border: `1.5px solid ${isSelected ? '#4f46e5' : '#cbd5e1'}`,
+                  boxShadow: isSelected ? '0 2px 8px rgba(79, 70, 229, 0.25)' : 'none',
+                  '&:hover': { background: isSelected ? '#4f46e5' : '#f8fafc' },
                 }}
               />
             );
@@ -488,7 +488,7 @@ export default function ClassWiseAnalysisTab({
                   sx={{
                     fontSize: '0.72rem',
                     fontWeight: viewSubTab === tab.id ? 800 : 600,
-                    color: viewSubTab === tab.id ? '#0f3460' : '#64748b',
+                    color: viewSubTab === tab.id ? '#312e81' : '#64748b',
                     background: viewSubTab === tab.id ? '#ffffff' : 'transparent',
                     boxShadow: viewSubTab === tab.id ? '0 1px 3px rgba(15,23,42,0.08)' : 'none',
                     borderRadius: 1.5,
@@ -520,7 +520,7 @@ export default function ClassWiseAnalysisTab({
             <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>
               Enrolled Students
             </Typography>
-            <Box sx={{ width: 26, height: 26, borderRadius: 1.5, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 26, height: 26, borderRadius: 1.5, background: '#e0e7ff', color: '#4f46e5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <People sx={{ fontSize: 16 }} />
             </Box>
           </Box>
@@ -528,7 +528,7 @@ export default function ClassWiseAnalysisTab({
             {classMetrics.total}
           </Typography>
           <Typography sx={{ color: '#64748b', fontSize: '0.68rem', mt: 0.4 }}>
-            Boys: <strong style={{ color: '#0284c7' }}>{classMetrics.boys}</strong> · Girls: <strong style={{ color: '#ec4899' }}>{classMetrics.girls}</strong>
+            Boys: <strong style={{ color: '#4f46e5' }}>{classMetrics.boys}</strong> · Girls: <strong style={{ color: '#ec4899' }}>{classMetrics.girls}</strong>
           </Typography>
         </Card>
 
@@ -546,12 +546,12 @@ export default function ClassWiseAnalysisTab({
                 fontSize: '0.62rem',
                 fontWeight: 800,
                 background: classMetrics.avgScore >= 75 ? '#ecfdf5' : '#eff6ff',
-                color: classMetrics.avgScore >= 75 ? '#059669' : '#0284c7',
+                color: classMetrics.avgScore >= 75 ? '#059669' : '#4f46e5',
                 borderRadius: 1
               }}
             />
           </Box>
-          <Typography sx={{ fontWeight: 800, color: classMetrics.avgScore >= 60 ? '#0284c7' : '#d97706', fontSize: '1.35rem', lineHeight: 1.2 }}>
+          <Typography sx={{ fontWeight: 800, color: classMetrics.avgScore >= 60 ? '#4f46e5' : '#d97706', fontSize: '1.35rem', lineHeight: 1.2 }}>
             {classMetrics.avgScore}%
           </Typography>
           <Typography sx={{ color: '#64748b', fontSize: '0.68rem', mt: 0.4 }}>
@@ -656,8 +656,8 @@ export default function ClassWiseAnalysisTab({
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap', gap: 1 }}>
                 <Box>
-                  <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.9rem' }}>
-                    <BarChart sx={{ color: '#0284c7', fontSize: 19 }} />
+                  <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.9rem' }}>
+                    <BarChart sx={{ color: '#4f46e5', fontSize: 19 }} />
                     Subject-Wise Class Performance & State Target (विषय-वार प्राप्तांक औसत)
                   </Typography>
                   <Typography sx={{ color: '#64748b', fontSize: '0.72rem' }}>
@@ -667,7 +667,7 @@ export default function ClassWiseAnalysisTab({
                 <Chip
                   label={`${classSubjectPerformance.length} Subjects Assessed`}
                   size="small"
-                  sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f0f9ff', color: '#0284c7', height: 20, fontSize: '0.68rem' }}
+                  sx={{ borderRadius: 1.5, fontWeight: 700, background: '#eef2ff', color: '#4f46e5', height: 20, fontSize: '0.68rem' }}
                 />
               </Box>
 
@@ -681,7 +681,7 @@ export default function ClassWiseAnalysisTab({
                     <ReferenceLine y={75} stroke="#10b981" strokeDasharray="4 4" label={{ value: 'Target (75%)', fill: '#059669', fontSize: 10, position: 'insideTopRight' }} />
                     <Bar dataKey="avgScore" name="Class Average %" radius={[4, 4, 0, 0]} maxBarSize={32}>
                       {classSubjectPerformance.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.avgScore >= 75 ? '#10b981' : entry.avgScore >= 60 ? '#0284c7' : entry.avgScore >= 40 ? '#f59e0b' : '#ef4444'} />
+                        <Cell key={`cell-${index}`} fill={entry.avgScore >= 75 ? '#10b981' : entry.avgScore >= 60 ? '#4f46e5' : entry.avgScore >= 40 ? '#f59e0b' : '#ef4444'} />
                       ))}
                     </Bar>
                   </RechartsBarChart>
@@ -695,7 +695,7 @@ export default function ClassWiseAnalysisTab({
                   <Typography sx={{ fontSize: '0.7rem', color: '#475569', fontWeight: 600 }}>Mastered (≥75%)</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#0284c7' }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#4f46e5' }} />
                   <Typography sx={{ fontSize: '0.7rem', color: '#475569', fontWeight: 600 }}>Proficient (60-74%)</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
@@ -721,11 +721,11 @@ export default function ClassWiseAnalysisTab({
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-                  <PieIcon sx={{ color: '#6366f1', fontSize: 18 }} />
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                  <PieIcon sx={{ color: '#0ea5e9', fontSize: 18 }} />
                   Grade Segregation (ग्रेड विभाजन)
                 </Typography>
-                <Chip label={`${classMetrics.total} Students`} size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f5f3ff', color: '#6366f1', height: 20, fontSize: '0.68rem' }} />
+                <Chip label={`${classMetrics.total} Students`} size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f5f3ff', color: '#0ea5e9', height: 20, fontSize: '0.68rem' }} />
               </Box>
 
               <Box sx={{ width: '100%', height: 180, position: 'relative' }}>
@@ -755,7 +755,7 @@ export default function ClassWiseAnalysisTab({
                   textAlign: 'center',
                   pointerEvents: 'none'
                 }}>
-                  <Typography sx={{ fontWeight: 800, color: '#0f3460', lineHeight: 1, fontSize: '1.25rem' }}>
+                  <Typography sx={{ fontWeight: 800, color: '#312e81', lineHeight: 1, fontSize: '1.25rem' }}>
                     {classMetrics.total}
                   </Typography>
                   <Typography sx={{ color: '#64748b', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase' }}>
@@ -783,8 +783,8 @@ export default function ClassWiseAnalysisTab({
 
           {/* Row 2: Subject Performance Matrix Cards */}
           <Box>
-            <Typography sx={{ fontWeight: 800, color: '#0f3460', mb: 1.2, display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-              <MenuBook sx={{ color: '#0284c7', fontSize: 18 }} />
+            <Typography sx={{ fontWeight: 800, color: '#312e81', mb: 1.2, display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+              <MenuBook sx={{ color: '#4f46e5', fontSize: 18 }} />
               Subject Performance Ledger for {activeClassObj?.class_name || 'Selected Class'} (विषय-वार विस्तृत रिपोर्ट)
             </Typography>
 
@@ -866,7 +866,7 @@ export default function ClassWiseAnalysisTab({
                     <Typography sx={{ color: sb.weakCount > 0 ? '#ef4444' : '#10b981', fontSize: '0.66rem', fontWeight: 700 }}>
                       {sb.weakCount > 0 ? `🚨 ${sb.weakCount} At Risk` : '✅ All Passed'}
                     </Typography>
-                    <Typography sx={{ color: '#0284c7', fontSize: '0.66rem', fontWeight: 700 }}>
+                    <Typography sx={{ color: '#4f46e5', fontSize: '0.66rem', fontWeight: 700 }}>
                       Code: {sb.subjectCode}
                     </Typography>
                   </Box>
@@ -879,13 +879,13 @@ export default function ClassWiseAnalysisTab({
           <Card elevation={0} sx={{
             p: 2,
             borderRadius: 2.8,
-            background: 'linear-gradient(135deg, #071526 0%, #0f2744 100%)',
+            background: 'linear-gradient(135deg, #0f0c29 0%, #0f2744 100%)',
             color: '#ffffff',
-            border: '1px solid rgba(56, 189, 248, 0.2)',
-            boxShadow: '0 4px 18px rgba(7, 21, 38, 0.3)',
+            border: '1px solid rgba(129, 140, 248, 0.2)',
+            boxShadow: '0 4px 18px rgba(15, 12, 41, 0.3)',
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1.2 }}>
-              <Box sx={{ width: 30, height: 30, borderRadius: 1.5, background: 'linear-gradient(135deg, #0284c7, #38bdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 30, height: 30, borderRadius: 1.5, background: 'linear-gradient(135deg, #4f46e5, #818cf8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AutoAwesome sx={{ fontSize: 16, color: '#ffffff' }} />
               </Box>
               <Box>
@@ -901,7 +901,7 @@ export default function ClassWiseAnalysisTab({
             <Grid container spacing={1.5}>
               <Grid item xs={12} md={4}>
                 <Box sx={{ p: 1.2, borderRadius: 2, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <Typography sx={{ color: '#38bdf8', fontWeight: 800, fontSize: '0.76rem' }}>
+                  <Typography sx={{ color: '#818cf8', fontWeight: 800, fontSize: '0.76rem' }}>
                     🎯 Priority Focus: Remedial Cohort ({classMetrics.remedialCount} Students)
                   </Typography>
                   <Typography sx={{ color: '#cbd5e1', fontSize: '0.72rem', mt: 0.4, lineHeight: 1.45 }}>
@@ -942,7 +942,7 @@ export default function ClassWiseAnalysisTab({
       {viewSubTab === 'SUBJECTS' && (
         <Card elevation={0} sx={{ p: 2, borderRadius: 2.8, background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
           <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.92rem', mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.8 }}>
-            <MenuBook sx={{ color: '#0284c7', fontSize: 19 }} />
+            <MenuBook sx={{ color: '#4f46e5', fontSize: 19 }} />
             Class Subject & Question Diagnostic Deep-Dive (प्रश्नवार एवं विषयवार दक्षता विवरण)
           </Typography>
 
@@ -1028,7 +1028,7 @@ export default function ClassWiseAnalysisTab({
             <Chip
               label={`${classStudents.length} Students Listed`}
               size="small"
-              sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f0f9ff', color: '#0284c7', height: 22, fontSize: '0.7rem' }}
+              sx={{ borderRadius: 1.5, fontWeight: 700, background: '#eef2ff', color: '#4f46e5', height: 22, fontSize: '0.7rem' }}
             />
           </Box>
 
@@ -1070,7 +1070,7 @@ export default function ClassWiseAnalysisTab({
                           <Avatar sx={{
                             width: 26, height: 26, borderRadius: 1.5, fontSize: '0.7rem', fontWeight: 800,
                             background: st.gender === 'F' ? '#fdf2f8' : '#eff6ff',
-                            color: st.gender === 'F' ? '#db2777' : '#0284c7'
+                            color: st.gender === 'F' ? '#db2777' : '#4f46e5'
                           }}>
                             {st.student_name.charAt(0)}
                           </Avatar>
@@ -1084,13 +1084,13 @@ export default function ClassWiseAnalysisTab({
                           </Box>
                         </Box>
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: '#0f3460', fontSize: '0.76rem' }}>{st.class_name}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: '#312e81', fontSize: '0.76rem' }}>{st.class_name}</TableCell>
                       <TableCell sx={{ color: '#64748b', fontSize: '0.74rem' }}>{st.guardian_name || 'N/A'}</TableCell>
                       <TableCell>
                         <Typography sx={{
                           fontWeight: 800,
                           fontSize: '0.82rem',
-                          color: st.avg_pct >= 75 ? '#10b981' : st.avg_pct >= 40 ? '#0284c7' : '#e11d48'
+                          color: st.avg_pct >= 75 ? '#10b981' : st.avg_pct >= 40 ? '#4f46e5' : '#e11d48'
                         }}>
                           {st.avg_pct > 0 ? `${st.avg_pct}%` : 'N/A'}
                         </Typography>
@@ -1124,7 +1124,7 @@ export default function ClassWiseAnalysisTab({
                         />
                       </TableCell>
                       <TableCell align="center">
-                        <IconButton size="small" onClick={() => onSelectStudent?.(st)} sx={{ color: '#0284c7', p: 0.4 }}>
+                        <IconButton size="small" onClick={() => onSelectStudent?.(st)} sx={{ color: '#4f46e5', p: 0.4 }}>
                           <Visibility fontSize="small" />
                         </IconButton>
                       </TableCell>

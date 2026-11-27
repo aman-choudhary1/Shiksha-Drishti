@@ -119,7 +119,7 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
         gap: 2
       }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #0284c7' }}>
+        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
           <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
             Total Assigned Exams
           </Typography>
@@ -186,7 +186,7 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
                 <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f172a' }}>
                   {d.district_name}
                 </Typography>
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 900, color: Number(d.submission_rate_pct) >= 90 ? '#059669' : Number(d.submission_rate_pct) >= 75 ? '#0284c7' : '#ef4444' }}>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 900, color: Number(d.submission_rate_pct) >= 90 ? '#059669' : Number(d.submission_rate_pct) >= 75 ? '#4f46e5' : '#ef4444' }}>
                   {d.submission_rate_pct}%
                 </Typography>
               </Box>
@@ -197,7 +197,7 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
                   height: 6, borderRadius: 3,
                   backgroundColor: '#e2e8f0',
                   '& .MuiLinearProgress-bar': {
-                    backgroundColor: Number(d.submission_rate_pct) >= 90 ? '#10b981' : Number(d.submission_rate_pct) >= 75 ? '#0284c7' : '#ef4444',
+                    backgroundColor: Number(d.submission_rate_pct) >= 90 ? '#10b981' : Number(d.submission_rate_pct) >= 75 ? '#4f46e5' : '#ef4444',
                     borderRadius: 3
                   }
                 }}
@@ -237,7 +237,7 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
                   fontSize: '0.7rem',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  background: statusFilter === tab.id ? '#0f3460' : '#f1f5f9',
+                  background: statusFilter === tab.id ? '#312e81' : '#f1f5f9',
                   color: statusFilter === tab.id ? '#ffffff' : '#475569',
                 }}
               />

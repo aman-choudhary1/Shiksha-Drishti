@@ -119,10 +119,10 @@ function CompactMarksCell({ value, isAbsent, maxMarks, onChange, onToggleAbsent,
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: 1.5,
-              backgroundColor: localVal !== '' && !error ? 'rgba(2, 132, 199, 0.04)' : '#ffffff',
+              backgroundColor: localVal !== '' && !error ? 'rgba(79, 70, 229, 0.04)' : '#ffffff',
               '& fieldset': { borderColor: error ? '#ef4444' : 'rgba(203, 213, 225, 0.9)' },
-              '&:hover fieldset': { borderColor: error ? '#ef4444' : '#0284c7' },
-              '&.Mui-focused fieldset': { borderColor: error ? '#ef4444' : '#0f3460', borderWidth: 2 },
+              '&:hover fieldset': { borderColor: error ? '#ef4444' : '#4f46e5' },
+              '&.Mui-focused fieldset': { borderColor: error ? '#ef4444' : '#312e81', borderWidth: 2 },
             },
           }}
           onKeyDown={(e) => {
@@ -378,7 +378,7 @@ export default function ClassReportCard() {
     if (pct === null) return null;
     const p = parseFloat(pct);
     if (p >= 80) return { label: 'A+ (Distinction)', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' };
-    if (p >= 65) return { label: 'A (First Class)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)' };
+    if (p >= 65) return { label: 'A (First Class)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)' };
     if (p >= 50) return { label: 'B (Second Class)', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' };
     if (p >= 33) return { label: 'C (Third Class)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.12)' };
     return { label: 'D (Remedial)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)' };
@@ -450,10 +450,10 @@ export default function ClassReportCard() {
         <Paper sx={{
           p: 2,
           mb: 2,
-          background: 'linear-gradient(135deg, #071526 0%, #0f3460 60%, #0284c7 100%)',
+          background: 'linear-gradient(135deg, #0f0c29 0%, #312e81 60%, #4f46e5 100%)',
           color: '#ffffff',
           borderRadius: '4px',
-          boxShadow: '0 4px 20px rgba(15, 52, 96, 0.2)',
+          boxShadow: '0 4px 20px rgba(49, 46, 129, 0.2)',
         }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -567,10 +567,10 @@ export default function ClassReportCard() {
       {/* Class Metric Highlights Strip */}
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
         {[
-          { label: 'Total Students', value: classStats.total, color: '#0f3460', icon: <Person sx={{ fontSize: 18 }} /> },
+          { label: 'Total Students', value: classStats.total, color: '#312e81', icon: <Person sx={{ fontSize: 18 }} /> },
           { label: 'Entry Complete', value: `${classStats.completed}/${classStats.total}`, color: '#10b981', icon: <CheckCircle sx={{ fontSize: 18 }} /> },
           { label: 'Absent (AB)', value: classStats.absent, color: '#ef4444', icon: <EventBusy sx={{ fontSize: 18 }} /> },
-          { label: 'Class Avg %', value: `${classStats.avgPercentage}%`, color: '#0284c7', icon: <Calculate sx={{ fontSize: 18 }} /> },
+          { label: 'Class Avg %', value: `${classStats.avgPercentage}%`, color: '#4f46e5', icon: <Calculate sx={{ fontSize: 18 }} /> },
         ].map((item, idx) => (
           <Grid item xs={6} sm={3} key={idx}>
             <Card sx={{
@@ -647,13 +647,13 @@ export default function ClassReportCard() {
                   height: 34,
                   fontWeight: 700,
                   fontSize: '0.75rem',
-                  borderColor: 'rgba(2, 132, 199, 0.4)',
-                  background: 'rgba(2, 132, 199, 0.04)',
-                  color: '#0284c7',
+                  borderColor: 'rgba(79, 70, 229, 0.4)',
+                  background: 'rgba(79, 70, 229, 0.04)',
+                  color: '#4f46e5',
                   textTransform: 'none',
                   '&:hover': {
-                    background: 'rgba(2, 132, 199, 0.1)',
-                    borderColor: '#0284c7',
+                    background: 'rgba(79, 70, 229, 0.1)',
+                    borderColor: '#4f46e5',
                   },
                 }}
               >
@@ -710,7 +710,7 @@ export default function ClassReportCard() {
                 fontSize: '0.7rem',
                 height: 24,
                 borderRadius: '4px',
-                background: statusFilter === f.key ? '#0f3460' : 'rgba(241, 245, 249, 0.9)',
+                background: statusFilter === f.key ? '#312e81' : 'rgba(241, 245, 249, 0.9)',
                 color: statusFilter === f.key ? '#ffffff' : '#475569',
               }}
             />
@@ -736,7 +736,7 @@ export default function ClassReportCard() {
                     position: 'sticky',
                     left: 0,
                     zIndex: 4,
-                    background: '#0f3460 !important',
+                    background: '#312e81 !important',
                     color: '#ffffff',
                     fontWeight: 800,
                     py: 1,
@@ -749,7 +749,7 @@ export default function ClassReportCard() {
                     position: 'sticky',
                     left: 55,
                     zIndex: 4,
-                    background: '#0f3460 !important',
+                    background: '#312e81 !important',
                     color: '#ffffff',
                     fontWeight: 800,
                     py: 1,
@@ -759,7 +759,7 @@ export default function ClassReportCard() {
                   </TableCell>
                   <TableCell align="center" sx={{
                     minWidth: 70,
-                    background: '#0f3460 !important',
+                    background: '#312e81 !important',
                     color: '#ffffff',
                     fontWeight: 800,
                     py: 1,
@@ -770,7 +770,7 @@ export default function ClassReportCard() {
                   {subjects.map(subj => (
                     <TableCell key={subj.subject_id} align="center" sx={{
                       minWidth: 80,
-                      background: '#0f3460 !important',
+                      background: '#312e81 !important',
                       py: 0.75,
                     }}>
                       <Typography variant="body2" sx={{ fontWeight: 800, color: '#ffffff', fontSize: '0.75rem', lineHeight: 1.1 }}>
@@ -781,10 +781,10 @@ export default function ClassReportCard() {
                       </Typography>
                     </TableCell>
                   ))}
-                  <TableCell align="center" sx={{ minWidth: 85, background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, py: 1, fontSize: '0.75rem' }}>
+                  <TableCell align="center" sx={{ minWidth: 85, background: '#312e81 !important', color: '#ffffff', fontWeight: 800, py: 1, fontSize: '0.75rem' }}>
                     Total
                   </TableCell>
-                  <TableCell align="center" sx={{ minWidth: 110, background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, py: 1, fontSize: '0.75rem' }}>
+                  <TableCell align="center" sx={{ minWidth: 110, background: '#312e81 !important', color: '#ffffff', fontWeight: 800, py: 1, fontSize: '0.75rem' }}>
                     Result
                   </TableCell>
                 </TableRow>
@@ -819,7 +819,7 @@ export default function ClassReportCard() {
                         {/* Roll Number Sticky */}
                         <TableCell sx={{
                           fontWeight: 800,
-                          color: '#0f3460',
+                          color: '#312e81',
                           fontSize: '0.85rem',
                           position: 'sticky',
                           left: 0,
@@ -896,7 +896,7 @@ export default function ClassReportCard() {
                         {/* Total Cell */}
                         <TableCell align="center" sx={{
                           fontWeight: 800,
-                          color: isAllAbsent ? '#ef4444' : '#0f3460',
+                          color: isAllAbsent ? '#ef4444' : '#312e81',
                           fontSize: '0.82rem',
                           py: 0.6,
                         }}>
@@ -979,7 +979,7 @@ export default function ClassReportCard() {
                   disabled={saving || submitting}
                   sx={{
                     borderRadius: '4px',
-                    background: 'linear-gradient(135deg, #0f3460, #1e5f99)',
+                    background: 'linear-gradient(135deg, #312e81, #4338ca)',
                     fontWeight: 700,
                     fontSize: '0.78rem',
                   }}
@@ -1017,7 +1017,7 @@ export default function ClassReportCard() {
         fullWidth
         PaperProps={{ sx: { borderRadius: '4px', p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 800, color: '#0f3460', pb: 1 }}>
+        <DialogTitle sx={{ fontWeight: 800, color: '#312e81', pb: 1 }}>
           ⚡ अनुपस्थित छात्र चयन (Batch Mark Absent)
         </DialogTitle>
         <DialogContent dividers>

@@ -3,25 +3,25 @@ import { createTheme } from '@mui/material/styles';
 // ═══════════════════════════════════════════════════════════════
 // SHIKSHA DRISHTI — Premium MUI Theme
 // Chhattisgarh School Education Department
-// Design: Deep Navy + Sky Blue + Saffron Gold + Emerald Green
+// Design: Royal Indigo + Saffron + Emerald (sky is kept for data/category use)
 // ═══════════════════════════════════════════════════════════════
 
 export const COLORS = {
-  primary:        '#0f3460',
-  primaryLight:   '#1e5f99',
-  primaryDark:    '#0a2240',
-  secondary:      '#e89005',
+  primary:        '#312e81',
+  primaryLight:   '#4338ca',
+  primaryDark:    '#1e1b4b',
+  secondary:      '#ea7a1a',
   secondaryLight: '#f5a623',
-  secondaryDark:  '#c27400',
-  accent:         '#0284c7',
-  accentLight:    '#38bdf8',
+  secondaryDark:  '#c2600a',
+  accent:         '#4f46e5',
+  accentLight:    '#818cf8',
   success:        '#10b981',
   successLight:   '#34d399',
   warning:        '#f59e0b',
   error:          '#ef4444',
-  background:     '#f8fafc',
+  background:     '#f6f7fb',
   surface:        '#ffffff',
-  surfaceSubtle:  '#f1f5f9',
+  surfaceSubtle:  '#f1f3f9',
   border:         'rgba(226, 232, 240, 0.9)',
   borderStrong:   '#cbd5e1',
   textPrimary:    '#0f172a',
@@ -47,7 +47,7 @@ const theme = createTheme({
     success: { main: COLORS.success, light: COLORS.successLight, dark: '#059669' },
     warning: { main: COLORS.warning, light: '#fbbf24', dark: '#d97706' },
     error:   { main: COLORS.error,   light: '#f87171',  dark: '#dc2626' },
-    info:    { main: COLORS.accent,  light: COLORS.accentLight, dark: '#0369a1' },
+    info:    { main: COLORS.accent,  light: COLORS.accentLight, dark: '#4338ca' },
     background: {
       default: COLORS.background,
       paper:   COLORS.surface,
@@ -113,20 +113,20 @@ const theme = createTheme({
         sizeLarge:  { padding: '12px 28px',  fontSize: '0.95rem',  borderRadius: 12 },
         containedPrimary: {
           background: `linear-gradient(135deg, ${COLORS.primary} 0%, ${COLORS.primaryLight} 100%)`,
-          boxShadow: '0 4px 14px rgba(15, 52, 96, 0.3)',
+          boxShadow: '0 4px 14px rgba(49, 46, 129, 0.3)',
           '&:hover': {
             background: `linear-gradient(135deg, ${COLORS.primaryLight} 0%, ${COLORS.accent} 100%)`,
-            boxShadow: '0 6px 20px rgba(15, 52, 96, 0.35)',
+            boxShadow: '0 6px 20px rgba(49, 46, 129, 0.35)',
             transform: 'translateY(-1px)',
           },
         },
         containedSecondary: {
           background: `linear-gradient(135deg, ${COLORS.secondary} 0%, ${COLORS.secondaryLight} 100%)`,
           color: '#ffffff',
-          boxShadow: '0 4px 14px rgba(232, 144, 5, 0.35)',
+          boxShadow: '0 4px 14px rgba(234, 122, 26, 0.35)',
           '&:hover': {
             background: `linear-gradient(135deg, ${COLORS.secondaryLight} 0%, ${COLORS.secondary} 100%)`,
-            boxShadow: '0 6px 20px rgba(232, 144, 5, 0.4)',
+            boxShadow: '0 6px 20px rgba(234, 122, 26, 0.4)',
             transform: 'translateY(-1px)',
           },
         },
@@ -183,7 +183,7 @@ const theme = createTheme({
             '& fieldset': { borderColor: COLORS.borderStrong, borderWidth: '1.5px' },
             '&:hover fieldset': { borderColor: COLORS.primaryLight },
             '&.Mui-focused': {
-              boxShadow: `0 0 0 3px rgba(2, 132, 199, 0.12)`,
+              boxShadow: `0 0 0 3px rgba(79, 70, 229, 0.12)`,
             },
             '&.Mui-focused fieldset': {
               borderColor: COLORS.accent,
@@ -321,7 +321,7 @@ const theme = createTheme({
         indicator: {
           height: 3,
           borderRadius: '3px 3px 0 0',
-          background: `linear-gradient(90deg, ${COLORS.primary}, ${COLORS.accent})`,
+          background: `linear-gradient(90deg, ${COLORS.accent}, ${COLORS.secondary})`,
         },
       },
     },
@@ -351,7 +351,7 @@ const theme = createTheme({
         standardError:   { borderColor: 'rgba(239, 68, 68, 0.3)',   backgroundColor: '#fef2f2' },
         standardSuccess: { borderColor: 'rgba(16, 185, 129, 0.3)',  backgroundColor: '#f0fdf4' },
         standardWarning: { borderColor: 'rgba(245, 158, 11, 0.3)',  backgroundColor: '#fffbeb' },
-        standardInfo:    { borderColor: 'rgba(2, 132, 199, 0.3)',   backgroundColor: '#f0f9ff' },
+        standardInfo:    { borderColor: 'rgba(79, 70, 229, 0.3)',   backgroundColor: '#eef2ff' },
       },
     },
 

@@ -721,19 +721,19 @@ export default function QuestionBankAdmin() {
           boxSizing: 'border-box',
         }}>
           {/* Decorative Ambient Accents */}
-          <Box sx={{ position: 'absolute', right: -50, top: -50, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <Box sx={{ position: 'absolute', right: -50, top: -50, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
           <Box sx={{ position: 'absolute', right: 140, bottom: -60, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, position: 'relative', zIndex: 1 }}>
             <Box>
-              <Typography sx={{ color: '#0284c7', letterSpacing: '0.08em', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', mb: 0.5 }}>
+              <Typography sx={{ color: '#4f46e5', letterSpacing: '0.08em', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', mb: 0.5 }}>
                 SCERT Curriculum & Examination Authoring Engine
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.4rem', sm: '1.75rem' }, lineHeight: 1.2, fontFamily: '"Plus Jakarta Sans", sans-serif', mb: 0.75, color: '#0f172a' }}>
                 Assessment Question Bank & Paper Authoring 📚
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <School sx={{ fontSize: 16, color: '#0284c7' }} />
+                <School sx={{ fontSize: 16, color: '#4f46e5' }} />
                 <Typography sx={{ color: '#475569', fontWeight: 600, fontSize: '0.84rem' }}>
                   State Council of Educational Research & Training · Chhattisgarh
                 </Typography>
@@ -742,10 +742,10 @@ export default function QuestionBankAdmin() {
                   size="small"
                   sx={{
                     background: '#eff6ff',
-                    color: '#0284c7',
+                    color: '#4f46e5',
                     fontWeight: 700,
                     height: 22,
-                    border: '1px solid rgba(2,132,199,0.25)',
+                    border: '1px solid rgba(79,70,229,0.25)',
                     fontSize: '0.68rem',
                     borderRadius: 1.5,
                   }}
@@ -795,16 +795,16 @@ export default function QuestionBankAdmin() {
                 onClick={handleSeed1021}
                 disabled={seeding}
                 sx={{
-                  borderColor: 'rgba(2,132,199,0.3)',
-                  color: '#0284c7',
-                  background: 'rgba(2,132,199,0.04)',
+                  borderColor: 'rgba(79,70,229,0.3)',
+                  color: '#4f46e5',
+                  background: 'rgba(79,70,229,0.04)',
                   borderRadius: 2,
                   fontWeight: 700,
                   fontSize: '0.78rem',
                   textTransform: 'none',
                   px: 1.5,
                   py: 0.75,
-                  '&:hover': { background: 'rgba(2,132,199,0.1)', borderColor: '#0284c7' },
+                  '&:hover': { background: 'rgba(79,70,229,0.1)', borderColor: '#4f46e5' },
                 }}
               >
                 {seeding ? 'Seeding...' : '⚡ Seed SLA 1021'}
@@ -856,7 +856,7 @@ export default function QuestionBankAdmin() {
                 startIcon={<Add />}
                 onClick={handleOpenNewQuestion}
                 sx={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                   color: '#ffffff',
                   borderRadius: 2,
                   fontWeight: 800,
@@ -864,8 +864,8 @@ export default function QuestionBankAdmin() {
                   textTransform: 'none',
                   px: 2,
                   py: 0.75,
-                  boxShadow: '0 4px 12px rgba(2,132,199,0.25)',
-                  '&:hover': { background: 'linear-gradient(135deg, #0369a1 0%, #075985 100%)' },
+                  boxShadow: '0 4px 12px rgba(79,70,229,0.25)',
+                  '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)' },
                 }}
               >
                 + Add Question
@@ -889,8 +889,8 @@ export default function QuestionBankAdmin() {
           label="CURRICULUM PAPER"
           value={activePaper ? `Paper [${activePaper.paper_code}]` : 'No Paper'}
           sub={`Class ${selectedClass} · ${selectedSubject}`}
-          color="#0284c7"
-          gradientTo="#38bdf8"
+          color="#4f46e5"
+          gradientTo="#818cf8"
           badge={activePaper?.academic_year || 'Session 2026-27'}
         />
 
@@ -967,13 +967,13 @@ export default function QuestionBankAdmin() {
                     px: 0.5,
                     cursor: 'pointer',
                     borderRadius: 1.8,
-                    background: isSelected ? 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)' : '#f8fafc',
+                    background: isSelected ? 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)' : '#f8fafc',
                     color: isSelected ? '#ffffff' : '#475569',
-                    border: isSelected ? '1px solid #0284c7' : '1px solid #e2e8f0',
-                    boxShadow: isSelected ? '0 4px 12px rgba(2,132,199,0.25)' : 'none',
+                    border: isSelected ? '1px solid #4f46e5' : '1px solid #e2e8f0',
+                    boxShadow: isSelected ? '0 4px 12px rgba(79,70,229,0.25)' : 'none',
                     '&:hover': {
-                      background: isSelected ? '#0369a1' : '#f1f5f9',
-                      borderColor: isSelected ? '#0284c7' : '#cbd5e1',
+                      background: isSelected ? '#4338ca' : '#f1f5f9',
+                      borderColor: isSelected ? '#4f46e5' : '#cbd5e1',
                     },
                     transition: 'all 0.18s ease',
                   }}
@@ -1151,14 +1151,14 @@ export default function QuestionBankAdmin() {
               py: 1,
               px: { xs: 1.5, sm: 2.5 },
               '&.Mui-selected': {
-                color: '#0284c7',
+                color: '#4f46e5',
                 fontWeight: 800,
               },
             },
             '& .MuiTabs-indicator': {
               height: 3,
               borderRadius: '3px 3px 0 0',
-              background: 'linear-gradient(90deg, #0284c7, #38bdf8)',
+              background: 'linear-gradient(90deg, #4f46e5, #818cf8)',
             },
           }}
         >
@@ -1234,9 +1234,9 @@ export default function QuestionBankAdmin() {
                     fontSize: '0.72rem',
                     height: 28,
                     borderRadius: 1.8,
-                    background: active ? '#0284c7' : '#f1f5f9',
+                    background: active ? '#4f46e5' : '#f1f5f9',
                     color: active ? '#ffffff' : '#475569',
-                    border: active ? '1px solid #0284c7' : '1px solid #e2e8f0',
+                    border: active ? '1px solid #4f46e5' : '1px solid #e2e8f0',
                   }}
                 />
               );
@@ -1250,7 +1250,7 @@ export default function QuestionBankAdmin() {
         <Box sx={{ width: '100%' }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress sx={{ color: '#0284c7' }} />
+              <CircularProgress sx={{ color: '#4f46e5' }} />
             </Box>
           ) : filteredQuestions.length === 0 ? (
             <Paper sx={{ p: 6, textAlign: 'center', borderRadius: 2, background: '#ffffff', border: '1px dashed #cbd5e1' }}>
@@ -1266,7 +1266,7 @@ export default function QuestionBankAdmin() {
                 startIcon={<Refresh />}
                 onClick={handleSeedHindi1011}
                 sx={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                   fontWeight: 800,
                   borderRadius: 2,
                   textTransform: 'none',
@@ -1307,8 +1307,8 @@ export default function QuestionBankAdmin() {
                         background: '#ffffff',
                         transition: 'all 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
                         '&:hover': {
-                          borderColor: '#38bdf8',
-                          boxShadow: '0 8px 24px rgba(2,132,199,0.12)',
+                          borderColor: '#818cf8',
+                          boxShadow: '0 8px 24px rgba(79,70,229,0.12)',
                           transform: 'translateY(-2px)',
                         },
                       }}
@@ -1323,14 +1323,14 @@ export default function QuestionBankAdmin() {
                                 width: 32,
                                 height: 32,
                                 borderRadius: 1.5,
-                                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                                background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                                 color: '#ffffff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontWeight: 800,
                                 fontSize: '0.82rem',
-                                boxShadow: '0 2px 6px rgba(2,132,199,0.3)',
+                                boxShadow: '0 2px 6px rgba(79,70,229,0.3)',
                               }}
                             >
                               Q{q.question_number}
@@ -1341,10 +1341,10 @@ export default function QuestionBankAdmin() {
                                 size="small"
                                 sx={{
                                   background: '#eff6ff',
-                                  color: '#0284c7',
+                                  color: '#4f46e5',
                                   fontWeight: 800,
                                   fontSize: '0.7rem',
-                                  border: '1px solid rgba(2,132,199,0.25)',
+                                  border: '1px solid rgba(79,70,229,0.25)',
                                   borderRadius: 1.5,
                                   height: 24,
                                 }}
@@ -1371,12 +1371,12 @@ export default function QuestionBankAdmin() {
                                 size="small"
                                 onClick={() => handleEditQuestion(q)}
                                 sx={{
-                                  color: '#0284c7',
-                                  background: 'rgba(2,132,199,0.06)',
+                                  color: '#4f46e5',
+                                  background: 'rgba(79,70,229,0.06)',
                                   borderRadius: 1.5,
                                   width: 28,
                                   height: 28,
-                                  '&:hover': { background: 'rgba(2,132,199,0.15)' },
+                                  '&:hover': { background: 'rgba(79,70,229,0.15)' },
                                 }}
                               >
                                 <Edit sx={{ fontSize: 15 }} />
@@ -1470,7 +1470,7 @@ export default function QuestionBankAdmin() {
                           {q.question_text_hi && (
                             <Box sx={{
                               pl: 1,
-                              borderLeft: '2.5px solid #0284c7',
+                              borderLeft: '2.5px solid #4f46e5',
                               py: 0.25,
                             }}>
                               <Typography sx={{ fontWeight: 600, color: '#334155', fontSize: '0.84rem', lineHeight: 1.4 }}>
@@ -1586,10 +1586,10 @@ export default function QuestionBankAdmin() {
                             size="small"
                             sx={{
                               background: '#eff6ff',
-                              color: '#0284c7',
+                              color: '#4f46e5',
                               fontWeight: 800,
                               fontSize: '0.68rem',
-                              border: '1px solid rgba(2,132,199,0.25)',
+                              border: '1px solid rgba(79,70,229,0.25)',
                               borderRadius: 1.5,
                               height: 22,
                             }}
@@ -1638,7 +1638,7 @@ export default function QuestionBankAdmin() {
                         <TableCell align="right">
                           <Stack direction="row" spacing={0.5} justifyContent="flex-end">
                             <Tooltip title="Edit Question">
-                              <IconButton size="small" onClick={() => handleEditQuestion(q)} sx={{ color: '#0284c7' }}>
+                              <IconButton size="small" onClick={() => handleEditQuestion(q)} sx={{ color: '#4f46e5' }}>
                                 <Edit sx={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
@@ -1672,7 +1672,7 @@ export default function QuestionBankAdmin() {
                 background: '#ffffff',
               }}>
                 <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '1rem', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <MenuBook sx={{ color: '#0284c7' }} />
+                  <MenuBook sx={{ color: '#4f46e5' }} />
                   Curriculum Competency & Learning Outcome (LO) Blueprint
                 </Typography>
                 <Typography sx={{ color: '#64748b', fontSize: '0.8rem', mb: 2.5 }}>
@@ -1692,7 +1692,7 @@ export default function QuestionBankAdmin() {
                     <TableBody>
                       {activePaper?.questions?.map((q) => (
                         <TableRow key={q.id} hover>
-                          <TableCell sx={{ fontWeight: 800, color: '#0284c7' }}>
+                          <TableCell sx={{ fontWeight: 800, color: '#4f46e5' }}>
                             {q.lo_code || 'LO-GENERAL'}
                           </TableCell>
                           <TableCell sx={{ fontSize: '0.8rem', color: '#334155' }}>
@@ -1733,7 +1733,7 @@ export default function QuestionBankAdmin() {
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid #f1f5f9' }}>
                     <Typography sx={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Class & Subject</Typography>
-                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#0284c7' }}>Class {selectedClass} · {selectedSubject}</Typography>
+                    <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#4f46e5' }}>Class {selectedClass} · {selectedSubject}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid #f1f5f9' }}>
                     <Typography sx={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Total Questions</Typography>
@@ -1784,7 +1784,7 @@ export default function QuestionBankAdmin() {
           sx: { borderRadius: 2.5, overflow: 'hidden' },
         }}
       >
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff', pb: 2 }}>
+        <DialogTitle sx={{ background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', color: '#ffffff', pb: 2 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 800, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
@@ -1892,7 +1892,7 @@ export default function QuestionBankAdmin() {
               {/* Question Diagram Upload Section */}
               <Box sx={{ p: 2, borderRadius: 2, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0f172a', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <ImageIcon sx={{ color: '#0284c7' }} /> Question Diagram Image (Optional)
+                  <ImageIcon sx={{ color: '#4f46e5' }} /> Question Diagram Image (Optional)
                 </Typography>
 
                 <Grid container spacing={2} alignItems="center">
@@ -2040,12 +2040,12 @@ export default function QuestionBankAdmin() {
           {/* TAB 2: Live Student Preview */}
           {activeTab === 2 && (
             <Box sx={{ maxWidth: 500, mx: 'auto', p: 3, borderRadius: 2.5, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-              <Typography variant="caption" sx={{ color: '#0284c7', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
+              <Typography variant="caption" sx={{ color: '#4f46e5', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
                 📱 Mobile Screen Live Preview
               </Typography>
 
               <Card sx={{ borderRadius: 2.5, boxShadow: '0 8px 24px rgba(15,23,42,0.08)', overflow: 'hidden' }}>
-                <Box sx={{ p: 2, background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff' }}>
+                <Box sx={{ p: 2, background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', color: '#ffffff' }}>
                   <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', fontWeight: 700 }}>
                     QUESTION {formData.question_number} OF {activePaper?.total_questions || 15} · [{formData.lo_code}]
                   </Typography>
@@ -2132,7 +2132,7 @@ export default function QuestionBankAdmin() {
             onClick={handleSaveQuestion}
             startIcon={<Check />}
             sx={{
-              background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
               fontWeight: 800, borderRadius: 2,
             }}
           >
@@ -2151,7 +2151,7 @@ export default function QuestionBankAdmin() {
           sx: { borderRadius: 3, overflow: 'hidden', background: '#0f172a' },
         }}
       >
-        <Box sx={{ p: 2, background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff' }}>
+        <Box sx={{ p: 2, background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', color: '#ffffff' }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Stack direction="row" spacing={1} alignItems="center">
               <PhoneIphone sx={{ color: '#ffffff' }} />
@@ -2227,11 +2227,11 @@ export default function QuestionBankAdmin() {
                   <LinearProgress
                     variant="determinate"
                     value={((simIndex + 1) / totalQ) * 100}
-                    sx={{ height: 6, borderRadius: 3, mb: 2, background: '#e2e8f0', '& .MuiLinearProgress-bar': { background: '#0284c7' } }}
+                    sx={{ height: 6, borderRadius: 3, mb: 2, background: '#e2e8f0', '& .MuiLinearProgress-bar': { background: '#4f46e5' } }}
                   />
 
                   <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#0284c7' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#4f46e5' }}>
                       QUESTION {simIndex + 1} OF {totalQ}
                     </Typography>
                     <Typography variant="caption" sx={{ fontWeight: 700, color: '#64748b' }}>
@@ -2271,18 +2271,18 @@ export default function QuestionBankAdmin() {
                             justifyContent: 'flex-start',
                             p: 1.25,
                             borderRadius: 2,
-                            borderColor: isChosen ? '#0284c7' : '#cbd5e1',
-                            background: isChosen ? 'rgba(2,132,199,0.08)' : '#ffffff',
-                            color: isChosen ? '#0284c7' : '#1e293b',
+                            borderColor: isChosen ? '#4f46e5' : '#cbd5e1',
+                            background: isChosen ? 'rgba(79,70,229,0.08)' : '#ffffff',
+                            color: isChosen ? '#4f46e5' : '#1e293b',
                             textTransform: 'none',
                             fontWeight: isChosen ? 800 : 600,
-                            '&:hover': { background: isChosen ? 'rgba(2,132,199,0.12)' : '#f1f5f9' },
+                            '&:hover': { background: isChosen ? 'rgba(79,70,229,0.12)' : '#f1f5f9' },
                           }}
                         >
                           <Box
                             sx={{
                               width: 24, height: 24, borderRadius: 1.2,
-                              background: isChosen ? '#0284c7' : '#e2e8f0',
+                              background: isChosen ? '#4f46e5' : '#e2e8f0',
                               color: isChosen ? '#ffffff' : '#64748b',
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
                               fontWeight: 800, fontSize: '0.75rem', mr: 1.5, flexShrink: 0,
@@ -2314,7 +2314,7 @@ export default function QuestionBankAdmin() {
                         variant="contained"
                         onClick={() => setSimIndex(i => i + 1)}
                         endIcon={<ChevronRight />}
-                        sx={{ background: '#0284c7', borderRadius: 2 }}
+                        sx={{ background: '#4f46e5', borderRadius: 2 }}
                       >
                         Next
                       </Button>
@@ -2434,7 +2434,7 @@ export default function QuestionBankAdmin() {
             sx={{
               fontWeight: 800,
               borderRadius: 2,
-              background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
             }}
           >
             Create Paper
@@ -2450,7 +2450,7 @@ export default function QuestionBankAdmin() {
         fullWidth
         PaperProps={{ sx: { borderRadius: 2.5 } }}
       >
-        <DialogTitle sx={{ background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff', fontWeight: 800 }}>
+        <DialogTitle sx={{ background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', color: '#ffffff', fontWeight: 800 }}>
           📥 Bulk Import Questions (JSON Format)
         </DialogTitle>
         <DialogContent sx={{ p: 3 }}>

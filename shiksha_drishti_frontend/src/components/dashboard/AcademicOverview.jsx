@@ -37,19 +37,19 @@ const PALETTE = {
   bgHover:    "#f1f5f9", // Slate 100
 
   // Brand Accents
-  sky:        "#0284c7", // Sky 600
+  sky:        "#4f46e5", // Sky 600
   emerald:    "#059669", // Emerald 600
   amber:      "#d97706", // Amber 600
   rose:       "#e11d48", // Rose 600
   violet:     "#7c3aed", // Violet 600
-  indigo:     "#4f46e5", // Indigo 600
+  indigo:     "#0284c7", // Indigo 600
   teal:       "#0d9488", // Teal 600
   orange:     "#ea580c", // Orange 600
   blue:       "#2563eb", // Blue 600
 };
 
-const GENDER_COLORS = { Male: "#0284c7", Female: "#e11d48" };
-const CAT_COLORS    = ["#0284c7", "#059669", "#d97706", "#7c3aed"];
+const GENDER_COLORS = { Male: "#4f46e5", Female: "#e11d48" };
+const CAT_COLORS    = ["#4f46e5", "#059669", "#d97706", "#7c3aed"];
 const RESULT_COLORS = {
   Pass:           "#059669",
   Fail:           "#e11d48",
@@ -62,16 +62,16 @@ const RESULT_COLORS = {
 
 const GRADE_COLORS = {
   "A+ (90-100)": "#059669",
-  "A  (75-89)":  "#0284c7",
-  "B  (60-74)":  "#4f46e5",
+  "A  (75-89)":  "#4f46e5",
+  "B  (60-74)":  "#0284c7",
   "C  (45-59)":  "#d97706",
   "D  (33-44)":  "#ea580c",
   "Fail (<33)":  "#e11d48"
 };
 
 const CLASS_PALETTE = [
-  "#0284c7", "#059669", "#7c3aed", "#d97706", "#e11d48",
-  "#0d9488", "#ea580c", "#4f46e5", "#0f172a", "#64748b",
+  "#4f46e5", "#059669", "#7c3aed", "#d97706", "#e11d48",
+  "#0d9488", "#ea580c", "#0284c7", "#0f172a", "#64748b",
   "#2563eb", "#a855f7", "#10b981"
 ];
 
@@ -280,7 +280,7 @@ function SectionCard({ title, subtitle, icon, children, delay = 0, sx = {}, acti
 function LoadingCard() {
   return (
     <Card elevation={0} sx={{ background: "#ffffff", border: `1px solid ${PALETTE.border}`, borderRadius: 3.5, p: 3, height: 160 }}>
-      <LinearProgress sx={{ borderRadius: 1, mb: 2, height: 6, background: "#f1f5f9", "& .MuiLinearProgress-bar": { background: "linear-gradient(90deg, #0284c7, #059669)" } }} />
+      <LinearProgress sx={{ borderRadius: 1, mb: 2, height: 6, background: "#f1f5f9", "& .MuiLinearProgress-bar": { background: "linear-gradient(90deg, #4f46e5, #059669)" } }} />
       <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mt: 3 }}>
         {[1, 2, 3].map(i => <Box key={i} sx={{ flex: 1, minWidth: 80, height: 16, borderRadius: 1, background: "#f1f5f9" }} />)}
       </Box>
@@ -412,9 +412,9 @@ export default function AcademicOverview() {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
               <Box sx={{
                 width: 46, height: 46, borderRadius: 2.5,
-                background: "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)",
+                background: "linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#ffffff", boxShadow: "0 6px 16px rgba(2,132,199,0.25)",
+                color: "#ffffff", boxShadow: "0 6px 16px rgba(79,70,229,0.25)",
               }}>
                 <Insights sx={{ fontSize: 26 }} />
               </Box>
@@ -886,7 +886,7 @@ export default function AcademicOverview() {
                     <Box sx={{
                       width: `${g.pass_pct || 0}%`,
                       height: "100%",
-                      background: g.gender_label === "Male" ? "linear-gradient(90deg, #2563eb, #0284c7)" : "linear-gradient(90deg, #e11d48, #f43f5e)",
+                      background: g.gender_label === "Male" ? "linear-gradient(90deg, #2563eb, #4f46e5)" : "linear-gradient(90deg, #e11d48, #f43f5e)",
                       borderRadius: 1,
                       transition: "width 0.8s ease"
                     }} />

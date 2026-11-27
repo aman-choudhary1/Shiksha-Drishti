@@ -5,7 +5,7 @@ import { saveAs } from 'file-saver';
 const COLORS = {
   NAVY_HEADER:    '0F2942', // Deep Government Navy
   NAVY_SUBHEADER: '0A192F',
-  BLUE_ACCENT:    '0284C7', // Official VSK Blue
+  BLUE_ACCENT:    '4F46E5', // Official VSK Blue
   GOLD_ACCENT:    'F59E0B', // Amber / Gold Ribbon
   SAFFRON_BAR:    'EA580C', // Tricolor Saffron
   LIGHT_BG:       'F8FAFC', // Slate 50
@@ -19,8 +19,8 @@ const COLORS = {
   // Performance Tier Palettes
   TIER_EXCELLENT_BG:  'DCFCE7', // Mint 100
   TIER_EXCELLENT_TXT: '15803D', // Green 700
-  TIER_GOOD_BG:       'E0F2FE', // Sky 100
-  TIER_GOOD_TXT:      '0369A1', // Sky 700
+  TIER_GOOD_BG:       'E0E7FF', // Sky 100
+  TIER_GOOD_TXT:      '4338CA', // Sky 700
   TIER_AVERAGE_BG:    'FEF3C7', // Amber 100
   TIER_AVERAGE_TXT:   'B45309', // Amber 700
   TIER_CRITICAL_BG:   'FEE2E2', // Rose 100
@@ -682,7 +682,7 @@ export async function exportQuestionDiagnosticsXlsx({ questions, filterParams = 
   workbook.creator = 'Vidya Samiksha Kendra (VSK) Chhattisgarh';
   const ws = workbook.addWorksheet('Question Diagnostics', {
     views: [{ state: 'frozen', xSplit: 0, ySplit: 6, activeCell: 'A7', showGridLines: true }],
-    properties: { tabColor: { argb: '0284C7' } },
+    properties: { tabColor: { argb: '4F46E5' } },
     pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
   });
   const scopeText = filterParams.district && filterParams.district !== 'ALL' ? filterParams.district : 'State-Wide';

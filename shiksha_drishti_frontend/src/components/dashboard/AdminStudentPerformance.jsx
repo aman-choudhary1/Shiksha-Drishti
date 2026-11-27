@@ -19,7 +19,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { stateApi, masterApi } from "../../services/api";
 
-const GRADE_COLORS = { "A+": "#10b981", "A": "#0284c7", "B": "#6366f1", "C": "#f59e0b", "Remedial": "#ef4444" };
+const GRADE_COLORS = { "A+": "#10b981", "A": "#4f46e5", "B": "#0ea5e9", "C": "#f59e0b", "Remedial": "#ef4444" };
 const fadeUp = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, ease: "easeOut" } };
 const stagger = (i) => ({ ...fadeUp, transition: { duration: 0.3, delay: i * 0.04, ease: "easeOut" } });
 
@@ -45,7 +45,7 @@ function SectionHeader({ icon, title, subtitle, action }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "wrap", gap: 1 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-        <Box sx={{ width: 34, height: 34, borderRadius: 2, background: "linear-gradient(135deg, #0f3460, #0284c7)", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", boxShadow: "0 2px 6px rgba(2,132,199,0.2)" }}>
+        <Box sx={{ width: 34, height: 34, borderRadius: 2, background: "linear-gradient(135deg, #312e81, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", boxShadow: "0 2px 6px rgba(79,70,229,0.2)" }}>
           {icon}
         </Box>
         <Box>
@@ -142,8 +142,8 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
 
   const pieData = useMemo(() => [
     { name: "A+ (>=90%)", value: gradeDist.a_plus || 0, color: "#10b981" },
-    { name: "A (75-89%)", value: gradeDist.a || 0, color: "#0284c7" },
-    { name: "B (60-74%)", value: gradeDist.b || 0, color: "#6366f1" },
+    { name: "A (75-89%)", value: gradeDist.a || 0, color: "#4f46e5" },
+    { name: "B (60-74%)", value: gradeDist.b || 0, color: "#0ea5e9" },
     { name: "C (40-59%)", value: gradeDist.c || 0, color: "#f59e0b" },
     { name: "Remedial <40%", value: gradeDist.remedial || 0, color: "#ef4444" },
   ], [gradeDist]);
@@ -209,12 +209,12 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
 
   const thSx = { background: "#f8fafc", color: "#334155", fontWeight: 800, fontSize: "0.72rem", textTransform: "uppercase", py: 1.2, borderBottom: "2px solid #e2e8f0" };
   const trSx = { "& td": { py: 1, fontSize: "0.78rem", borderBottom: "1px solid #f8fafc" }, "&:hover": { background: "#fafafa" } };
-  const trBlueSx = { "& td": { py: 0.9, fontSize: "0.78rem", borderBottom: "1px solid #f8fafc" }, "&:hover": { background: "#f0f9ff" } };
+  const trBlueSx = { "& td": { py: 0.9, fontSize: "0.78rem", borderBottom: "1px solid #f8fafc" }, "&:hover": { background: "#eef2ff" } };
 
   if (loading && !data) return (
     <Box sx={{ p: 6, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "45vh", gap: 2 }}>
-      <CircularProgress size={42} sx={{ color: "#0284c7" }} />
-      <Typography sx={{ color: "#0f3460", fontWeight: 800, fontSize: "0.98rem" }}>Aggregating State Student Performance Intelligence...</Typography>
+      <CircularProgress size={42} sx={{ color: "#4f46e5" }} />
+      <Typography sx={{ color: "#312e81", fontWeight: 800, fontSize: "0.98rem" }}>Aggregating State Student Performance Intelligence...</Typography>
       <Typography sx={{ color: "#64748b", fontSize: "0.78rem" }}>Analyzing marks across all 33 districts and 146 blocks</Typography>
     </Box>
   );
@@ -233,7 +233,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
         <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e2e8f0", background: "#ffffff", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1.5, mb: 1.5, pb: 1.5, borderBottom: "1px solid #f1f5f9" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-              <Box sx={{ width: 36, height: 36, borderRadius: 2, background: "linear-gradient(135deg, #0f3460, #0284c7)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", boxShadow: "0 2px 8px rgba(2,132,199,0.2)" }}>
+              <Box sx={{ width: 36, height: 36, borderRadius: 2, background: "linear-gradient(135deg, #312e81, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", boxShadow: "0 2px 8px rgba(79,70,229,0.2)" }}>
                 <People sx={{ fontSize: 20 }} />
               </Box>
               <Box>
@@ -250,7 +250,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
               startIcon={refreshing ? <CircularProgress size={13} color="inherit" /> : <Refresh sx={{ fontSize: 15 }} />}
               disabled={refreshing}
               variant="outlined"
-              sx={{ borderRadius: 2, fontSize: "0.75rem", fontWeight: 700, color: "#0284c7", borderColor: "#bae6fd", background: "#f0f9ff", "&:hover": { background: "#e0f2fe" } }}
+              sx={{ borderRadius: 2, fontSize: "0.75rem", fontWeight: 700, color: "#4f46e5", borderColor: "#c7d2fe", background: "#eef2ff", "&:hover": { background: "#e0e7ff" } }}
             >
               {refreshing ? "Refreshing..." : "Sync Analytics"}
             </Button>
@@ -273,13 +273,13 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                     fontSize: "0.78rem",
                     fontWeight: active ? 800 : 600,
                     textTransform: "none",
-                    background: active ? "linear-gradient(135deg, #0f3460, #0284c7)" : "#f8fafc",
+                    background: active ? "linear-gradient(135deg, #312e81, #4f46e5)" : "#f8fafc",
                     color: active ? "#ffffff" : "#64748b",
-                    boxShadow: active ? "0 4px 12px rgba(2,132,199,0.25)" : "none",
+                    boxShadow: active ? "0 4px 12px rgba(79,70,229,0.25)" : "none",
                     border: `1px solid ${active ? "transparent" : "#e2e8f0"}`,
                     transition: "all 0.2s ease",
                     "&:hover": {
-                      background: active ? "linear-gradient(135deg, #0f3460, #0284c7)" : "#f1f5f9",
+                      background: active ? "linear-gradient(135deg, #312e81, #4f46e5)" : "#f1f5f9",
                       color: active ? "#ffffff" : "#0f172a"
                     }
                   }}
@@ -315,7 +315,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                   </ResponsiveContainer>
                 </Box>
                 <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1, mt: 1, pt: 1, borderTop: "1px solid #f1f5f9" }}>
-                  {[{ label: "A+/A (Top)", val: ((gradeDist.a_plus || 0) + (gradeDist.a || 0)).toLocaleString(), c: "#10b981" }, { label: "B/C (Mid)", val: ((gradeDist.b || 0) + (gradeDist.c || 0)).toLocaleString(), c: "#6366f1" }, { label: "Remedial", val: (gradeDist.remedial || 0).toLocaleString(), c: "#ef4444" }].map((g, i) => (
+                  {[{ label: "A+/A (Top)", val: ((gradeDist.a_plus || 0) + (gradeDist.a || 0)).toLocaleString(), c: "#10b981" }, { label: "B/C (Mid)", val: ((gradeDist.b || 0) + (gradeDist.c || 0)).toLocaleString(), c: "#0ea5e9" }, { label: "Remedial", val: (gradeDist.remedial || 0).toLocaleString(), c: "#ef4444" }].map((g, i) => (
                     <Box key={i} sx={{ textAlign: "center", p: 1, borderRadius: 2, background: alpha(g.c, 0.05) }}>
                       <Typography sx={{ fontWeight: 800, color: g.c, fontSize: "0.95rem" }}>{g.val}</Typography>
                       <Typography sx={{ color: "#64748b", fontSize: "0.65rem", fontWeight: 600 }}>{g.label}</Typography>
@@ -325,7 +325,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
               </LightCard>
 
               <LightCard delay={1}>
-                <SectionHeader icon={<MapOutlined sx={{ fontSize: 20 }} />} title="Top District Score Benchmarks" subtitle="Average student score % across top reporting districts" action={<Button size="small" onClick={() => setActiveTab(2)} endIcon={<ArrowForward sx={{ fontSize: 14 }} />} sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#0284c7" }}>All 33 Districts</Button>} />
+                <SectionHeader icon={<MapOutlined sx={{ fontSize: 20 }} />} title="Top District Score Benchmarks" subtitle="Average student score % across top reporting districts" action={<Button size="small" onClick={() => setActiveTab(2)} endIcon={<ArrowForward sx={{ fontSize: 14 }} />} sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#4f46e5" }}>All 33 Districts</Button>} />
                 <Box sx={{ height: 265 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <RechartsBarChart data={distBarData} margin={{ top: 8, right: 10, left: -20, bottom: 30 }}>
@@ -333,7 +333,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                       <XAxis dataKey="name" tick={{ fill: "#475569", fontSize: 10, fontWeight: 600 }} angle={-30} textAnchor="end" interval={0} />
                       <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
                       <RechartsTooltip content={<CustomTooltip />} />
-                      <Bar dataKey="Avg Score" radius={[5, 5, 0, 0]}>{distBarData.map((e, i) => <Cell key={i} fill={e["Avg Score"] >= 70 ? "#10b981" : e["Avg Score"] >= 55 ? "#0284c7" : "#f59e0b"} />)}</Bar>
+                      <Bar dataKey="Avg Score" radius={[5, 5, 0, 0]}>{distBarData.map((e, i) => <Cell key={i} fill={e["Avg Score"] >= 70 ? "#10b981" : e["Avg Score"] >= 55 ? "#4f46e5" : "#f59e0b"} />)}</Bar>
                       <ReferenceLine y={kpis.avg_score || 0} stroke="#ef4444" strokeDasharray="4 4" />
                     </RechartsBarChart>
                   </ResponsiveContainer>
@@ -347,7 +347,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                 <Table size="small">
                   <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Grade Band</TableCell><TableCell align="right">Students</TableCell><TableCell align="right">% of Cohort</TableCell><TableCell align="center">Score Range</TableCell><TableCell align="center">Pedagogical Directive</TableCell></TableRow></TableHead>
                   <TableBody>
-                    {[{ band: "A+ (>=90%)", val: gradeDist.a_plus || 0, range: "90-100%", color: "#10b981", action: "Excellence Recognition & SCERT Merit" }, { band: "A (75-89%)", val: gradeDist.a || 0, range: "75-89%", color: "#0284c7", action: "Advanced Enrichment Support" }, { band: "B (60-74%)", val: gradeDist.b || 0, range: "60-74%", color: "#6366f1", action: "Targeted Practice Modules" }, { band: "C (40-59%)", val: gradeDist.c || 0, range: "40-59%", color: "#f59e0b", action: "Foundational Bridge Course" }, { band: "Remedial (&lt;40%)", val: gradeDist.remedial || 0, range: "<40%", color: "#ef4444", action: "Project ARISE Remediation Drive" }].map((row, i) => {
+                    {[{ band: "A+ (>=90%)", val: gradeDist.a_plus || 0, range: "90-100%", color: "#10b981", action: "Excellence Recognition & SCERT Merit" }, { band: "A (75-89%)", val: gradeDist.a || 0, range: "75-89%", color: "#4f46e5", action: "Advanced Enrichment Support" }, { band: "B (60-74%)", val: gradeDist.b || 0, range: "60-74%", color: "#0ea5e9", action: "Targeted Practice Modules" }, { band: "C (40-59%)", val: gradeDist.c || 0, range: "40-59%", color: "#f59e0b", action: "Foundational Bridge Course" }, { band: "Remedial (&lt;40%)", val: gradeDist.remedial || 0, range: "<40%", color: "#ef4444", action: "Project ARISE Remediation Drive" }].map((row, i) => {
                       const pct = Math.round((row.val / (kpis.total_evaluated || 1)) * 100);
                       return (
                         <TableRow key={i} sx={trSx}>
@@ -380,7 +380,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                       <PolarGrid stroke="#e2e8f0" />
                       <PolarAngleAxis dataKey="subject" tick={{ fill: "#334155", fontSize: 11, fontWeight: 700 }} />
                       <PolarRadiusAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 9 }} />
-                      <Radar name="State Avg %" dataKey="score" stroke="#0284c7" fill="#0284c7" fillOpacity={0.25} />
+                      <Radar name="State Avg %" dataKey="score" stroke="#4f46e5" fill="#4f46e5" fillOpacity={0.25} />
                     </RadarChart>
                   </ResponsiveContainer>
                 </Box>
@@ -396,7 +396,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                       <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
                       <RechartsTooltip content={<CustomTooltip />} />
                       <Legend iconSize={10} formatter={(v) => <span style={{ color: "#475569", fontSize: "0.72rem", fontWeight: 600 }}>{v}</span>} />
-                      <Bar dataKey="Male" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Male" fill="#4f46e5" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="Female" fill="#ec4899" radius={[4, 4, 0, 0]} />
                     </RechartsBarChart>
                   </ResponsiveContainer>
@@ -416,7 +416,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                           <TableCell sx={{ fontWeight: 700, color: "#0f172a" }}>{r.class_name}</TableCell>
                           <TableCell sx={{ color: "#475569" }}>{r.subject_name}</TableCell>
                           <TableCell align="right" sx={{ color: "#64748b" }}>{(r.evaluated || 0).toLocaleString()}</TableCell>
-                          <TableCell align="right" sx={{ fontWeight: 800, color: r.avg_pct >= 70 ? "#059669" : r.avg_pct >= 50 ? "#0284c7" : "#dc2626" }}>{r.avg_pct}%</TableCell>
+                          <TableCell align="right" sx={{ fontWeight: 800, color: r.avg_pct >= 70 ? "#059669" : r.avg_pct >= 50 ? "#4f46e5" : "#dc2626" }}>{r.avg_pct}%</TableCell>
                           <TableCell align="right" sx={{ color: "#dc2626", fontWeight: 700 }}>{(r.weak_count || 0).toLocaleString()}</TableCell>
                           <TableCell><LinearProgress variant="determinate" value={r.avg_pct} sx={{ height: 6, borderRadius: 3, background: "#e2e8f0", "& .MuiLinearProgress-bar": { background: r.status === "good" ? "#10b981" : r.status === "warning" ? "#f59e0b" : "#ef4444" } }} /></TableCell>
                           <TableCell align="center"><Chip label={r.status === "good" ? "Good" : r.status === "warning" ? "Watch" : "Critical"} size="small" sx={{ fontSize: "0.63rem", fontWeight: 800, height: 20, background: r.status === "good" ? "#ecfdf5" : r.status === "warning" ? "#fffbeb" : "#fef2f2", color: r.status === "good" ? "#059669" : r.status === "warning" ? "#d97706" : "#dc2626" }} /></TableCell>
@@ -446,11 +446,11 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                         <TableCell sx={{ fontWeight: 800, color: d.rank <= 3 ? "#f59e0b" : "#64748b" }}>#{d.rank}</TableCell>
                         <TableCell sx={{ fontWeight: 700, color: "#0f172a" }}>{d.district_name}</TableCell>
                         <TableCell align="right" sx={{ color: "#64748b" }}>{(d.evaluated_students || 0).toLocaleString()}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: d.avg_score_pct >= 70 ? "#059669" : d.avg_score_pct >= 55 ? "#0284c7" : "#dc2626" }}>{d.avg_score_pct}%</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: d.avg_score_pct >= 70 ? "#059669" : d.avg_score_pct >= 55 ? "#4f46e5" : "#dc2626" }}>{d.avg_score_pct}%</TableCell>
                         <TableCell align="right" sx={{ fontWeight: 700, color: "#10b981" }}>{d.pass_rate_pct}%</TableCell>
-                        <TableCell align="right" sx={{ color: "#6366f1", fontWeight: 700 }}>{(d.high_achievers || 0).toLocaleString()}</TableCell>
+                        <TableCell align="right" sx={{ color: "#0ea5e9", fontWeight: 700 }}>{(d.high_achievers || 0).toLocaleString()}</TableCell>
                         <TableCell align="right" sx={{ color: "#ef4444", fontWeight: 700 }}>{(d.remedial_students || 0).toLocaleString()}</TableCell>
-                        <TableCell align="center"><Chip label={d.performance_tier} size="small" sx={{ fontSize: "0.65rem", fontWeight: 800, height: 20, background: d.performance_tier === "Excellent" ? "#ecfdf5" : d.performance_tier === "Good" ? "#f0f9ff" : d.performance_tier === "Average" ? "#fffbeb" : "#fef2f2", color: d.performance_tier === "Excellent" ? "#059669" : d.performance_tier === "Good" ? "#0284c7" : d.performance_tier === "Average" ? "#d97706" : "#dc2626" }} /></TableCell>
+                        <TableCell align="center"><Chip label={d.performance_tier} size="small" sx={{ fontSize: "0.65rem", fontWeight: 800, height: 20, background: d.performance_tier === "Excellent" ? "#ecfdf5" : d.performance_tier === "Good" ? "#eef2ff" : d.performance_tier === "Average" ? "#fffbeb" : "#fef2f2", color: d.performance_tier === "Excellent" ? "#059669" : d.performance_tier === "Good" ? "#4f46e5" : d.performance_tier === "Average" ? "#d97706" : "#dc2626" }} /></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -470,10 +470,10 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                         <TableCell sx={{ fontWeight: 700, color: "#0f172a" }}>{b.block_name}</TableCell>
                         <TableCell sx={{ color: "#64748b", fontSize: "0.75rem" }}>{b.district_name}</TableCell>
                         <TableCell align="right" sx={{ color: "#64748b" }}>{(b.evaluated_students || 0).toLocaleString()}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: b.avg_score_pct >= 70 ? "#059669" : b.avg_score_pct >= 55 ? "#0284c7" : "#dc2626" }}>{b.avg_score_pct}%</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: b.avg_score_pct >= 70 ? "#059669" : b.avg_score_pct >= 55 ? "#4f46e5" : "#dc2626" }}>{b.avg_score_pct}%</TableCell>
                         <TableCell align="right" sx={{ fontWeight: 700, color: "#10b981" }}>{b.pass_rate_pct}%</TableCell>
                         <TableCell align="right" sx={{ color: "#ef4444", fontWeight: 700 }}>{(b.remedial_students || 0).toLocaleString()}</TableCell>
-                        <TableCell align="center"><Chip label={b.performance_tier} size="small" sx={{ fontSize: "0.65rem", fontWeight: 800, height: 20, background: b.performance_tier === "Excellent" ? "#ecfdf5" : b.performance_tier === "Good" ? "#f0f9ff" : b.performance_tier === "Average" ? "#fffbeb" : "#fef2f2", color: b.performance_tier === "Excellent" ? "#059669" : b.performance_tier === "Good" ? "#0284c7" : b.performance_tier === "Average" ? "#d97706" : "#dc2626" }} /></TableCell>
+                        <TableCell align="center"><Chip label={b.performance_tier} size="small" sx={{ fontSize: "0.65rem", fontWeight: 800, height: 20, background: b.performance_tier === "Excellent" ? "#ecfdf5" : b.performance_tier === "Good" ? "#eef2ff" : b.performance_tier === "Average" ? "#fffbeb" : "#fef2f2", color: b.performance_tier === "Excellent" ? "#059669" : b.performance_tier === "Good" ? "#4f46e5" : b.performance_tier === "Average" ? "#d97706" : "#dc2626" }} /></TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -497,8 +497,8 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                   <Select value={bandFilter} onChange={(e) => setBandFilter(e.target.value)} size="small" fullWidth sx={{ borderRadius: 2, fontSize: "0.78rem", background: "#ffffff" }}>
                     <MenuItem value="ALL" sx={{ fontSize: "0.78rem" }}>All Bands</MenuItem>
                     <MenuItem value="a_plus" sx={{ fontSize: "0.78rem", color: "#10b981", fontWeight: 700 }}>A+ (≥90%)</MenuItem>
-                    <MenuItem value="a" sx={{ fontSize: "0.78rem", color: "#0284c7", fontWeight: 700 }}>A (75-89%)</MenuItem>
-                    <MenuItem value="b" sx={{ fontSize: "0.78rem", color: "#6366f1", fontWeight: 700 }}>B (60-74%)</MenuItem>
+                    <MenuItem value="a" sx={{ fontSize: "0.78rem", color: "#4f46e5", fontWeight: 700 }}>A (75-89%)</MenuItem>
+                    <MenuItem value="b" sx={{ fontSize: "0.78rem", color: "#0ea5e9", fontWeight: 700 }}>B (60-74%)</MenuItem>
                     <MenuItem value="c" sx={{ fontSize: "0.78rem", color: "#f59e0b", fontWeight: 700 }}>C (40-59%)</MenuItem>
                     <MenuItem value="remedial" sx={{ fontSize: "0.78rem", color: "#ef4444", fontWeight: 700 }}>Remedial (&lt;40%)</MenuItem>
                   </Select>
@@ -538,12 +538,12 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                       <TableRow key={i} sx={trBlueSx}>
                         <TableCell sx={{ fontWeight: 800, color: s.rank <= 3 ? "#f59e0b" : "#64748b" }}>#{s.rank}</TableCell>
                         <TableCell sx={{ fontWeight: 700, color: "#0f172a" }}>{s.student_name}</TableCell>
-                        <TableCell><Chip label={["M","MALE","BOY"].includes(s.gender) ? "Male" : ["F","FEMALE","GIRL"].includes(s.gender) ? "Female" : s.gender || "N/A"} size="small" sx={{ fontSize: "0.65rem", height: 18, fontWeight: 700, background: ["M","MALE","BOY"].includes(s.gender) ? "#e0f2fe" : "#fce7f3", color: ["M","MALE","BOY"].includes(s.gender) ? "#0284c7" : "#ec4899" }} /></TableCell>
+                        <TableCell><Chip label={["M","MALE","BOY"].includes(s.gender) ? "Male" : ["F","FEMALE","GIRL"].includes(s.gender) ? "Female" : s.gender || "N/A"} size="small" sx={{ fontSize: "0.65rem", height: 18, fontWeight: 700, background: ["M","MALE","BOY"].includes(s.gender) ? "#e0e7ff" : "#fce7f3", color: ["M","MALE","BOY"].includes(s.gender) ? "#4f46e5" : "#ec4899" }} /></TableCell>
                         <TableCell sx={{ color: "#64748b" }}>{s.class_name}</TableCell>
                         <TableCell sx={{ color: "#475569", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.school_name}</TableCell>
                         <TableCell sx={{ color: "#64748b", fontSize: "0.72rem" }}>{s.block_name}</TableCell>
                         <TableCell sx={{ color: "#64748b", fontSize: "0.72rem" }}>{s.district_name}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 900, color: s.avg_score_pct >= 75 ? "#059669" : s.avg_score_pct >= 55 ? "#0284c7" : "#dc2626", fontSize: "0.88rem" }}>{s.avg_score_pct}%</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 900, color: s.avg_score_pct >= 75 ? "#059669" : s.avg_score_pct >= 55 ? "#4f46e5" : "#dc2626", fontSize: "0.88rem" }}>{s.avg_score_pct}%</TableCell>
                         <TableCell align="right" sx={{ color: "#64748b" }}>{s.assessments_taken}</TableCell>
                         <TableCell align="center"><GradeChip grade={s.grade} /></TableCell>
                       </TableRow>

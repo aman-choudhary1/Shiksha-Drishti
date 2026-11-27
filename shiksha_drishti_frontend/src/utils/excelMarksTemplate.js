@@ -4,8 +4,8 @@ import { saveAs } from 'file-saver';
 // Official Color Palette
 const COLORS = {
   NAVY_HEADER:    '0F2942', // Deep Government Navy
-  NAVY_ACCENT:    '0F3460', // VSK Blue
-  BLUE_ACCENT:    '0284C7', // Official Brand Blue
+  NAVY_ACCENT:    '312E81', // VSK Blue
+  BLUE_ACCENT:    '4F46E5', // Official Brand Blue
   GOLD_ACCENT:    'F59E0B', // Amber / Gold Ribbon
   GREEN_ACCENT:   '10B981', // Emerald
   LIGHT_BG:       'F8FAFC', // Slate 50
@@ -37,7 +37,7 @@ export async function downloadMarksExcelTemplate({ assessment, subjects, reportC
   // ─────────────────────────────────────────────────────────────────────────────
   const ws = workbook.addWorksheet('Marks Entry', {
     views: [{ state: 'frozen', xSplit: 2, ySplit: 6, activeCell: 'E7', showGridLines: true }],
-    properties: { tabColor: { argb: '0284C7' } },
+    properties: { tabColor: { argb: '4F46E5' } },
   });
 
   // Row 1: Gold Accent Ribbon
@@ -129,10 +129,10 @@ export async function downloadMarksExcelTemplate({ assessment, subjects, reportC
     cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: COLORS.WHITE } };
     cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
     // Gradient look: alternating deep blue
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? '0369A1' : '0284C7' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? '4338CA' : '4F46E5' } };
     cell.border = {
-      top: { style: 'medium', color: { argb: '0369A1' } },
-      bottom: { style: 'medium', color: { argb: '0369A1' } },
+      top: { style: 'medium', color: { argb: '4338CA' } },
+      bottom: { style: 'medium', color: { argb: '4338CA' } },
       left: { style: 'thin', color: { argb: COLORS.BORDER_LIGHT } },
       right: { style: 'thin', color: { argb: COLORS.BORDER_LIGHT } },
     };

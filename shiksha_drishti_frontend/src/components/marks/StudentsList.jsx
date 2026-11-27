@@ -127,7 +127,7 @@ export default function StudentsList() {
             Student Directory
           </Typography>
           <Typography sx={{ color: '#64748b', fontSize: '0.82rem', mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.75 }}>
-            <School sx={{ fontSize: 16, color: '#0284c7' }} />
+            <School sx={{ fontSize: 16, color: '#4f46e5' }} />
             {user?.school_name || 'Chhattisgarh School'} · Session 2026-27
           </Typography>
         </Box>
@@ -191,17 +191,17 @@ export default function StudentsList() {
             label: 'Total Enrolled',
             value: students.length,
             sub: activeClassObj ? `${activeClassObj.class_name}` : 'Class Roster',
-            color: '#0f3460',
-            icon: <People sx={{ fontSize: 20, color: '#0f3460' }} />,
-            bg: 'rgba(15, 52, 96, 0.08)',
+            color: '#312e81',
+            icon: <People sx={{ fontSize: 20, color: '#312e81' }} />,
+            bg: 'rgba(49, 46, 129, 0.08)',
           },
           {
             label: 'Boys (बालक)',
             value: boysCount,
             sub: students.length ? `${Math.round((boysCount / students.length) * 100)}% of class` : '0%',
-            color: '#0284c7',
-            icon: <Male sx={{ fontSize: 20, color: '#0284c7' }} />,
-            bg: 'rgba(2, 132, 199, 0.08)',
+            color: '#4f46e5',
+            icon: <Male sx={{ fontSize: 20, color: '#4f46e5' }} />,
+            bg: 'rgba(79, 70, 229, 0.08)',
           },
           {
             label: 'Girls (बालिका)',
@@ -300,7 +300,7 @@ export default function StudentsList() {
               fontSize: '0.82rem',
               background: '#f8fafc',
               '& fieldset': { borderColor: '#e2e8f0' },
-              '&:hover fieldset': { borderColor: '#0284c7' },
+              '&:hover fieldset': { borderColor: '#4f46e5' },
             },
           }}
           slotProps={{
@@ -336,9 +336,9 @@ export default function StudentsList() {
                     fontSize: '0.72rem',
                     height: 28,
                     borderRadius: 2,
-                    background: active ? '#0f3460' : 'rgba(241, 245, 249, 0.9)',
+                    background: active ? '#312e81' : 'rgba(241, 245, 249, 0.9)',
                     color: active ? '#ffffff' : '#475569',
-                    border: active ? '1px solid #0f3460' : '1px solid #e2e8f0',
+                    border: active ? '1px solid #312e81' : '1px solid #e2e8f0',
                   }}
                 />
               );
@@ -361,7 +361,7 @@ export default function StudentsList() {
                 py: 0.2,
                 color: '#64748b',
                 '&.Mui-selected': {
-                  background: '#0f3460',
+                  background: '#312e81',
                   color: '#ffffff',
                 },
               },
@@ -425,7 +425,7 @@ export default function StudentsList() {
         }}>
           {filtered.map((st, i) => {
             const isFemale = st.gender === 'F';
-            const genderColor = isFemale ? '#ec4899' : '#0284c7';
+            const genderColor = isFemale ? '#ec4899' : '#4f46e5';
             const dobFormatted = st.dob ? new Date(st.dob).toLocaleDateString('en-GB') : null;
 
             return (
@@ -479,7 +479,7 @@ export default function StudentsList() {
                         fontWeight: 800,
                         background: isFemale
                           ? 'linear-gradient(135deg, #ec4899, #f43f5e)'
-                          : 'linear-gradient(135deg, #0284c7, #1d4ed8)',
+                          : 'linear-gradient(135deg, #4f46e5, #1d4ed8)',
                         color: '#ffffff',
                         flexShrink: 0,
                         boxShadow: `0 3px 10px ${alpha(genderColor, 0.3)}`,
@@ -502,7 +502,7 @@ export default function StudentsList() {
                           {isFemale ? (
                             <Female sx={{ fontSize: 13, color: '#ec4899' }} />
                           ) : (
-                            <Male sx={{ fontSize: 13, color: '#0284c7' }} />
+                            <Male sx={{ fontSize: 13, color: '#4f46e5' }} />
                           )}
                           <Typography sx={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
                             {isFemale ? 'Female' : 'Male'}
@@ -520,9 +520,9 @@ export default function StudentsList() {
                         borderRadius: 1.5,
                         fontWeight: 800,
                         fontSize: '0.68rem',
-                        background: 'rgba(15, 52, 96, 0.07)',
-                        color: '#0f3460',
-                        border: '1px solid rgba(15, 52, 96, 0.12)',
+                        background: 'rgba(49, 46, 129, 0.07)',
+                        color: '#312e81',
+                        border: '1px solid rgba(49, 46, 129, 0.12)',
                         flexShrink: 0,
                       }}
                     />
@@ -573,22 +573,22 @@ export default function StudentsList() {
             <Table stickyHeader size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2, width: 80 }}>
+                  <TableCell sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2, width: 80 }}>
                     Roll #
                   </TableCell>
-                  <TableCell sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
+                  <TableCell sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
                     Student Name
                   </TableCell>
-                  <TableCell sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
+                  <TableCell sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
                     Guardian / Father
                   </TableCell>
-                  <TableCell align="center" sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
+                  <TableCell align="center" sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
                     Gender
                   </TableCell>
-                  <TableCell align="center" sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
+                  <TableCell align="center" sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
                     DOB
                   </TableCell>
-                  <TableCell align="center" sx={{ background: '#0f3460 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
+                  <TableCell align="center" sx={{ background: '#312e81 !important', color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>
                     Status
                   </TableCell>
                 </TableRow>
@@ -604,7 +604,7 @@ export default function StudentsList() {
                         '&:hover': { background: 'rgba(241, 245, 249, 0.9) !important' },
                       }}
                     >
-                      <TableCell sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.84rem' }}>
+                      <TableCell sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.84rem' }}>
                         #{st.roll_number}
                       </TableCell>
                       <TableCell sx={{ fontWeight: 700, color: '#1e293b' }}>
@@ -615,7 +615,7 @@ export default function StudentsList() {
                             borderRadius: 1.5,
                             fontSize: '0.75rem',
                             fontWeight: 800,
-                            background: isFemale ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 'linear-gradient(135deg, #0284c7, #1d4ed8)',
+                            background: isFemale ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 'linear-gradient(135deg, #4f46e5, #1d4ed8)',
                           }}>
                             {st.student_name?.[0]?.toUpperCase() || 'S'}
                           </Avatar>
@@ -636,9 +636,9 @@ export default function StudentsList() {
                             height: 22,
                             fontSize: '0.68rem',
                             fontWeight: 700,
-                            background: isFemale ? 'rgba(236, 72, 153, 0.1)' : 'rgba(2, 132, 199, 0.1)',
-                            color: isFemale ? '#be185d' : '#0369a1',
-                            border: `1px solid ${isFemale ? 'rgba(236, 72, 153, 0.25)' : 'rgba(2, 132, 199, 0.25)'}`,
+                            background: isFemale ? 'rgba(236, 72, 153, 0.1)' : 'rgba(79, 70, 229, 0.1)',
+                            color: isFemale ? '#be185d' : '#4338ca',
+                            border: `1px solid ${isFemale ? 'rgba(236, 72, 153, 0.25)' : 'rgba(79, 70, 229, 0.25)'}`,
                           }}
                         />
                       </TableCell>

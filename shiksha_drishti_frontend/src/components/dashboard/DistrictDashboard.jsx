@@ -31,8 +31,8 @@ import { useSnackbar } from 'notistack';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
-  a: '#0284c7',      // Sky Blue
-  b: '#6366f1',      // Indigo
+  a: '#4f46e5',      // Sky Blue
+  b: '#0ea5e9',      // Indigo
   c: '#f59e0b',      // Amber
   remedial: '#ef4444'// Rose
 };
@@ -294,7 +294,7 @@ export default function DistrictDashboard() {
   if (loading && !overview) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
-        <CircularProgress size={44} sx={{ color: '#0284c7' }} />
+        <CircularProgress size={44} sx={{ color: '#4f46e5' }} />
         <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 600 }}>
           District Education Command Center • Loading Intelligence Datasets...
         </Typography>
@@ -334,7 +334,7 @@ export default function DistrictDashboard() {
           position: 'relative',
           overflow: 'hidden',
           border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(2, 132, 199, 0.05)',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(79, 70, 229, 0.05)',
           width: '100%',
         }}
       >
@@ -347,7 +347,7 @@ export default function DistrictDashboard() {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(2, 132, 199, 0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -356,13 +356,13 @@ export default function DistrictDashboard() {
           <Box sx={{ flex: 1 }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap', gap: 0.5 }}>
               <Chip
-                icon={<VerifiedUser sx={{ fontSize: '14px !important', color: '#0284c7' }} />}
+                icon={<VerifiedUser sx={{ fontSize: '14px !important', color: '#4f46e5' }} />}
                 label="जिला शिक्षा कमान केंद्र (DEO Raipur)"
                 size="small"
                 sx={{
-                  background: '#f0f9ff',
-                  color: '#0284c7',
-                  border: '1px solid #bae6fd',
+                  background: '#eef2ff',
+                  color: '#4f46e5',
+                  border: '1px solid #c7d2fe',
                   fontWeight: 800,
                   fontSize: '0.7rem',
                   height: 24,
@@ -429,13 +429,13 @@ export default function DistrictDashboard() {
                 onClick={() => window.print()}
                 size="small"
                 sx={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   borderRadius: 2,
                   textTransform: 'none',
                   fontSize: '0.78rem',
-                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.25)',
+                  boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)',
                 }}
               >
                 Export DEO Report
@@ -467,8 +467,8 @@ export default function DistrictDashboard() {
           label="Total Schools"
           value={kpis.total_schools || schools.length}
           sub={`Across ${districtInfo.total_blocks || blocks.length} Blocks`}
-          color="#0284c7"
-          gradientTo="#38bdf8"
+          color="#4f46e5"
+          gradientTo="#818cf8"
           icon={<School sx={{ fontSize: 18 }} />}
           badge="100% Onboarded"
           wavePoints="M0,32 Q40,12 80,24 T160,14 T220,28 T280,8 L280,45 L0,45 Z"
@@ -575,13 +575,13 @@ export default function DistrictDashboard() {
               color: '#64748b',
               transition: 'all 0.2s',
               '&.Mui-selected': {
-                color: '#0284c7',
+                color: '#4f46e5',
               }
             },
             '& .MuiTabs-indicator': {
               height: 3,
               borderRadius: '3px 3px 0 0',
-              backgroundColor: '#0284c7',
+              backgroundColor: '#4f46e5',
             }
           }}
         >
@@ -773,7 +773,7 @@ export default function DistrictDashboard() {
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
-                    <Bar dataKey="avg_score_pct" name="Average Score %" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="avg_score_pct" name="Average Score %" fill="#4f46e5" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="pass_rate_pct" name="Pass Rate %" fill="#10b981" radius={[4, 4, 0, 0]} />
                   </RechartsBarChart>
                 </ResponsiveContainer>
@@ -867,13 +867,13 @@ export default function DistrictDashboard() {
                     Subject performance and weak student volume
                   </Typography>
                 </Box>
-                <MenuBook sx={{ color: '#0284c7', fontSize: 20 }} />
+                <MenuBook sx={{ color: '#4f46e5', fontSize: 20 }} />
               </Box>
 
               <Stack spacing={1.75}>
                 {subjects.map((s, idx) => {
                   const avg = Number(s.avg_score_pct || 65);
-                  const color = avg >= 75 ? '#10b981' : avg >= 65 ? '#0284c7' : avg >= 50 ? '#f59e0b' : '#ef4444';
+                  const color = avg >= 75 ? '#10b981' : avg >= 65 ? '#4f46e5' : avg >= 50 ? '#f59e0b' : '#ef4444';
                   return (
                     <Box key={idx}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.4 }}>
@@ -932,7 +932,7 @@ export default function DistrictDashboard() {
                     Evaluated cohort vs remedial support requirement
                   </Typography>
                 </Box>
-                <Assessment sx={{ color: '#0284c7', fontSize: 20 }} />
+                <Assessment sx={{ color: '#4f46e5', fontSize: 20 }} />
               </Box>
 
               <Box sx={{ height: 230, width: '100%' }}>
@@ -1018,7 +1018,7 @@ export default function DistrictDashboard() {
                                 height: 26,
                                 fontSize: '0.75rem',
                                 fontWeight: 800,
-                                background: isTop ? '#0284c7' : '#f1f5f9',
+                                background: isTop ? '#4f46e5' : '#f1f5f9',
                                 color: isTop ? '#ffffff' : '#64748b'
                               }}
                             >
@@ -1050,8 +1050,8 @@ export default function DistrictDashboard() {
                             size="small"
                             sx={{
                               fontWeight: 800,
-                              background: score >= 75 ? '#dcfce7' : score >= 65 ? '#e0f2fe' : '#fee2e2',
-                              color: score >= 75 ? '#15803d' : score >= 65 ? '#0369a1' : '#b91c1c',
+                              background: score >= 75 ? '#dcfce7' : score >= 65 ? '#e0e7ff' : '#fee2e2',
+                              color: score >= 75 ? '#15803d' : score >= 65 ? '#4338ca' : '#b91c1c',
                               height: 22,
                             }}
                           />
@@ -1062,7 +1062,7 @@ export default function DistrictDashboard() {
                           </Typography>
                         </TableCell>
                         <TableCell align="center">
-                          <Typography variant="body2" sx={{ fontWeight: 700, color: '#0284c7' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: '#4f46e5' }}>
                             {b.high_achievers_count || 0}
                           </Typography>
                         </TableCell>
@@ -1230,8 +1230,8 @@ export default function DistrictDashboard() {
                             size="small"
                             sx={{
                               fontWeight: 800,
-                              background: score >= 75 ? '#dcfce7' : score >= 60 ? '#e0f2fe' : '#fee2e2',
-                              color: score >= 75 ? '#15803d' : score >= 60 ? '#0369a1' : '#b91c1c',
+                              background: score >= 75 ? '#dcfce7' : score >= 60 ? '#e0e7ff' : '#fee2e2',
+                              color: score >= 75 ? '#15803d' : score >= 60 ? '#4338ca' : '#b91c1c',
                               height: 22,
                             }}
                           />
@@ -1491,7 +1491,7 @@ export default function DistrictDashboard() {
                           />
                         </TableCell>
                         <TableCell align="center">
-                          <Typography variant="body2" sx={{ fontWeight: 800, color: score >= 75 ? '#16a34a' : score >= 60 ? '#0284c7' : '#ef4444' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 800, color: score >= 75 ? '#16a34a' : score >= 60 ? '#4f46e5' : '#ef4444' }}>
                             {score}%
                           </Typography>
                         </TableCell>
@@ -1502,8 +1502,8 @@ export default function DistrictDashboard() {
                             sx={{
                               fontSize: '0.66rem',
                               fontWeight: 700,
-                              background: t.rating === 'Top Educator' ? '#ecfdf5' : t.rating === 'Standard' ? '#f0f9ff' : '#fef2f2',
-                              color: t.rating === 'Top Educator' ? '#059669' : t.rating === 'Standard' ? '#0284c7' : '#dc2626',
+                              background: t.rating === 'Top Educator' ? '#ecfdf5' : t.rating === 'Standard' ? '#eef2ff' : '#fef2f2',
+                              color: t.rating === 'Top Educator' ? '#059669' : t.rating === 'Standard' ? '#4f46e5' : '#dc2626',
                               border: '1px solid #e2e8f0',
                               height: 22,
                             }}
@@ -1558,7 +1558,7 @@ export default function DistrictDashboard() {
                 <Grid item xs={6} md={3}>
                   <Paper elevation={0} sx={{ p: 1.5, background: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
                     <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>Avg Score %</Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#0284c7', mt: 0.3 }}>{selectedSchool.avg_score_pct || 68}%</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#4f46e5', mt: 0.3 }}>{selectedSchool.avg_score_pct || 68}%</Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={6} md={3}>
@@ -1606,7 +1606,7 @@ export default function DistrictDashboard() {
               setSelectedSchool(null);
             }}
             sx={{
-              background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)',
               fontWeight: 700,
               borderRadius: 2,
               textTransform: 'none'

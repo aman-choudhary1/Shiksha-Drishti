@@ -68,8 +68,8 @@ export default function SchoolProfile() {
       val: school?.udise_code || user?.primary_udise || '22050900101',
       sub: 'मान्यता प्राप्त शासकीय शाला',
       icon: <VerifiedUser sx={{ fontSize: 18 }} />,
-      color: '#0284c7',
-      bg: 'linear-gradient(135deg, rgba(2,132,199,0.1) 0%, rgba(2,132,199,0.02) 100%)',
+      color: '#4f46e5',
+      bg: 'linear-gradient(135deg, rgba(79,70,229,0.1) 0%, rgba(79,70,229,0.02) 100%)',
     },
     {
       label: 'Assigned Classes',
@@ -92,8 +92,8 @@ export default function SchoolProfile() {
       val: school?.block_name || 'रायपुर नगर',
       sub: `संकुल: ${school?.cluster_name || 'संकुल केंद्र'}`,
       icon: <AccountTree sx={{ fontSize: 18 }} />,
-      color: '#e89005',
-      bg: 'linear-gradient(135deg, rgba(232,144,5,0.1) 0%, rgba(232,144,5,0.02) 100%)',
+      color: '#ea7a1a',
+      bg: 'linear-gradient(135deg, rgba(234,122,26,0.1) 0%, rgba(234,122,26,0.02) 100%)',
     },
   ];
 
@@ -108,11 +108,11 @@ export default function SchoolProfile() {
             py: { xs: 2, sm: 2.2 },
             mb: 2,
             borderRadius: 3,
-            background: 'linear-gradient(135deg, #071526 0%, #0f3460 55%, #0284c7 100%)',
+            background: 'linear-gradient(135deg, #0f0c29 0%, #312e81 55%, #4f46e5 100%)',
             color: '#ffffff',
             position: 'relative',
             overflow: 'hidden',
-            boxShadow: '0 4px 18px rgba(15, 52, 96, 0.22)',
+            boxShadow: '0 4px 18px rgba(49, 46, 129, 0.22)',
             display: 'flex',
             flexDirection: { xs: 'column', md: 'row' },
             justifyContent: 'space-between',
@@ -128,7 +128,7 @@ export default function SchoolProfile() {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(129, 140, 248, 0.25) 0%, transparent 70%)',
             pointerEvents: 'none',
           }} />
 
@@ -154,12 +154,12 @@ export default function SchoolProfile() {
                 label={`UDISE: ${school?.udise_code || user?.primary_udise || '22050900101'}`}
                 size="small"
                 sx={{
-                  background: 'rgba(232, 144, 5, 0.25)',
+                  background: 'rgba(234, 122, 26, 0.25)',
                   color: '#fef08a',
                   fontWeight: 800,
                   fontSize: '0.68rem',
                   height: 22,
-                  border: '1px solid rgba(232, 144, 5, 0.45)',
+                  border: '1px solid rgba(234, 122, 26, 0.45)',
                   borderRadius: 1.5,
                 }}
               />
@@ -203,7 +203,7 @@ export default function SchoolProfile() {
                 fontSize: '0.78rem',
               }}
             >
-              <LocationOn sx={{ fontSize: 16, color: '#38bdf8' }} />
+              <LocationOn sx={{ fontSize: 16, color: '#818cf8' }} />
               संकुल: <strong style={{ color: '#ffffff' }}>{school?.cluster_name || 'संकुल केंद्र'}</strong>
               <span style={{ opacity: 0.4 }}>•</span>
               ब्लॉक: <strong style={{ color: '#ffffff' }}>{school?.block_name || 'रायपुर नगर'}</strong>
@@ -322,8 +322,8 @@ export default function SchoolProfile() {
               width: 32,
               height: 32,
               borderRadius: 2,
-              bgcolor: 'rgba(15, 52, 96, 0.08)',
-              color: '#0f3460',
+              bgcolor: 'rgba(49, 46, 129, 0.08)',
+              color: '#312e81',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -331,7 +331,7 @@ export default function SchoolProfile() {
               <Business sx={{ fontSize: 18 }} />
             </Box>
             <Box>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.88rem' }}>
+              <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.88rem' }}>
                 प्रशासनिक एवं संकुल विवरण (Administrative Details)
               </Typography>
               <Typography sx={{ color: '#64748b', fontSize: '0.68rem' }}>
@@ -392,8 +392,8 @@ export default function SchoolProfile() {
               width: 32,
               height: 32,
               borderRadius: 2,
-              bgcolor: 'rgba(2, 132, 199, 0.08)',
-              color: '#0284c7',
+              bgcolor: 'rgba(79, 70, 229, 0.08)',
+              color: '#4f46e5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -401,7 +401,7 @@ export default function SchoolProfile() {
               <Person sx={{ fontSize: 18 }} />
             </Box>
             <Box>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.88rem' }}>
+              <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.88rem' }}>
                 संस्था प्रमुख एवं संस्थागत प्रोफाइल (School Leadership)
               </Typography>
               <Typography sx={{ color: '#64748b', fontSize: '0.68rem' }}>
@@ -472,7 +472,7 @@ export default function SchoolProfile() {
                 <Groups sx={{ fontSize: 18 }} />
               </Box>
               <Box>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.88rem' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.88rem' }}>
                   आवंटित कक्षाएं एवं विद्यार्थी विवरण
                 </Typography>
                 <Typography sx={{ color: '#64748b', fontSize: '0.68rem' }}>
@@ -502,8 +502,8 @@ export default function SchoolProfile() {
                     justifyContent: 'space-between',
                     transition: 'all 0.2s ease',
                     '&:hover': {
-                      borderColor: '#0284c7',
-                      background: '#f0f9ff',
+                      borderColor: '#4f46e5',
+                      background: '#eef2ff',
                     }
                   }}
                 >
@@ -514,7 +514,7 @@ export default function SchoolProfile() {
                       borderRadius: 1.8,
                       fontSize: '0.82rem',
                       fontWeight: 800,
-                      background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                      background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                       color: '#ffffff',
                     }}>
                       {a.class_num}
@@ -530,14 +530,14 @@ export default function SchoolProfile() {
                   </Box>
 
                   <Chip
-                    icon={<Person sx={{ fontSize: '13px !important', color: '#0284c7 !important' }} />}
+                    icon={<Person sx={{ fontSize: '13px !important', color: '#4f46e5 !important' }} />}
                     label={`${a.student_count || 0} विद्यार्थी नामांकित`}
                     size="small"
                     sx={{
                       fontWeight: 700,
                       borderRadius: 1.5,
-                      background: 'rgba(2, 132, 199, 0.08)',
-                      color: '#0284c7',
+                      background: 'rgba(79, 70, 229, 0.08)',
+                      color: '#4f46e5',
                       fontSize: '0.7rem',
                       height: 22,
                     }}
@@ -569,8 +569,8 @@ export default function SchoolProfile() {
               width: 32,
               height: 32,
               borderRadius: 2,
-              bgcolor: 'rgba(232, 144, 5, 0.08)',
-              color: '#e89005',
+              bgcolor: 'rgba(234, 122, 26, 0.08)',
+              color: '#ea7a1a',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -578,7 +578,7 @@ export default function SchoolProfile() {
               <Public sx={{ fontSize: 18 }} />
             </Box>
             <Box>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.88rem' }}>
+              <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.88rem' }}>
                 छत्तीसगढ़ शासन आधिकारिक शिक्षा पोर्टल (Portals & Gateways)
               </Typography>
               <Typography sx={{ color: '#64748b', fontSize: '0.68rem' }}>
@@ -622,21 +622,21 @@ export default function SchoolProfile() {
                     gap: 1,
                     transition: 'all 0.2s ease',
                     '&:hover': {
-                      borderColor: '#0284c7',
-                      background: '#f0f9ff',
-                      boxShadow: '0 2px 8px rgba(2, 132, 199, 0.08)',
+                      borderColor: '#4f46e5',
+                      background: '#eef2ff',
+                      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.08)',
                     },
                   }}
                 >
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.2 }}>
-                      <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.8rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.8rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {link.title}
                       </Typography>
                       <Chip
                         label={link.badge}
                         size="small"
-                        sx={{ height: 18, fontSize: '0.62rem', fontWeight: 800, background: 'rgba(15, 52, 96, 0.08)', color: '#0f3460', borderRadius: 1 }}
+                        sx={{ height: 18, fontSize: '0.62rem', fontWeight: 800, background: 'rgba(49, 46, 129, 0.08)', color: '#312e81', borderRadius: 1 }}
                       />
                     </Box>
                     <Typography sx={{ color: '#64748b', fontSize: '0.67rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -656,13 +656,13 @@ export default function SchoolProfile() {
                       py: 0.4,
                       px: 1.2,
                       borderColor: '#cbd5e1',
-                      color: '#0284c7',
+                      color: '#4f46e5',
                       fontWeight: 700,
                       flexShrink: 0,
                       textTransform: 'none',
                       '&:hover': {
-                        borderColor: '#0284c7',
-                        background: 'rgba(2, 132, 199, 0.06)',
+                        borderColor: '#4f46e5',
+                        background: 'rgba(79, 70, 229, 0.06)',
                       }
                     }}
                   >

@@ -17,14 +17,14 @@ import {
 import { stateApi } from '../../services/api';
 
 const SUBJECT_COLORS = [
-  '#0284c7', // Sky Blue
+  '#4f46e5', // Sky Blue
   '#10b981', // Emerald
   '#8b5cf6', // Purple
   '#f59e0b', // Amber
   '#ef4444', // Rose
   '#06b6d4', // Cyan
   '#ec4899', // Pink
-  '#6366f1', // Indigo
+  '#0ea5e9', // Indigo
 ];
 
 export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilter = 'ALL' }) {
@@ -75,9 +75,9 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{
               width: 44, height: 44, borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #0284c7, #6366f1)',
+              background: 'linear-gradient(135deg, #4f46e5, #0ea5e9)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#ffffff', boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)'
+              color: '#ffffff', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)'
             }}>
               <TrendingUp size={24} />
             </Box>
@@ -127,11 +127,11 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
         gap: 2
       }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #0284c7' }}>
+        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
           <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
             Top Performing Subject
           </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#0284c7', mt: 0.5 }}>
+          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#4f46e5', mt: 0.5 }}>
             {kpis.highest_subject || 'Loading...'}
           </Typography>
           <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -209,7 +209,7 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
 
         {loading ? (
           <Box sx={{ minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CircularProgress size={36} sx={{ color: '#0284c7' }} />
+            <CircularProgress size={36} sx={{ color: '#4f46e5' }} />
           </Box>
         ) : timeline.length > 0 ? (
           <ResponsiveContainer width="100%" height={320}>
@@ -320,7 +320,7 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
                         }}
                       />
                     </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800, color: s.avg_score_pct >= 70 ? '#059669' : s.avg_score_pct >= 60 ? '#0284c7' : '#ef4444' }}>
+                    <TableCell align="right" sx={{ fontWeight: 800, color: s.avg_score_pct >= 70 ? '#059669' : s.avg_score_pct >= 60 ? '#4f46e5' : '#ef4444' }}>
                       {s.avg_score_pct}%
                     </TableCell>
                     <TableCell align="right" sx={{ color: '#dc2626', fontWeight: 700 }}>
@@ -334,8 +334,8 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
                           height: 20,
                           fontSize: '0.64rem',
                           fontWeight: 800,
-                          background: s.avg_score_pct >= 75 ? '#d1fae5' : s.avg_score_pct >= 60 ? '#e0f2fe' : '#fee2e2',
-                          color: s.avg_score_pct >= 75 ? '#065f46' : s.avg_score_pct >= 60 ? '#0369a1' : '#991b1b',
+                          background: s.avg_score_pct >= 75 ? '#d1fae5' : s.avg_score_pct >= 60 ? '#e0e7ff' : '#fee2e2',
+                          color: s.avg_score_pct >= 75 ? '#065f46' : s.avg_score_pct >= 60 ? '#4338ca' : '#991b1b',
                         }}
                       />
                     </TableCell>

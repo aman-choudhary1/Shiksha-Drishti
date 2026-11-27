@@ -30,7 +30,7 @@ import BulkExcelMarksModal from '../marks/BulkExcelMarksModal';
 const statusConfig = {
   DRAFT:     { label: 'Draft',     color: '#f59e0b', bg: '#fffbeb', text: '#92400e', border: '#fbbf24' },
   SUBMITTED: { label: 'Submitted', color: '#10b981', bg: '#f0fdf4', text: '#14532d', border: '#4ade80' },
-  VERIFIED:  { label: 'Verified',  color: '#0284c7', bg: '#eff6ff', text: '#1e3a5f', border: '#60a5fa' },
+  VERIFIED:  { label: 'Verified',  color: '#4f46e5', bg: '#eff6ff', text: '#1e3a5f', border: '#60a5fa' },
   LOCKED:    { label: 'Locked',    color: '#64748b', bg: '#f8fafc', text: '#475569', border: '#94a3b8' },
 };
 
@@ -47,7 +47,7 @@ const cardVariants = {
 const SCERT_DIGITAL_RESOURCES = [
   {
     subject: 'Mathematics (गणित)',
-    color: '#0284c7',
+    color: '#4f46e5',
     resources: [
       {
         title: 'दीक्षा छत्तीसगढ़ - कक्षा 6-10 गणित (DIKSHA CG)',
@@ -300,8 +300,8 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
         background: '#ffffff',
         boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
         '&:hover': {
-          boxShadow: '0 12px 32px rgba(15, 52, 96, 0.1)',
-          borderColor: '#0284c7',
+          boxShadow: '0 12px 32px rgba(49, 46, 129, 0.1)',
+          borderColor: '#4f46e5',
           transform: 'translateY(-3px)',
         },
         transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -312,9 +312,9 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Avatar sx={{
                 width: 44, height: 44, borderRadius: 2,
-                background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                 fontSize: '1.15rem', fontWeight: 800,
-                boxShadow: '0 4px 12px rgba(2,132,199,0.25)',
+                boxShadow: '0 4px 12px rgba(79,70,229,0.25)',
               }}>
                 {assignment.class_num}
               </Avatar>
@@ -329,15 +329,15 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
             </Box>
             <Stack direction="row" spacing={0.8} alignItems="center">
               <Chip
-                icon={<People sx={{ fontSize: '13px !important', color: '#0284c7 !important' }} />}
+                icon={<People sx={{ fontSize: '13px !important', color: '#4f46e5 !important' }} />}
                 label={`${assignment.student_count || total || 25} Students`}
                 size="small"
                 sx={{
                   background: '#eff6ff',
-                  color: '#0284c7',
+                  color: '#4f46e5',
                   fontWeight: 700,
                   borderRadius: 1.5,
-                  border: '1px solid rgba(2,132,199,0.2)',
+                  border: '1px solid rgba(79,70,229,0.2)',
                   fontSize: '0.72rem',
                 }}
               />
@@ -418,7 +418,7 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                   <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
                     Marks Entry Progress
                   </Typography>
-                  <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#0284c7' }}>
+                  <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#4f46e5' }}>
                     {entered}/{total}
                     <Typography component="span" sx={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 600, ml: 0.5 }}>
                       ({progress}%)
@@ -434,7 +434,7 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                     '& .MuiLinearProgress-bar': {
                       background: progress === 100
                         ? 'linear-gradient(90deg, #10b981, #059669)'
-                        : 'linear-gradient(90deg, #0284c7, #6366f1)',
+                        : 'linear-gradient(90deg, #4f46e5, #0ea5e9)',
                       borderRadius: 4,
                     },
                   }}
@@ -467,11 +467,11 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                   sx={{
                     flex: 1, py: 0.9, borderRadius: 2, fontSize: '0.78rem', fontWeight: 700,
                     textTransform: 'none',
-                    background: 'linear-gradient(135deg, #0f3460, #0284c7)',
-                    boxShadow: '0 4px 12px rgba(2,132,199,0.25)',
+                    background: 'linear-gradient(135deg, #312e81, #4f46e5)',
+                    boxShadow: '0 4px 12px rgba(79,70,229,0.25)',
                     '&:hover': {
-                      background: 'linear-gradient(135deg, #0b2545, #0369a1)',
-                      boxShadow: '0 6px 16px rgba(2,132,199,0.35)',
+                      background: 'linear-gradient(135deg, #0b2545, #4338ca)',
+                      boxShadow: '0 6px 16px rgba(79,70,229,0.35)',
                     },
                   }}
                 >
@@ -482,9 +482,9 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                     size="small"
                     onClick={() => navigate(`/assessments/${activeAsmt.id}/question-marks`)}
                     sx={{
-                      border: '1.5px solid rgba(2,132,199,0.3)',
-                      color: '#0284c7', borderRadius: 2, px: 1,
-                      '&:hover': { background: 'rgba(2,132,199,0.08)' },
+                      border: '1.5px solid rgba(79,70,229,0.3)',
+                      color: '#4f46e5', borderRadius: 2, px: 1,
+                      '&:hover': { background: 'rgba(79,70,229,0.08)' },
                     }}
                   >
                     <ArrowForward fontSize="small" />
@@ -513,9 +513,9 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                   py: 1, borderRadius: 2, fontSize: '0.8rem', fontWeight: 700,
                   textTransform: 'none',
                   borderWidth: '1.5px',
-                  borderColor: '#0284c7',
-                  color: '#0284c7',
-                  '&:hover': { borderWidth: '1.5px', background: 'rgba(2,132,199,0.05)', borderColor: '#0284c7' },
+                  borderColor: '#4f46e5',
+                  color: '#4f46e5',
+                  '&:hover': { borderWidth: '1.5px', background: 'rgba(79,70,229,0.05)', borderColor: '#4f46e5' },
                 }}
               >
                 Create Assessment
@@ -637,8 +637,8 @@ export default function TeacherDashboard() {
   // Grade Distribution Data for Cohort Analytics
   const gradeDistributionData = [
     { grade: 'A+ (90-100%)', count: 48, percentage: 20, color: '#10b981' },
-    { grade: 'A (75-89%)',   count: 92, percentage: 39, color: '#0284c7' },
-    { grade: 'B (60-74%)',   count: 62, percentage: 26, color: '#6366f1' },
+    { grade: 'A (75-89%)',   count: 92, percentage: 39, color: '#4f46e5' },
+    { grade: 'B (60-74%)',   count: 62, percentage: 26, color: '#0ea5e9' },
     { grade: 'C (45-59%)',   count: 24, percentage: 10, color: '#f59e0b' },
     { grade: 'Remedial (<45%)', count: 9, percentage: 5,  color: '#ef4444' },
   ];
@@ -664,8 +664,8 @@ export default function TeacherDashboard() {
       label: 'Assigned Classes',
       value: assignments.length,
       sub: 'Class allocations across Grades 1-10',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       badge: 'Academic 2026-27',
       onClick: () => handleTabChange(null, 1),
     },
@@ -723,19 +723,19 @@ export default function TeacherDashboard() {
           boxSizing: 'border-box',
         }}>
           {/* Decorative Ambient Accents */}
-          <Box sx={{ position: 'absolute', right: -50, top: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <Box sx={{ position: 'absolute', right: -50, top: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
           <Box sx={{ position: 'absolute', right: 120, bottom: -60, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, position: 'relative', zIndex: 1 }}>
             <Box>
-              <Typography sx={{ color: '#0284c7', letterSpacing: '0.08em', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', mb: 0.5 }}>
+              <Typography sx={{ color: '#4f46e5', letterSpacing: '0.08em', fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', mb: 0.5 }}>
                 Teacher Command Center · SCERT Chhattisgarh
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.45rem', sm: '1.85rem' }, lineHeight: 1.2, fontFamily: '"Plus Jakarta Sans", sans-serif', mb: 0.75, color: '#0f172a' }}>
                 {greeting}, {user?.full_name?.split(' ')[0] || 'Teacher'} 👋
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                <School sx={{ fontSize: 16, color: '#0284c7' }} />
+                <School sx={{ fontSize: 16, color: '#4f46e5' }} />
                 <Typography sx={{ color: '#475569', fontWeight: 600, fontSize: '0.84rem' }}>
                   {user?.school_name || 'SWAMI ATMANAND UTKRISHT HINDI MEDIUM SCHOOL CHHINDPUR'}
                 </Typography>
@@ -744,10 +744,10 @@ export default function TeacherDashboard() {
                   size="small"
                   sx={{
                     background: '#eff6ff',
-                    color: '#0284c7',
+                    color: '#4f46e5',
                     fontWeight: 700,
                     height: 22,
-                    border: '1px solid rgba(2,132,199,0.2)',
+                    border: '1px solid rgba(79,70,229,0.2)',
                     fontSize: '0.68rem',
                     borderRadius: 1.5,
                   }}
@@ -794,7 +794,7 @@ export default function TeacherDashboard() {
                 startIcon={<Add />}
                 onClick={() => navigate('/assessments/new')}
                 sx={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   borderRadius: 2,
@@ -802,8 +802,8 @@ export default function TeacherDashboard() {
                   textTransform: 'none',
                   px: 2.2,
                   py: 0.8,
-                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.25)',
-                  '&:hover': { background: 'linear-gradient(135deg, #0369a1 0%, #075985 100%)' },
+                  boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)',
+                  '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)' },
                 }}
               >
                 + New Assessment
@@ -840,14 +840,14 @@ export default function TeacherDashboard() {
               py: 1,
               px: { xs: 1.5, sm: 2.5 },
               '&.Mui-selected': {
-                color: '#0284c7',
+                color: '#4f46e5',
                 fontWeight: 800,
               },
             },
             '& .MuiTabs-indicator': {
               height: 3,
               borderRadius: '3px 3px 0 0',
-              background: 'linear-gradient(90deg, #0284c7, #38bdf8)',
+              background: 'linear-gradient(90deg, #4f46e5, #818cf8)',
             },
           }}
         >
@@ -911,7 +911,7 @@ export default function TeacherDashboard() {
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
                   <Box>
                     <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <BarChartIcon sx={{ color: '#0284c7', fontSize: 20 }} />
+                      <BarChartIcon sx={{ color: '#4f46e5', fontSize: 20 }} />
                       Class Performance & Pass Rate
                     </Typography>
                     <Typography sx={{ color: '#64748b', fontSize: '0.74rem', mt: 0.2 }}>
@@ -930,7 +930,7 @@ export default function TeacherDashboard() {
                         contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', boxShadow: '0 6px 18px rgba(15,23,42,0.1)' }}
                         formatter={(val, name) => [`${val}%`, name === 'avgScore' ? 'Average Score' : 'Pass Rate']}
                       />
-                      <Bar dataKey="avgScore" name="Average Score" fill="#0284c7" radius={[5, 5, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="avgScore" name="Average Score" fill="#4f46e5" radius={[5, 5, 0, 0]} maxBarSize={32} />
                       <Line type="monotone" dataKey="passRate" name="Pass Rate" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: '#10b981' }} />
                     </ComposedChart>
                   </ResponsiveContainer>
@@ -990,7 +990,7 @@ export default function TeacherDashboard() {
             <Button
               size="small" variant="outlined"
               onClick={() => handleTabChange(null, 1)}
-              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderColor: '#0284c7', color: '#0284c7' }}
+              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderColor: '#4f46e5', color: '#4f46e5' }}
             >
               View Full Matrix ({assignments.length})
             </Button>
@@ -1036,7 +1036,7 @@ export default function TeacherDashboard() {
             <Button
               size="small" variant="outlined"
               onClick={() => handleTabChange(null, 2)}
-              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderColor: '#0284c7', color: '#0284c7' }}
+              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', borderColor: '#4f46e5', color: '#4f46e5' }}
             >
               Open Full Register ({assessments.length})
             </Button>
@@ -1088,8 +1088,8 @@ export default function TeacherDashboard() {
                             fontSize: '0.7rem',
                             height: 22,
                             background: '#eff6ff',
-                            color: '#0284c7',
-                            border: '1px solid rgba(2,132,199,0.2)',
+                            color: '#4f46e5',
+                            border: '1px solid rgba(79,70,229,0.2)',
                           }}
                         />
                         <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8', mt: 0.2 }}>
@@ -1114,7 +1114,7 @@ export default function TeacherDashboard() {
 
                       <TableCell sx={{ py: 1.2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.4 }}>
-                          <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#0284c7' }}>
+                          <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#4f46e5' }}>
                             {entered}/{total}
                           </Typography>
                           <Typography sx={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600 }}>
@@ -1131,7 +1131,7 @@ export default function TeacherDashboard() {
                             '& .MuiLinearProgress-bar': {
                               background: progress === 100
                                 ? 'linear-gradient(90deg, #10b981, #059669)'
-                                : 'linear-gradient(90deg, #0284c7, #6366f1)',
+                                : 'linear-gradient(90deg, #4f46e5, #0ea5e9)',
                               borderRadius: 3,
                             },
                           }}
@@ -1147,7 +1147,7 @@ export default function TeacherDashboard() {
                             sx={{
                               py: 0.5, px: 1.2, borderRadius: 1.8, fontSize: '0.74rem', fontWeight: 700,
                               textTransform: 'none',
-                              background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                              background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                             }}
                           >
                             Marks
@@ -1159,7 +1159,7 @@ export default function TeacherDashboard() {
                             sx={{
                               py: 0.5, px: 1.2, borderRadius: 1.8, fontSize: '0.74rem', fontWeight: 700,
                               textTransform: 'none',
-                              borderColor: '#0284c7', color: '#0284c7',
+                              borderColor: '#4f46e5', color: '#4f46e5',
                             }}
                           >
                             LO
@@ -1202,7 +1202,7 @@ export default function TeacherDashboard() {
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1.5 }}>
             <Box>
               <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Layers sx={{ color: '#0284c7' }} />
+                <Layers sx={{ color: '#4f46e5' }} />
                 Teaching Allocation & Class Roster Matrix
               </Typography>
               <Typography sx={{ color: '#64748b', fontSize: '0.82rem', mt: 0.25 }}>
@@ -1214,7 +1214,7 @@ export default function TeacherDashboard() {
               startIcon={<Add />}
               onClick={() => navigate('/assessments/new')}
               sx={{
-                background: 'linear-gradient(135deg, #0284c7, #0369a1)',
+                background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
                 borderRadius: 2,
                 fontWeight: 700,
                 fontSize: '0.82rem',
@@ -1265,7 +1265,7 @@ export default function TeacherDashboard() {
               startIcon={<Add />}
               onClick={() => navigate('/assessments/new')}
               sx={{
-                background: 'linear-gradient(135deg, #0284c7, #0369a1)',
+                background: 'linear-gradient(135deg, #4f46e5, #4338ca)',
                 borderRadius: 2,
                 fontWeight: 700,
                 fontSize: '0.82rem',
@@ -1341,9 +1341,9 @@ export default function TeacherDashboard() {
                       fontSize: '0.72rem',
                       height: 28,
                       borderRadius: 1.8,
-                      background: active ? '#0f3460' : 'rgba(241, 245, 249, 0.9)',
+                      background: active ? '#312e81' : 'rgba(241, 245, 249, 0.9)',
                       color: active ? '#ffffff' : '#475569',
-                      border: active ? '1px solid #0f3460' : '1px solid #e2e8f0',
+                      border: active ? '1px solid #312e81' : '1px solid #e2e8f0',
                     }}
                   />
                 );
@@ -1355,7 +1355,7 @@ export default function TeacherDashboard() {
           <TableContainer component={Paper} sx={{
             borderRadius: 2.5,
             border: '1px solid #e2e8f0',
-            boxShadow: '0 4px 20px rgba(15, 52, 96, 0.04)',
+            boxShadow: '0 4px 20px rgba(49, 46, 129, 0.04)',
             overflow: 'hidden',
             background: '#ffffff',
           }}>
@@ -1403,8 +1403,8 @@ export default function TeacherDashboard() {
                               fontSize: '0.72rem',
                               height: 22,
                               background: '#eff6ff',
-                              color: '#0284c7',
-                              border: '1px solid rgba(2,132,199,0.2)',
+                              color: '#4f46e5',
+                              border: '1px solid rgba(79,70,229,0.2)',
                             }}
                           />
                           <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8', mt: 0.3 }}>
@@ -1429,7 +1429,7 @@ export default function TeacherDashboard() {
 
                         <TableCell sx={{ py: 1.4 }}>
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#0284c7' }}>
+                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#4f46e5' }}>
                               {entered}/{total}
                             </Typography>
                             <Typography sx={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
@@ -1446,7 +1446,7 @@ export default function TeacherDashboard() {
                               '& .MuiLinearProgress-bar': {
                                 background: progress === 100
                                   ? 'linear-gradient(90deg, #10b981, #059669)'
-                                  : 'linear-gradient(90deg, #0284c7, #6366f1)',
+                                  : 'linear-gradient(90deg, #4f46e5, #0ea5e9)',
                                 borderRadius: 3,
                               },
                             }}
@@ -1462,7 +1462,7 @@ export default function TeacherDashboard() {
                               sx={{
                                 py: 0.5, px: 1.2, borderRadius: 1.8, fontSize: '0.74rem', fontWeight: 700,
                                 textTransform: 'none',
-                                background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                                background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                               }}
                             >
                               Marks
@@ -1474,7 +1474,7 @@ export default function TeacherDashboard() {
                               sx={{
                                 py: 0.5, px: 1.2, borderRadius: 1.8, fontSize: '0.74rem', fontWeight: 700,
                                 textTransform: 'none',
-                                borderColor: '#0284c7', color: '#0284c7',
+                                borderColor: '#4f46e5', color: '#4f46e5',
                               }}
                             >
                               LO
@@ -1583,7 +1583,7 @@ export default function TeacherDashboard() {
                       <XAxis dataKey="subject" stroke="#94a3b8" tick={{ fontSize: 10, fontWeight: 600, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis domain={[0, 100]} stroke="#94a3b8" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} tickFormatter={v => `${v}%`} />
                       <RechartsTooltip />
-                      <Bar dataKey="avgScore" name="Actual Mastery" fill="#0284c7" radius={[5, 5, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="avgScore" name="Actual Mastery" fill="#4f46e5" radius={[5, 5, 0, 0]} maxBarSize={32} />
                     </RechartsBarChart>
                   </ResponsiveContainer>
                 </Box>

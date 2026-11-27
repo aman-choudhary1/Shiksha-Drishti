@@ -26,8 +26,8 @@ const teacherNavSections = [
   {
     title: 'Classroom Command',
     items: [
-      { label: 'Class Overview',      icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7', badge: 'Live' },
-      { label: 'Assigned Classes',    icon: <Layers />,             path: '/dashboard?tab=1',    tabIndex: 1, color: '#6366f1', badge: 'Matrix' },
+      { label: 'Class Overview',      icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5', badge: 'Live' },
+      { label: 'Assigned Classes',    icon: <Layers />,             path: '/dashboard?tab=1',    tabIndex: 1, color: '#0ea5e9', badge: 'Matrix' },
       { label: 'Exam & Marks Hub',    icon: <AssignmentTurnedIn />, path: '/dashboard?tab=2',    tabIndex: 2, color: '#10b981', badge: 'Assess' },
     ]
   },
@@ -43,7 +43,7 @@ const teacherNavSections = [
   {
     title: 'Curriculum & Resources',
     items: [
-      { label: 'Question Bank',       icon: <School />,             path: '/question-bank',      color: '#0284c7', badge: 'Admin' },
+      { label: 'Question Bank',       icon: <School />,             path: '/question-bank',      color: '#4f46e5', badge: 'Admin' },
       { label: 'SCERT Digital DIKSHA',icon: <TrendingUp />,         path: '/dashboard?tab=4',    tabIndex: 4, color: '#f97316', badge: 'Remedial' },
       { label: 'School Profile',      icon: <School />,             path: '/schools',            color: '#ef4444' },
     ]
@@ -51,8 +51,8 @@ const teacherNavSections = [
 ];
 
 const principalNavItems = [
-  { label: 'School Overview',     icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7' },
-  { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#6366f1', badge: 'UDISE' },
+  { label: 'School Overview',     icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
+  { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
   { label: 'Question Bank',       icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Faculty Performance', icon: <AssignmentTurnedIn />, path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'Student Analytics',   icon: <People />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
@@ -62,8 +62,8 @@ const principalNavItems = [
 ];
 
 const cacNavItems = [
-  { label: 'Cluster Overview',   icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7' },
-  { label: 'Academic Analytics', icon: <Insights />,           path: '/academic-analytics', color: '#6366f1', badge: 'UDISE' },
+  { label: 'Cluster Overview',   icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
+  { label: 'Academic Analytics', icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
   { label: 'Question Bank',      icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'School Matrix',      icon: <AssignmentTurnedIn />, path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'LO Diagnostics',     icon: <AutoAwesome />,        path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b', badge: 'LO' },
@@ -71,8 +71,8 @@ const cacNavItems = [
 ];
 
 const blockNavItems = [
-  { label: 'Block Overview',       icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7' },
-  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#6366f1', badge: 'UDISE' },
+  { label: 'Block Overview',       icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
+  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
   { label: 'Question Bank',        icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Cluster Benchmarks',   icon: <BarChart />,           path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'School League Table',  icon: <School />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
@@ -81,8 +81,8 @@ const blockNavItems = [
 ];
 
 const districtNavItems = [
-  { label: 'District Overview',    icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7' },
-  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#6366f1', badge: 'UDISE' },
+  { label: 'District Overview',    icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
+  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
   { label: 'Question Bank',        icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Block Benchmarks',     icon: <BarChart />,           path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'School League Table',  icon: <School />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
@@ -95,9 +95,9 @@ const stateNavSections = [
   {
     title: 'Command & GIS',
     items: [
-      { label: 'State Overview',         icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#0284c7' },
+      { label: 'State Overview',         icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
       { label: 'State GIS Heatmap',      icon: <MapOutlined />,        path: '/dashboard?tab=1',    tabIndex: 1, color: '#059669', badge: 'GIS' },
-      { label: 'Academic Analytics',     icon: <Insights />,           path: '/academic-analytics', color: '#6366f1', badge: 'UDISE+' },
+      { label: 'Academic Analytics',     icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE+' },
     ]
   },
   {
@@ -122,7 +122,7 @@ const stateNavSections = [
   {
     title: 'Curriculum & Reports',
     items: [
-      { label: 'Question Bank Authoring',icon: <School />,             path: '/question-bank',      color: '#6366f1', badge: 'Admin' },
+      { label: 'Question Bank Authoring',icon: <School />,             path: '/question-bank',      color: '#0ea5e9', badge: 'Admin' },
       { label: 'Report Download Center', icon: <Download />,           path: '/dashboard?tab=11',   tabIndex: 11, color: '#059669', badge: 'Excel' },
     ]
   }
@@ -230,25 +230,16 @@ export default function AppLayout() {
     return 'Class Teacher';
   };
 
-  const getRoleAccent = () => {
-    if (isState) return '#0284c7';
-    if (isDistrict) return '#6366f1';
-    if (isBlock) return '#10b981';
-    if (isCac) return '#f59e0b';
-    if (isPrincipal) return '#f97316';
-    return '#0284c7';
-  };
 
   const getRoleBg = () => {
-    if (isState) return 'linear-gradient(135deg, #0369a1, #0284c7)';
-    if (isDistrict) return 'linear-gradient(135deg, #4f46e5, #6366f1)';
+    if (isState) return 'linear-gradient(135deg, #4338ca, #4f46e5)';
+    if (isDistrict) return 'linear-gradient(135deg, #0284c7, #0ea5e9)';
     if (isBlock) return 'linear-gradient(135deg, #059669, #10b981)';
     if (isCac) return 'linear-gradient(135deg, #d97706, #f59e0b)';
     if (isPrincipal) return 'linear-gradient(135deg, #ea580c, #f97316)';
-    return 'linear-gradient(135deg, #0369a1, #0284c7)';
+    return 'linear-gradient(135deg, #4338ca, #4f46e5)';
   };
 
-  const accent = getRoleAccent();
 
   // Active check helper for exact and tab-based paths
   const isItemActive = (item) => {
@@ -278,9 +269,10 @@ export default function AppLayout() {
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
-      background: '#ffffff',
+      // Light rail: white fading to a faint lavender, soft saffron glow at the foot.
+      background: 'radial-gradient(circle at 0% 100%, rgba(251,191,36,0.10) 0%, transparent 40%), radial-gradient(circle at 100% 0%, rgba(99,102,241,0.08) 0%, transparent 45%), linear-gradient(180deg, #ffffff 0%, #fbfbff 50%, #f5f5ff 100%)',
       overflowX: 'hidden',
-      borderRight: '1px solid #e2e8f0',
+      borderRight: '1px solid #e7e8f3',
     }}>
 
       {/* ── Brand Header ─────────────────────────────────────────────────────── */}
@@ -290,25 +282,25 @@ export default function AppLayout() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: drawerOpen ? 'space-between' : 'center',
-        background: `linear-gradient(135deg, ${accent}15 0%, ${accent}06 100%)`,
-        borderBottom: `1px solid ${accent}22`,
+        background: 'transparent',
+        borderBottom: '1px solid #eef0f6',
         flexShrink: 0,
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden' }}>
           <Box sx={{
             width: 36, height: 36,
             borderRadius: 1.5,
-            background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+            background: 'linear-gradient(135deg, #fbbf24, #ea7a1a)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0,
-            boxShadow: `0 4px 12px ${accent}40`,
+            boxShadow: '0 6px 16px rgba(234,122,26,0.45)',
           }}>
             <School sx={{ color: '#ffffff', fontSize: 20 }} />
           </Box>
           {drawerOpen && (
             <Box sx={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
               <Typography sx={{
-                color: '#0f172a', fontWeight: 900,
+                color: '#1e1b4b', fontWeight: 900,
                 fontSize: '0.98rem', lineHeight: 1.15,
                 fontFamily: '"Plus Jakarta Sans", sans-serif',
                 letterSpacing: '-0.02em',
@@ -316,7 +308,7 @@ export default function AppLayout() {
                 शिक्षा दृष्टि
               </Typography>
               <Typography sx={{
-                color: accent,
+                color: '#c2600a',
                 fontWeight: 800, fontSize: '0.62rem',
                 letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block',
               }}>
@@ -332,7 +324,7 @@ export default function AppLayout() {
             sx={{
               color: '#94a3b8',
               borderRadius: 1.5, p: 0.5,
-              '&:hover': { color: '#0f172a', background: '#f1f5f9' },
+              '&:hover': { color: '#312e81', background: '#eef2ff' },
             }}
           >
             <ChevronLeft fontSize="small" />
@@ -346,8 +338,9 @@ export default function AppLayout() {
           mx: 1.5, mt: 1.5, mb: 0.5,
           p: 1.5,
           borderRadius: 1.5,
-          background: `linear-gradient(135deg, ${alpha(accent, 0.08)} 0%, ${alpha(accent, 0.03)} 100%)`,
-          border: `1px solid ${alpha(accent, 0.18)}`,
+          background: 'radial-gradient(circle at 100% 0%, rgba(251,191,36,0.35) 0%, transparent 45%), linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
+          border: '1px solid rgba(79,70,229,0.25)',
+          boxShadow: '0 10px 24px -12px rgba(49,46,129,0.6)',
         }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
             <Avatar sx={{
@@ -355,20 +348,20 @@ export default function AppLayout() {
               borderRadius: 1.5,
               background: getRoleBg(),
               fontSize: '0.9rem', fontWeight: 800,
-              boxShadow: `0 4px 12px ${alpha(accent, 0.35)}`,
+              boxShadow: '0 0 0 2px rgba(255,255,255,0.25), 0 6px 14px rgba(0,0,0,0.35)',
             }}>
               {user?.full_name?.[0]?.toUpperCase() || 'U'}
             </Avatar>
             <Box sx={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
               <Typography sx={{
-                color: '#0f172a', fontWeight: 800, fontSize: '0.84rem',
+                color: '#ffffff', fontWeight: 800, fontSize: '0.84rem',
                 lineHeight: 1.2,
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}>
                 {user?.full_name || 'Administrator'}
               </Typography>
               <Typography sx={{
-                color: accent,
+                color: '#fdba74',
                 fontWeight: 800, fontSize: '0.66rem', display: 'block', lineHeight: 1.2, mt: 0.2
               }}>
                 {getRoleLabel()}
@@ -399,14 +392,14 @@ export default function AppLayout() {
             startIcon={<Add sx={{ fontSize: 17 }} />}
             sx={{
               py: 0.85, borderRadius: 1.5,
-              background: `linear-gradient(135deg, ${accent}, ${accent}cc)`,
+              background: 'linear-gradient(135deg, #f59e0b, #ea7a1a)',
               color: '#ffffff',
               fontWeight: 800, fontSize: '0.78rem',
-              boxShadow: `0 4px 12px ${alpha(accent, 0.3)}`,
+              boxShadow: '0 6px 16px rgba(234,122,26,0.4)',
               border: 'none',
               textTransform: 'none',
               '&:hover': {
-                boxShadow: `0 6px 18px ${alpha(accent, 0.45)}`,
+                boxShadow: '0 8px 22px rgba(234,122,26,0.5)',
                 transform: 'translateY(-1px)',
               },
               transition: 'all 0.18s ease',
@@ -436,8 +429,8 @@ export default function AppLayout() {
                 pb: 0.4,
                 fontSize: '0.62rem',
                 fontWeight: 800,
-                color: '#94a3b8',
-                letterSpacing: '0.08em',
+                color: '#9aa3b8',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 fontFamily: '"Plus Jakarta Sans", sans-serif'
               }}>
@@ -445,7 +438,7 @@ export default function AppLayout() {
               </Typography>
             )}
             {!drawerOpen && sIdx > 0 && (
-              <Divider sx={{ my: 0.75, borderColor: '#f1f5f9' }} />
+              <Divider sx={{ my: 0.75, borderColor: '#eef0f6' }} />
             )}
 
             {/* Section Items */}
@@ -463,18 +456,18 @@ export default function AppLayout() {
                     py: 0.85,
                     px: drawerOpen ? 1.4 : 1,
                     justifyContent: drawerOpen ? 'initial' : 'center',
-                    background: isActive ? `linear-gradient(90deg, ${alpha(item.color, 0.12)} 0%, ${alpha(item.color, 0.04)} 100%)` : 'transparent',
-                    borderLeft: isActive ? `3.5px solid ${item.color}` : '3.5px solid transparent',
-                    boxShadow: isActive ? `0 2px 8px ${alpha(item.color, 0.1)}` : 'none',
+                    background: isActive ? 'linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%)' : 'transparent',
+                    borderLeft: isActive ? '3.5px solid #4f46e5' : '3.5px solid transparent',
+                    boxShadow: isActive ? 'inset 0 0 0 1px rgba(79,70,229,0.12), 0 4px 12px -6px rgba(79,70,229,0.35)' : 'none',
                     mb: 0.35,
                     '&:hover': {
-                      background: isActive ? `linear-gradient(90deg, ${alpha(item.color, 0.16)} 0%, ${alpha(item.color, 0.06)} 100%)` : '#f8fafc',
+                      background: isActive ? 'linear-gradient(90deg, #e0e7ff 0%, #ede9fe 100%)' : '#f4f5fb',
                     },
                     transition: 'all 0.16s ease',
                   }}
                 >
                   <ListItemIcon sx={{
-                    color: isActive ? item.color : '#64748b',
+                    color: isActive ? '#4f46e5' : '#8b93a7',
                     minWidth: drawerOpen ? 34 : 'auto',
                     justifyContent: 'center',
                     '& .MuiSvgIcon-root': { fontSize: 18 },
@@ -486,12 +479,16 @@ export default function AppLayout() {
                   {drawerOpen && (
                     <ListItemText
                       primary={item.label}
-                      primaryTypographyProps={{
-                        fontWeight: isActive ? 800 : 600,
-                        fontSize: '0.8rem',
-                        color: isActive ? '#0f172a' : '#475569',
-                        fontFamily: '"Plus Jakarta Sans", sans-serif',
-                        letterSpacing: '-0.01em',
+                      sx={{
+                        my: 0,
+                        '& .MuiListItemText-primary': {
+                          fontWeight: isActive ? 800 : 600,
+                          fontSize: '0.8rem',
+                          lineHeight: 1.3,
+                          color: isActive ? '#312e81' : '#475569',
+                          fontFamily: '"Plus Jakarta Sans", sans-serif',
+                          letterSpacing: '-0.01em',
+                        },
                       }}
                     />
                   )}
@@ -505,9 +502,9 @@ export default function AppLayout() {
                         borderRadius: 1,
                         fontSize: '0.58rem',
                         fontWeight: 800,
-                        backgroundColor: `${item.color}15`,
+                        backgroundColor: alpha(item.color, 0.09),
                         color: item.color,
-                        border: `1px solid ${item.color}35`,
+                        border: `1px solid ${alpha(item.color, 0.22)}`,
                         px: 0.25,
                       }}
                     />
@@ -534,48 +531,48 @@ export default function AppLayout() {
           <Box sx={{
             p: 1.2,
             borderRadius: 1.5,
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)',
+            border: '1px solid #d1fae5',
             mb: 1,
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <FiberManualRecord sx={{ fontSize: 8, color: '#10b981' }} />
-              <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: '#1e293b' }}>
+              <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: '#065f46' }}>
                 Session 2026-27 · Active
               </Typography>
             </Box>
-            <Typography sx={{ fontSize: '0.62rem', color: '#94a3b8', mt: 0.2, fontWeight: 600 }}>
+            <Typography sx={{ fontSize: '0.62rem', color: '#047857', mt: 0.2, fontWeight: 600 }}>
               UDISE+ Live State Telemetry
             </Typography>
           </Box>
         </Box>
       )}
 
-      <Box sx={{ p: drawerOpen ? 1.5 : 1, borderTop: '1px solid #f1f5f9', flexShrink: 0 }}>
+      <Box sx={{ p: drawerOpen ? 1.5 : 1, borderTop: '1px solid #eef0f6', flexShrink: 0 }}>
         {drawerOpen ? (
           <ListItemButton
             onClick={handleLogout}
             sx={{
               borderRadius: 1.5,
               py: 0.85,
-              color: '#ef4444',
-              background: '#fef2f2',
-              border: '1px solid #fee2e2',
-              '&:hover': { background: '#fde8e8', borderColor: '#fca5a5' },
+              color: '#e11d48',
+              background: '#fff1f2',
+              border: '1px solid #ffe4e6',
+              '&:hover': { background: '#ffe4e6', borderColor: '#fda4af' },
               transition: 'all 0.15s ease'
             }}
           >
-            <ListItemIcon sx={{ color: '#ef4444', minWidth: 32 }}>
+            <ListItemIcon sx={{ color: '#e11d48', minWidth: 32 }}>
               <Logout fontSize="small" />
             </ListItemIcon>
             <ListItemText
               primary="Sign Out"
-              primaryTypographyProps={{ fontWeight: 800, fontSize: '0.8rem', color: '#ef4444' }}
+              sx={{ '& .MuiListItemText-primary': { fontWeight: 800, fontSize: '0.8rem', color: '#e11d48' } }}
             />
           </ListItemButton>
         ) : (
           <Tooltip title="Sign Out" placement="right">
-            <IconButton onClick={handleLogout} sx={{ color: '#ef4444', mx: 'auto', display: 'flex' }}>
+            <IconButton onClick={handleLogout} sx={{ color: '#e11d48', mx: 'auto', display: 'flex' }}>
               <Logout fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -586,7 +583,7 @@ export default function AppLayout() {
 
   // ── Main Layout ─────────────────────────────────────────────────────────────
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f8fafc' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f6f7fb' }}>
 
       {/* ── Top AppBar ─────────────────────────────────────────────────────────── */}
       <AppBar
@@ -735,9 +732,9 @@ export default function AppLayout() {
               </Box>
               <MenuItem
                 onClick={() => { setAnchorEl(null); navigate('/dashboard'); }}
-                sx={{ borderRadius: 1.2, fontSize: '0.84rem', fontWeight: 700, py: 1, color: '#374151', '&:hover': { background: '#f0f9ff', color: '#0284c7' } }}
+                sx={{ borderRadius: 1.2, fontSize: '0.84rem', fontWeight: 700, py: 1, color: '#374151', '&:hover': { background: '#eef2ff', color: '#4f46e5' } }}
               >
-                <Dashboard sx={{ mr: 1.5, fontSize: 18, color: '#0284c7' }} /> Dashboard
+                <Dashboard sx={{ mr: 1.5, fontSize: 18, color: '#4f46e5' }} /> Dashboard
               </MenuItem>
               {canCreateAssessment && (
                 <MenuItem

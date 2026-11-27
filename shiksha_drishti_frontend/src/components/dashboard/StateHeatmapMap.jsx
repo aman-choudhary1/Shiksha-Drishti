@@ -18,7 +18,7 @@ const MAX_LON = 84.8;
 const MIN_LAT = 17.7;
 const MAX_LAT = 24.2;
 
-function projectCoord([lon, lat], width = 560, height = 650, padding = 24) {
+function projectCoord([lon, lat], width = 560, height = 650, padding = 12) {
   const x = padding + ((lon - MIN_LON) / (MAX_LON - MIN_LON)) * (width - 2 * padding);
   const y = height - padding - ((lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * (height - 2 * padding);
   return [x, y];
@@ -267,149 +267,51 @@ export default function StateHeatmapMap({
     return map;
   }, [districtData]);
 
-  // Color logic based on active metric
+  // Color logic based on active metric. Same style as the Attendance (VSK)
+  // state map (light flat fill, border + pin in the tier's strong colour,
+  // strong colour on hover) but Shiksha's own palette: teal > lime > peach > rose.
+  const TIER = {
+    excellent: { fill: '#99F6E4', stroke: '#0F766E', hoverFill: '#14B8A6', textFill: '#134E4A', chipBg: '#F0FDFA', chipText: '#0F766E' },
+    good:      { fill: '#E2F5C4', stroke: '#4D7C0F', hoverFill: '#A3E635', textFill: '#365314', chipBg: '#F7FEE7', chipText: '#4D7C0F' },
+    average:   { fill: '#FFE4CC', stroke: '#C2410C', hoverFill: '#FB923C', textFill: '#7C2D12', chipBg: '#FFF7ED', chipText: '#C2410C' },
+    low:       { fill: '#FFDDE4', stroke: '#BE123C', hoverFill: '#FB7185', textFill: '#881337', chipBg: '#FFF1F2', chipText: '#BE123C' },
+    indigo:    { fill: '#E0E7FF', stroke: '#4F46E5', hoverFill: '#818CF8', textFill: '#312E81', chipBg: '#EEF2FF', chipText: '#4F46E5' },
+    none:      { fill: '#E2E8F0', stroke: '#94A3B8', hoverFill: '#CBD5E1', textFill: '#475569', chipBg: '#F1F5F9', chipText: '#64748B' },
+  };
+  const tierInfo = (key, valText, valNum, tier) => {
+    const t = TIER[key];
+    return { ...t, rawFill: t.stroke, valText, valNum, tier };
+  };
+
   const getDistrictColor = (stats) => {
     if (!stats || !stats.evaluated_students || Number(stats.evaluated_students) === 0) {
-      return {
-        fill: 'url(#cg-grad-slate)',
-        rawFill: '#f8fafc',
-        stroke: '#cbd5e1',
-        textFill: '#64748b',
-        hoverFill: '#e2e8f0',
-        valText: 'No Data',
-        valNum: 0,
-        tier: 'Unreported',
-        chipBg: '#f1f5f9',
-        chipText: '#64748b',
-      };
+      return tierInfo('none', 'No Data', 0, 'Unreported');
     }
 
     if (metricMode === 'avg_score') {
       const score = Number(stats.avg_score_pct || 0);
-      if (score >= 70) {
-        return {
-          fill: 'url(#cg-grad-emerald)',
-          rawFill: '#10b981',
-          stroke: '#059669',
-          hoverFill: '#34d399',
-          textFill: '#065f46',
-          valText: `${score}%`,
-          valNum: score,
-          tier: 'Excellent',
-          chipBg: '#ecfdf5',
-          chipText: '#059669',
-        };
-      } else if (score >= 60) {
-        return {
-          fill: 'url(#cg-grad-sky)',
-          rawFill: '#0284c7',
-          stroke: '#0284c7',
-          hoverFill: '#7dd3fc',
-          textFill: '#0369a1',
-          valText: `${score}%`,
-          valNum: score,
-          tier: 'Good',
-          chipBg: '#f0f9ff',
-          chipText: '#0284c7',
-        };
-      } else if (score >= 50) {
-        return {
-          fill: 'url(#cg-grad-amber)',
-          rawFill: '#f59e0b',
-          stroke: '#d97706',
-          hoverFill: '#fde68a',
-          textFill: '#92400e',
-          valText: `${score}%`,
-          valNum: score,
-          tier: 'Average',
-          chipBg: '#fffbeb',
-          chipText: '#d97706',
-        };
-      } else {
-        return {
-          fill: 'url(#cg-grad-rose)',
-          rawFill: '#ef4444',
-          stroke: '#dc2626',
-          hoverFill: '#fecaca',
-          textFill: '#991b1b',
-          valText: `${score}%`,
-          valNum: score,
-          tier: 'Priority Support',
-          chipBg: '#fef2f2',
-          chipText: '#dc2626',
-        };
-      }
-    } else if (metricMode === 'pass_rate') {
-      const pass = Number(stats.pass_rate_pct || 0);
-      if (pass >= 85) {
-        return {
-          fill: 'url(#cg-grad-emerald)',
-          rawFill: '#10b981',
-          stroke: '#059669',
-          hoverFill: '#34d399',
-          textFill: '#065f46',
-          valText: `${pass}%`,
-          valNum: pass,
-          tier: 'High Pass',
-          chipBg: '#ecfdf5',
-          chipText: '#059669',
-        };
-      } else if (pass >= 70) {
-        return {
-          fill: 'url(#cg-grad-sky)',
-          rawFill: '#0284c7',
-          stroke: '#0284c7',
-          hoverFill: '#7dd3fc',
-          textFill: '#0369a1',
-          valText: `${pass}%`,
-          valNum: pass,
-          tier: 'Moderate Pass',
-          chipBg: '#f0f9ff',
-          chipText: '#0284c7',
-        };
-      } else {
-        return {
-          fill: 'url(#cg-grad-rose)',
-          rawFill: '#ef4444',
-          stroke: '#dc2626',
-          hoverFill: '#fecaca',
-          textFill: '#991b1b',
-          valText: `${pass}%`,
-          valNum: pass,
-          tier: 'Low Pass',
-          chipBg: '#fef2f2',
-          chipText: '#dc2626',
-        };
-      }
-    } else if (metricMode === 'high_achievers') {
-      const ha = Number(stats.high_achievers || 0);
-      return {
-        fill: ha > 500 ? 'url(#cg-grad-sky)' : 'url(#cg-grad-slate)',
-        rawFill: '#0284c7',
-        stroke: '#0284c7',
-        hoverFill: '#bae6fd',
-        textFill: '#0369a1',
-        valText: ha.toLocaleString(),
-        valNum: ha,
-        tier: 'High Achievers',
-        chipBg: '#f0f9ff',
-        chipText: '#0284c7',
-      };
-    } else {
-      const rem = Number(stats.remedial_students || 0);
-      return {
-        fill: rem > 50 ? 'url(#cg-grad-rose)' : 'url(#cg-grad-amber)',
-        rawFill: '#ef4444',
-        stroke: '#dc2626',
-        hoverFill: '#fecaca',
-        textFill: '#991b1b',
-        valText: rem.toLocaleString(),
-        valNum: rem,
-        tier: 'Remedial Cohort',
-        chipBg: '#fef2f2',
-        chipText: '#dc2626',
-      };
+      const v = `${score}%`;
+      if (score >= 70) return tierInfo('excellent', v, score, 'Excellent');
+      if (score >= 60) return tierInfo('good', v, score, 'Good');
+      if (score >= 50) return tierInfo('average', v, score, 'Average');
+      return tierInfo('low', v, score, 'Priority Support');
     }
+
+    if (metricMode === 'pass_rate') {
+      const pass = Number(stats.pass_rate_pct || 0);
+      const v = `${pass}%`;
+      if (pass >= 85) return tierInfo('excellent', v, pass, 'High Pass');
+      if (pass >= 70) return tierInfo('good', v, pass, 'Moderate Pass');
+      return tierInfo('low', v, pass, 'Low Pass');
+    }
+
+    if (metricMode === 'high_achievers') {
+      const ha = Number(stats.high_achievers || 0);
+      return tierInfo(ha > 500 ? 'indigo' : 'none', ha.toLocaleString(), ha, 'High Achievers');
+    }
+
+    const rem = Number(stats.remedial_students || 0);
+    return tierInfo(rem > 50 ? 'low' : 'average', rem.toLocaleString(), rem, 'Remedial Cohort');
   };
 
   const selectedDistObj = useMemo(() => {
@@ -445,7 +347,7 @@ export default function StateHeatmapMap({
       elevation={0}
       className={compact ? 'sdx-map-compact' : undefined}
       sx={{
-        p: compact ? { xs: 1.5, sm: 2 } : { xs: 1.75, sm: 2.75 },
+        p: compact ? { xs: 1.25, sm: 1.5 } : { xs: 1.75, sm: 2.75 },
         mb: compact ? 0 : 3,
         height: compact ? '100%' : undefined,
         display: compact ? 'flex' : undefined,
@@ -462,20 +364,20 @@ export default function StateHeatmapMap({
         flexWrap: 'wrap',
         justifyContent: 'space-between',
         alignItems: 'center',
-        mb: compact ? 1.5 : 2.5,
-        gap: compact ? 1.25 : 2,
-        pb: compact ? 1.25 : 2,
+        mb: compact ? 1 : 2.5,
+        gap: compact ? 1 : 2,
+        pb: compact ? 1 : 2,
         borderBottom: '1px solid #f1f5f9',
       }}>
         {/* Left: Branding & Status */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{
-            width: 44, height: 44, borderRadius: 1.5,
-            background: 'linear-gradient(135deg, #0f172a 0%, #0284c7 100%)',
+            width: compact ? 34 : 44, height: compact ? 34 : 44, borderRadius: 1.5, flexShrink: 0,
+            background: 'linear-gradient(135deg, #0f172a 0%, #4f46e5 100%)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#ffffff', boxShadow: '0 4px 14px rgba(2, 132, 199, 0.28)'
+            color: '#ffffff', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.28)'
           }}>
-            <Compass size={24} />
+            <Compass size={compact ? 19 : 24} />
           </Box>
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
@@ -483,12 +385,13 @@ export default function StateHeatmapMap({
                 onClick={() => onSelectDistrict('ALL')}
                 sx={{
                   fontWeight: 900,
-                  fontSize: { xs: '1.05rem', sm: '1.2rem' },
-                  color: selectedDistObj ? '#0284c7' : '#0f172a',
+                  fontSize: compact ? { xs: '0.95rem', sm: '1rem' } : { xs: '1.05rem', sm: '1.2rem' },
+                  lineHeight: 1.25,
+                  color: selectedDistObj ? '#4f46e5' : '#0f172a',
                   cursor: 'pointer',
                   fontFamily: '"Plus Jakarta Sans", sans-serif',
                   letterSpacing: '-0.02em',
-                  '&:hover': { color: '#0369a1' }
+                  '&:hover': { color: '#4338ca' }
                 }}
               >
                 Chhattisgarh State GIS Cartography
@@ -501,12 +404,12 @@ export default function StateHeatmapMap({
                     size="small"
                     onDelete={() => onSelectDistrict('ALL')}
                     sx={{
-                      background: '#e0f2fe',
-                      color: '#0284c7',
+                      background: '#e0e7ff',
+                      color: '#4f46e5',
                       fontWeight: 800,
                       fontSize: '0.74rem',
                       height: 24,
-                      border: '1px solid #bae6fd',
+                      border: '1px solid #c7d2fe',
                     }}
                   />
                 </Box>
@@ -514,7 +417,7 @@ export default function StateHeatmapMap({
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.2 }}>
               <Box sx={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />
-              <Typography sx={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>
+              <Typography sx={{ fontSize: compact ? '0.68rem' : '0.74rem', color: '#64748b', fontWeight: 600, lineHeight: 1.3 }}>
                 Live district-level telemetry · {geoFeatures.length || 33} administrative districts monitored
               </Typography>
             </Box>
@@ -550,10 +453,10 @@ export default function StateHeatmapMap({
                   borderRadius: 1.5,
                   fontSize: '0.72rem',
                   fontWeight: active ? 800 : 600,
-                  py: 0.6,
-                  px: 1.3,
+                  py: compact ? 0.4 : 0.6,
+                  px: compact ? 1.1 : 1.3,
                   background: active ? '#ffffff' : 'transparent',
-                  color: active ? '#0284c7' : '#64748b',
+                  color: active ? '#4f46e5' : '#64748b',
                   boxShadow: active ? '0 2px 6px rgba(15, 23, 42, 0.08)' : 'none',
                   border: active ? '1px solid #e2e8f0' : '1px solid transparent',
                   '&:hover': {
@@ -580,10 +483,10 @@ export default function StateHeatmapMap({
                 fontWeight: 700,
                 py: 0.6,
                 px: 1.2,
-                color: '#0284c7',
-                background: '#e0f2fe',
-                border: '1px solid #bae6fd',
-                '&:hover': { background: '#bae6fd' }
+                color: '#4f46e5',
+                background: '#e0e7ff',
+                border: '1px solid #c7d2fe',
+                '&:hover': { background: '#c7d2fe' }
               }}
             >
               Reset to State
@@ -601,7 +504,7 @@ export default function StateHeatmapMap({
         flex: compact ? 1 : undefined,
         gridTemplateRows: compact ? 'minmax(0, 1fr)' : undefined,
         minHeight: 0,
-        gap: 2.5,
+        gap: compact ? 1.5 : 2.5,
         alignItems: 'stretch',
         width: '100%',
       }}>
@@ -681,7 +584,7 @@ export default function StateHeatmapMap({
                 <IconButton
                   size="small"
                   onClick={() => setZoomLevel(1)}
-                  sx={{ p: 0.5, color: '#0284c7', '&:hover': { background: '#f1f5f9' } }}
+                  sx={{ p: 0.5, color: '#4f46e5', '&:hover': { background: '#f1f5f9' } }}
                 >
                   <RotateCcw size={14} />
                 </IconButton>
@@ -694,9 +597,9 @@ export default function StateHeatmapMap({
             <Box sx={{
               position: 'absolute', top: 54, right: 16, zIndex: 10,
               background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(8px)',
-              px: 1.5, py: 0.5, borderRadius: 1.5, border: '1px solid #bae6fd',
-              display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.72rem', fontWeight: 800, color: '#0284c7',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.15)'
+              px: 1.5, py: 0.5, borderRadius: 1.5, border: '1px solid #c7d2fe',
+              display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.72rem', fontWeight: 800, color: '#4f46e5',
+              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.15)'
             }}>
               <Activity size={14} className="spin" /> Syncing GIS Telemetry...
             </Box>
@@ -724,44 +627,14 @@ export default function StateHeatmapMap({
               {/* 3D Relief Elevation Shadow for the Entire State */}
               <filter id="cg-relief-shadow" x="-15%" y="-15%" width="130%" height="130%">
                 <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#0f172a" floodOpacity="0.1" />
-                <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#0284c7" floodOpacity="0.08" />
+                <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#4f46e5" floodOpacity="0.08" />
               </filter>
 
               {/* Hover Glow Filter */}
               <filter id="cg-hover-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#0284c7" floodOpacity="0.3" />
+                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#4f46e5" floodOpacity="0.3" />
               </filter>
 
-              {/* Vibrant Heatmap Vector Gradients */}
-              <linearGradient id="cg-grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#10b981" />
-                <stop offset="100%" stopColor="#059669" />
-              </linearGradient>
-
-              <linearGradient id="cg-grad-sky" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#38bdf8" />
-                <stop offset="100%" stopColor="#0284c7" />
-              </linearGradient>
-
-              <linearGradient id="cg-grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="100%" stopColor="#d97706" />
-              </linearGradient>
-
-              <linearGradient id="cg-grad-rose" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#f87171" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </linearGradient>
-
-              <linearGradient id="cg-grad-slate" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#f1f5f9" />
-              </linearGradient>
-
-              <linearGradient id="cg-grad-active" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#0284c7" />
-                <stop offset="100%" stopColor="#0f3460" />
-              </linearGradient>
             </defs>
 
             {/* Cartographic Blueprint Background Layer */}
@@ -785,7 +658,7 @@ export default function StateHeatmapMap({
                       d={pathD}
                       fill="#e2e8f0"
                       stroke="#cbd5e1"
-                      strokeWidth="2"
+                      strokeWidth="3"
                     />
                   );
                 })}
@@ -828,17 +701,17 @@ export default function StateHeatmapMap({
 
                 let fillVal = colorInfo.fill;
                 let strokeVal = colorInfo.stroke;
-                let strokeW = 1.35;
+                let strokeW = 1.4;
                 let filterVal = 'none';
 
                 if (isSelected) {
-                  fillVal = 'url(#cg-grad-active)';
-                  strokeVal = '#0f3460';
-                  strokeW = 3.2;
+                  fillVal = '#4f46e5';
+                  strokeVal = '#312e81';
+                  strokeW = 3.0;
                 } else if (isHovered) {
                   fillVal = colorInfo.hoverFill;
-                  strokeVal = '#0f3460';
-                  strokeW = 2.4;
+                  strokeVal = colorInfo.stroke;
+                  strokeW = 2.5;
                   filterVal = 'url(#cg-hover-glow)';
                 }
 
@@ -873,7 +746,7 @@ export default function StateHeatmapMap({
                       cy={cy - 4}
                       r={isHovered ? 5.5 : isSelected ? 4.5 : 3.5}
                       fill={isSelected ? '#ffffff' : colorInfo.rawFill}
-                      stroke={isSelected ? '#0f3460' : '#ffffff'}
+                      stroke={isSelected ? '#312e81' : '#ffffff'}
                       strokeWidth={isHovered || isSelected ? 2 : 1.4}
                       style={{
                         pointerEvents: 'none',
@@ -888,7 +761,7 @@ export default function StateHeatmapMap({
                         cy={cy - 4}
                         r={8}
                         fill="none"
-                        stroke="#0284c7"
+                        stroke="#4f46e5"
                         strokeWidth={1.8}
                         style={{ pointerEvents: 'none' }}
                       >
@@ -910,7 +783,7 @@ export default function StateHeatmapMap({
                         fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
                         letterSpacing: '0.02em',
                         paintOrder: 'stroke fill',
-                        stroke: isSelected ? '#0f3460' : '#ffffff',
+                        stroke: isSelected ? '#312e81' : '#ffffff',
                         strokeWidth: isSelected ? '3.5px' : '2.6px',
                         strokeLinejoin: 'round',
                         strokeLinecap: 'round',
@@ -936,7 +809,7 @@ export default function StateHeatmapMap({
           }}>
             <Box sx={{
               width: 22, height: 22, borderRadius: '50%',
-              background: '#0284c7', color: '#ffffff',
+              background: '#4f46e5', color: '#ffffff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontWeight: 900, fontSize: '0.66rem'
             }}>
@@ -959,19 +832,19 @@ export default function StateHeatmapMap({
             boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)'
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#10b981' }} />
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#14B8A6' }} />
               <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>≥70% High</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#0284c7' }} />
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#84CC16' }} />
               <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>60–70% Good</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#f59e0b' }} />
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#FB923C' }} />
               <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>50–60% Avg</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444' }} />
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#F43F5E' }} />
               <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>&lt;50% Urgent</Typography>
             </Box>
           </Box>
@@ -1037,8 +910,8 @@ export default function StateHeatmapMap({
               </Box>
 
               <Box sx={{ mt: 1, pt: 0.75, borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <Target size={11} color="#0284c7" />
-                <Typography sx={{ fontSize: '0.64rem', color: '#0284c7', fontWeight: 700 }}>
+                <Target size={11} color="#4f46e5" />
+                <Typography sx={{ fontSize: '0.64rem', color: '#4f46e5', fontWeight: 700 }}>
                   Click to lock district filter
                 </Typography>
               </Box>
@@ -1109,14 +982,14 @@ export default function StateHeatmapMap({
               <Box sx={{
                 p: 2,
                 borderRadius: 1.5,
-                background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(2, 132, 199, 0.02) 100%)',
-                border: '1px solid rgba(2, 132, 199, 0.18)',
+                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(79, 70, 229, 0.02) 100%)',
+                border: '1px solid rgba(79, 70, 229, 0.18)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}>
                 <Box>
-                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Average Academic Score
                   </Typography>
                   <Typography sx={{ fontSize: '2rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1 }}>
@@ -1128,10 +1001,10 @@ export default function StateHeatmapMap({
                 </Box>
                 <Box sx={{
                   width: 52, height: 52, borderRadius: 1.5,
-                  background: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#ecfdf5' : '#f0f9ff',
-                  border: `1.5px solid ${Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#a7f3d0' : '#bae6fd'}`,
+                  background: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#ecfdf5' : '#eef2ff',
+                  border: `1.5px solid ${Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#a7f3d0' : '#c7d2fe'}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#059669' : '#0284c7'
+                  color: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#059669' : '#4f46e5'
                 }}>
                   <Award size={28} />
                 </Box>
@@ -1155,7 +1028,7 @@ export default function StateHeatmapMap({
 
                 <Box sx={{ p: 1.4, borderRadius: 1.5, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                   <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#64748b' }}>High Achievers (≥70%)</Typography>
-                  <Typography sx={{ fontSize: '1.05rem', fontWeight: 900, color: '#0284c7' }}>
+                  <Typography sx={{ fontSize: '1.05rem', fontWeight: 900, color: '#4f46e5' }}>
                     {(activeInspectorData.high_achievers || 0).toLocaleString()}
                   </Typography>
                 </Box>
@@ -1200,10 +1073,10 @@ export default function StateHeatmapMap({
                       fontWeight: 800,
                       fontSize: '0.78rem',
                       py: 0.85,
-                      background: 'linear-gradient(135deg, #0f172a 0%, #0284c7 100%)',
-                      boxShadow: '0 4px 12px rgba(2, 132, 199, 0.28)',
+                      background: 'linear-gradient(135deg, #0f172a 0%, #4f46e5 100%)',
+                      boxShadow: '0 4px 12px rgba(79, 70, 229, 0.28)',
                       '&:hover': {
-                        background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                        background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                       }
                     }}
                   >
@@ -1224,8 +1097,8 @@ export default function StateHeatmapMap({
                     height: 22,
                     fontSize: '0.64rem',
                     fontWeight: 800,
-                    background: '#e0f2fe',
-                    color: '#0284c7',
+                    background: '#e0e7ff',
+                    color: '#4f46e5',
                     letterSpacing: '0.04em',
                     mb: 0.75
                   }}
@@ -1270,8 +1143,8 @@ export default function StateHeatmapMap({
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       '&:hover': {
-                        background: '#f0f9ff',
-                        borderColor: '#bae6fd',
+                        background: '#eef2ff',
+                        borderColor: '#c7d2fe',
                         transform: 'translateX(2px)'
                       }
                     }}
@@ -1398,7 +1271,7 @@ export default function StateHeatmapMap({
             <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 600 }}>
               Updated dynamically from class evaluations
             </Typography>
-            <Typography sx={{ fontSize: '0.68rem', color: '#0284c7', fontWeight: 800 }}>
+            <Typography sx={{ fontSize: '0.68rem', color: '#4f46e5', fontWeight: 800 }}>
               UDISE+ Standard
             </Typography>
           </Box>
@@ -1505,9 +1378,9 @@ export function DistrictRankingsCard({
                     height: 22,
                     fontSize: '0.68rem',
                     fontWeight: 800,
-                    background: '#e0f2fe',
-                    color: '#0284c7',
-                    border: '1px solid #bae6fd',
+                    background: '#e0e7ff',
+                    color: '#4f46e5',
+                    border: '1px solid #c7d2fe',
                   }}
                 />
               )}
@@ -1578,7 +1451,7 @@ export function DistrictRankingsCard({
               const rankNum = d.rank || idx + 1;
               const isTop3 = rankNum <= 3;
               const avgScore = Number(d.avg_score_pct || 0);
-              const scoreColor = avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#0284c7' : avgScore >= 50 ? '#d97706' : '#dc2626';
+              const scoreColor = avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#4f46e5' : avgScore >= 50 ? '#d97706' : '#dc2626';
 
               return (
                 <TableRow
@@ -1586,8 +1459,8 @@ export function DistrictRankingsCard({
                   onClick={() => onSelectDistrict(d.district_name)}
                   sx={{
                     cursor: 'pointer',
-                    background: isSelected ? 'rgba(2, 132, 199, 0.08)' : (idx % 2 === 0 ? '#ffffff' : '#fafafa'),
-                    '&:hover': { background: 'rgba(2, 132, 199, 0.05)' },
+                    background: isSelected ? 'rgba(79, 70, 229, 0.08)' : (idx % 2 === 0 ? '#ffffff' : '#fafafa'),
+                    '&:hover': { background: 'rgba(79, 70, 229, 0.05)' },
                     '& td': { py: 1.1, fontSize: '0.78rem' },
                     transition: 'background 0.15s ease',
                   }}
@@ -1642,7 +1515,7 @@ export function DistrictRankingsCard({
                   <TableCell align="right" sx={{ fontWeight: 700, color: '#475569' }}>
                     {(d.evaluated_students || d.student_count || 0).toLocaleString()}
                   </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 800, color: '#0284c7' }}>
+                  <TableCell align="right" sx={{ fontWeight: 800, color: '#4f46e5' }}>
                     {(d.high_achievers || 0).toLocaleString()}
                   </TableCell>
                   <TableCell align="right" sx={{ fontWeight: 800, color: '#ef4444' }}>
@@ -1654,9 +1527,9 @@ export function DistrictRankingsCard({
                       size="small"
                       sx={{
                         fontSize: '0.67rem', fontWeight: 800, height: 21,
-                        background: avgScore >= 70 ? '#ecfdf5' : avgScore >= 60 ? '#f0f9ff' : avgScore >= 50 ? '#fffbeb' : '#fef2f2',
-                        color: avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#0284c7' : avgScore >= 50 ? '#d97706' : '#dc2626',
-                        border: `1px solid ${avgScore >= 70 ? '#a7f3d0' : avgScore >= 60 ? '#bae6fd' : avgScore >= 50 ? '#fde68a' : '#fecaca'}`,
+                        background: avgScore >= 70 ? '#ecfdf5' : avgScore >= 60 ? '#eef2ff' : avgScore >= 50 ? '#fffbeb' : '#fef2f2',
+                        color: avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#4f46e5' : avgScore >= 50 ? '#d97706' : '#dc2626',
+                        border: `1px solid ${avgScore >= 70 ? '#a7f3d0' : avgScore >= 60 ? '#c7d2fe' : avgScore >= 50 ? '#fde68a' : '#fecaca'}`,
                       }}
                     />
                   </TableCell>
@@ -1676,13 +1549,13 @@ export function DistrictRankingsCard({
                         px: 1.1,
                         textTransform: 'none',
                         ...(isSelected ? {
-                          background: '#0284c7',
+                          background: '#4f46e5',
                           color: '#ffffff',
-                          boxShadow: '0 2px 6px rgba(2,132,199,0.3)',
+                          boxShadow: '0 2px 6px rgba(79,70,229,0.3)',
                         } : {
                           borderColor: '#cbd5e1',
                           color: '#475569',
-                          '&:hover': { borderColor: '#0284c7', color: '#0284c7', background: '#f0f9ff' }
+                          '&:hover': { borderColor: '#4f46e5', color: '#4f46e5', background: '#eef2ff' }
                         })
                       }}
                     >

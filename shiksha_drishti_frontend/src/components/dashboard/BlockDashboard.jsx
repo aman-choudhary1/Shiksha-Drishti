@@ -31,8 +31,8 @@ import { useSnackbar } from 'notistack';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
-  a: '#0284c7',      // Sky Blue
-  b: '#6366f1',      // Indigo
+  a: '#4f46e5',      // Sky Blue
+  b: '#0ea5e9',      // Indigo
   c: '#f59e0b',      // Amber
   remedial: '#ef4444'// Rose
 };
@@ -316,7 +316,7 @@ export default function BlockDashboard() {
   if (loading) {
     return (
       <Box sx={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-        <CircularProgress size={44} sx={{ color: '#0284c7' }} />
+        <CircularProgress size={44} sx={{ color: '#4f46e5' }} />
         <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 600 }}>
           विकासखंड शिक्षा कमान केंद्र डेटा लोड हो रहा है... (Loading BEO Intelligence...)
         </Typography>
@@ -347,7 +347,7 @@ export default function BlockDashboard() {
           position: 'relative',
           overflow: 'hidden',
           background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #eff6ff 100%)',
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(2, 132, 199, 0.05)',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(79, 70, 229, 0.05)',
           border: '1px solid #e2e8f0',
           color: '#0f172a',
         }}
@@ -360,7 +360,7 @@ export default function BlockDashboard() {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(2, 132, 199, 0.08) 0%, rgba(0,0,0,0) 70%)',
+            background: 'radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, rgba(0,0,0,0) 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -369,13 +369,13 @@ export default function BlockDashboard() {
           <Box>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap', gap: 0.5 }}>
               <Chip
-                icon={<VerifiedUser sx={{ color: '#0284c7 !important', fontSize: '14px !important' }} />}
+                icon={<VerifiedUser sx={{ color: '#4f46e5 !important', fontSize: '14px !important' }} />}
                 label={`विकासखंड शिक्षा कमान केंद्र (BEO ${blockInfo.block_name || 'Block'})`}
                 size="small"
                 sx={{
-                  background: '#f0f9ff',
-                  color: '#0284c7',
-                  border: '1px solid #bae6fd',
+                  background: '#eef2ff',
+                  color: '#4f46e5',
+                  border: '1px solid #c7d2fe',
                   fontWeight: 800,
                   fontSize: '0.7rem',
                   height: 24,
@@ -442,13 +442,13 @@ export default function BlockDashboard() {
                 onClick={() => window.print()}
                 size="small"
                 sx={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   borderRadius: 2,
                   textTransform: 'none',
                   fontSize: '0.78rem',
-                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.25)',
+                  boxShadow: '0 4px 14px rgba(79, 70, 229, 0.25)',
                 }}
               >
                 Export BEO Report
@@ -480,8 +480,8 @@ export default function BlockDashboard() {
           label="Total Clusters"
           value={kpis.total_clusters || clusters.length}
           sub={`Across ${blockInfo.block_name || 'Block'}`}
-          color="#0284c7"
-          gradientTo="#38bdf8"
+          color="#4f46e5"
+          gradientTo="#818cf8"
           icon={<Business sx={{ fontSize: 18 }} />}
           badge="100% Tracked"
           wavePoints="M0,32 Q40,12 80,24 T160,14 T220,28 T280,8 L280,45 L0,45 Z"
@@ -494,8 +494,8 @@ export default function BlockDashboard() {
           label="Total Schools"
           value={kpis.total_schools || schools.length}
           sub={`In ${kpis.total_clusters || clusters.length} Clusters`}
-          color="#6366f1"
-          gradientTo="#a5b4fc"
+          color="#0ea5e9"
+          gradientTo="#7dd3fc"
           icon={<School sx={{ fontSize: 18 }} />}
           badge="Onboarded"
           wavePoints="M0,28 Q40,15 80,22 T160,12 T220,18 T280,10 L280,45 L0,45 Z"
@@ -589,14 +589,14 @@ export default function BlockDashboard() {
               color: '#64748b',
               transition: 'all 0.2s ease',
               '&.Mui-selected': {
-                color: '#0284c7',
-                background: 'rgba(2, 132, 199, 0.08)',
+                color: '#4f46e5',
+                background: 'rgba(79, 70, 229, 0.08)',
               },
             },
             '& .MuiTabs-indicator': {
               height: 3,
               borderRadius: 3,
-              background: 'linear-gradient(90deg, #0284c7, #38bdf8)',
+              background: 'linear-gradient(90deg, #4f46e5, #818cf8)',
             }
           }}
         >
@@ -770,7 +770,7 @@ export default function BlockDashboard() {
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
-                    <Bar dataKey="avg_score_pct" name="Average Score %" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="avg_score_pct" name="Average Score %" fill="#4f46e5" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="pass_rate_pct" name="Pass Rate %" fill="#10b981" radius={[4, 4, 0, 0]} />
                   </RechartsBarChart>
                 </ResponsiveContainer>
@@ -864,13 +864,13 @@ export default function BlockDashboard() {
                     Subject performance and weak student volume
                   </Typography>
                 </Box>
-                <MenuBook sx={{ color: '#0284c7', fontSize: 20 }} />
+                <MenuBook sx={{ color: '#4f46e5', fontSize: 20 }} />
               </Box>
 
               <Stack spacing={1.75}>
                 {subjects.map((s, idx) => {
                   const avg = Number(s.avg_score_pct || 65);
-                  const color = avg >= 75 ? '#10b981' : avg >= 65 ? '#0284c7' : avg >= 50 ? '#f59e0b' : '#ef4444';
+                  const color = avg >= 75 ? '#10b981' : avg >= 65 ? '#4f46e5' : avg >= 50 ? '#f59e0b' : '#ef4444';
                   return (
                     <Box key={idx}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.4 }}>
@@ -929,7 +929,7 @@ export default function BlockDashboard() {
                     Evaluated cohort vs remedial support requirement
                   </Typography>
                 </Box>
-                <Assessment sx={{ color: '#0284c7', fontSize: 20 }} />
+                <Assessment sx={{ color: '#4f46e5', fontSize: 20 }} />
               </Box>
 
               <Box sx={{ height: 230, width: '100%' }}>
@@ -1016,7 +1016,7 @@ export default function BlockDashboard() {
                                 height: 26,
                                 fontSize: '0.75rem',
                                 fontWeight: 800,
-                                background: isTop ? '#0284c7' : '#f1f5f9',
+                                background: isTop ? '#4f46e5' : '#f1f5f9',
                                 color: isTop ? '#ffffff' : '#64748b'
                               }}
                             >
@@ -1056,8 +1056,8 @@ export default function BlockDashboard() {
                             size="small"
                             sx={{
                               fontWeight: 800,
-                              background: score >= 75 ? '#dcfce7' : score >= 65 ? '#e0f2fe' : '#fee2e2',
-                              color: score >= 75 ? '#15803d' : score >= 65 ? '#0369a1' : '#b91c1c',
+                              background: score >= 75 ? '#dcfce7' : score >= 65 ? '#e0e7ff' : '#fee2e2',
+                              color: score >= 75 ? '#15803d' : score >= 65 ? '#4338ca' : '#b91c1c',
                               height: 22,
                             }}
                           />
@@ -1068,7 +1068,7 @@ export default function BlockDashboard() {
                           </Typography>
                         </TableCell>
                         <TableCell align="center">
-                          <Typography variant="body2" sx={{ fontWeight: 700, color: '#0284c7' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: '#4f46e5' }}>
                             {c.high_achievers_count || 0}
                           </Typography>
                         </TableCell>
@@ -1223,8 +1223,8 @@ export default function BlockDashboard() {
                             size="small"
                             sx={{
                               fontWeight: 800,
-                              background: score >= 75 ? '#dcfce7' : score >= 60 ? '#e0f2fe' : '#fee2e2',
-                              color: score >= 75 ? '#15803d' : score >= 60 ? '#0369a1' : '#b91c1c',
+                              background: score >= 75 ? '#dcfce7' : score >= 60 ? '#e0e7ff' : '#fee2e2',
+                              color: score >= 75 ? '#15803d' : score >= 60 ? '#4338ca' : '#b91c1c',
                               height: 22,
                             }}
                           />
@@ -1483,7 +1483,7 @@ export default function BlockDashboard() {
                           />
                         </TableCell>
                         <TableCell align="center">
-                          <Typography variant="body2" sx={{ fontWeight: 800, color: score >= 75 ? '#16a34a' : score >= 60 ? '#0284c7' : '#ef4444' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 800, color: score >= 75 ? '#16a34a' : score >= 60 ? '#4f46e5' : '#ef4444' }}>
                             {score}%
                           </Typography>
                         </TableCell>
@@ -1494,8 +1494,8 @@ export default function BlockDashboard() {
                             sx={{
                               fontSize: '0.66rem',
                               fontWeight: 700,
-                              background: t.rating === 'Top Educator' ? '#ecfdf5' : t.rating === 'Standard' ? '#f0f9ff' : '#fef2f2',
-                              color: t.rating === 'Top Educator' ? '#059669' : t.rating === 'Standard' ? '#0284c7' : '#dc2626',
+                              background: t.rating === 'Top Educator' ? '#ecfdf5' : t.rating === 'Standard' ? '#eef2ff' : '#fef2f2',
+                              color: t.rating === 'Top Educator' ? '#059669' : t.rating === 'Standard' ? '#4f46e5' : '#dc2626',
                               border: '1px solid #e2e8f0',
                               height: 22,
                             }}
@@ -1550,7 +1550,7 @@ export default function BlockDashboard() {
                 <Grid item xs={6} md={3}>
                   <Paper elevation={0} sx={{ p: 1.5, background: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
                     <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>Avg Score %</Typography>
-                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#0284c7', mt: 0.3 }}>{selectedSchool.avg_score_pct || 68}%</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#4f46e5', mt: 0.3 }}>{selectedSchool.avg_score_pct || 68}%</Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={6} md={3}>
@@ -1598,7 +1598,7 @@ export default function BlockDashboard() {
               setSelectedSchool(null);
             }}
             sx={{
-              background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #2563eb 100%)',
               fontWeight: 700,
               borderRadius: 2,
               textTransform: 'none'

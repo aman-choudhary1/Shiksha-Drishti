@@ -27,13 +27,13 @@ import { clusterApi } from '../../services/api';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
-  a: '#0284c7',      // Sky Blue
-  b: '#6366f1',      // Indigo
+  a: '#4f46e5',      // Sky Blue
+  b: '#0ea5e9',      // Indigo
   c: '#f59e0b',      // Amber
   remedial: '#ef4444'// Rose
 };
 
-const PIE_PALETTE = ['#10b981', '#0284c7', '#6366f1', '#f59e0b', '#ef4444'];
+const PIE_PALETTE = ['#10b981', '#4f46e5', '#0ea5e9', '#f59e0b', '#ef4444'];
 
 // ── Micro-Sparkline KPI Card Component ──
 function CacKpiCard({ label, value, sub, color, gradientTo, icon, badge, wavePoints, onClick, actionText }) {
@@ -345,8 +345,8 @@ export default function CacDashboard() {
   if (loading && !overview) {
     return (
       <Box sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '65vh' }}>
-        <CircularProgress size={48} sx={{ color: '#0284c7', mb: 2 }} />
-        <Typography variant="h6" sx={{ color: '#0f3460', fontWeight: 800 }}>
+        <CircularProgress size={48} sx={{ color: '#4f46e5', mb: 2 }} />
+        <Typography variant="h6" sx={{ color: '#312e81', fontWeight: 800 }}>
           Loading Cluster Command Center (संकुल डैशबोर्ड)...
         </Typography>
         <Typography variant="body2" sx={{ color: '#64748b' }}>
@@ -361,8 +361,8 @@ export default function CacDashboard() {
       label: 'Cluster Schools (संकुल विद्यालय)',
       value: kpis.total_schools || 5,
       sub: '5 Allocated · Raipur Urban Block',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       icon: <Business sx={{ fontSize: 18 }} />,
       badge: 'Cluster',
       wavePoints: 'M0,32 Q35,14 70,26 T140,16 T210,24 T280,10 L280,45 L0,45 Z',
@@ -433,7 +433,7 @@ export default function CacDashboard() {
           position: 'relative',
           overflow: 'hidden',
           border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(2, 132, 199, 0.05)',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(79, 70, 229, 0.05)',
         }}
       >
         {/* Glow ambient spot */}
@@ -445,7 +445,7 @@ export default function CacDashboard() {
             width: 220,
             height: 220,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(2, 132, 199, 0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -454,13 +454,13 @@ export default function CacDashboard() {
           <Box>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.8, flexWrap: 'wrap', gap: 0.8 }}>
               <Chip
-                icon={<VerifiedUser sx={{ fontSize: '14px !important', color: '#0284c7 !important' }} />}
+                icon={<VerifiedUser sx={{ fontSize: '14px !important', color: '#4f46e5 !important' }} />}
                 label="Cluster Academic Coordinator (संकुल अकादमिक समन्वयक)"
                 size="small"
                 sx={{
-                  background: '#f0f9ff',
-                  color: '#0284c7',
-                  border: '1px solid #bae6fd',
+                  background: '#eef2ff',
+                  color: '#4f46e5',
+                  border: '1px solid #c7d2fe',
                   fontWeight: 800,
                   fontSize: '0.72rem',
                   height: 24,
@@ -603,12 +603,12 @@ export default function CacDashboard() {
               py: 0.8,
               px: 2,
               '&.Mui-selected': {
-                color: '#0284c7',
+                color: '#4f46e5',
                 fontWeight: 800,
               },
             },
             '& .MuiTabs-indicator': {
-              backgroundColor: '#0284c7',
+              backgroundColor: '#4f46e5',
               height: 3,
               borderRadius: '3px 3px 0 0',
             },
@@ -648,8 +648,8 @@ export default function CacDashboard() {
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                 <Box>
-                  <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
-                    <BarChart sx={{ color: '#0284c7', fontSize: 18 }} />
+                  <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                    <BarChart sx={{ color: '#4f46e5', fontSize: 18 }} />
                     Inter-School Comparative Performance (विद्यालय तुलनात्मक प्रगति)
                   </Typography>
                   <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
@@ -667,7 +667,7 @@ export default function CacDashboard() {
                     <YAxis domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
                     <RechartsTooltip formatter={(val, name) => [`${val}%`, name]} />
                     <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                    <Bar dataKey="School Avg %" fill="#0284c7" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                    <Bar dataKey="School Avg %" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={32} />
                     <Bar dataKey="Pass Rate %" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={32} />
                   </RechartsBarChart>
                 </ResponsiveContainer>
@@ -686,7 +686,7 @@ export default function CacDashboard() {
               justifyContent: 'space-between'
             }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.88rem' }}>
                   <PieIcon sx={{ color: '#8b5cf6', fontSize: 18 }} />
                   Cluster Grade Bands (ग्रेड वितरण)
                 </Typography>
@@ -761,7 +761,7 @@ export default function CacDashboard() {
             {schools.map((sc) => {
               const isTop = sc.avg_score_pct >= 80;
               const isCritical = sc.avg_score_pct < 60;
-              const cardColor = isTop ? '#10b981' : isCritical ? '#ef4444' : '#0284c7';
+              const cardColor = isTop ? '#10b981' : isCritical ? '#ef4444' : '#4f46e5';
 
               return (
                 <Card
@@ -856,7 +856,7 @@ export default function CacDashboard() {
                           px: 0.6,
                           minWidth: 'auto',
                           fontWeight: 700,
-                          color: '#0284c7',
+                          color: '#4f46e5',
                           textTransform: 'none'
                         }}
                       >
@@ -873,14 +873,14 @@ export default function CacDashboard() {
           <Card elevation={0} sx={{
             borderRadius: 3,
             p: 2.2,
-            background: 'linear-gradient(135deg, #071526 0%, #0f2744 100%)',
+            background: 'linear-gradient(135deg, #0f0c29 0%, #0f2744 100%)',
             color: '#ffffff',
-            border: '1px solid rgba(56, 189, 248, 0.18)',
-            boxShadow: '0 4px 20px rgba(7, 21, 38, 0.35)',
+            border: '1px solid rgba(129, 140, 248, 0.18)',
+            boxShadow: '0 4px 20px rgba(15, 12, 41, 0.35)',
           }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Avatar sx={{ bgcolor: 'rgba(56, 189, 248, 0.18)', width: 34, height: 34, color: '#38bdf8' }}>
+                <Avatar sx={{ bgcolor: 'rgba(129, 140, 248, 0.18)', width: 34, height: 34, color: '#818cf8' }}>
                   <AutoAwesome sx={{ fontSize: 18 }} />
                 </Avatar>
                 <Box>
@@ -892,7 +892,7 @@ export default function CacDashboard() {
                   </Typography>
                 </Box>
               </Box>
-              <Chip label="AI Real-Time Diagnostics" size="small" sx={{ background: 'rgba(56, 189, 248, 0.15)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.3)', fontWeight: 800, fontSize: '0.68rem' }} />
+              <Chip label="AI Real-Time Diagnostics" size="small" sx={{ background: 'rgba(129, 140, 248, 0.15)', color: '#a5b4fc', border: '1px solid rgba(129, 140, 248, 0.3)', fontWeight: 800, fontSize: '0.68rem' }} />
             </Box>
 
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
@@ -932,7 +932,7 @@ export default function CacDashboard() {
                       {rec.title}
                     </Typography>
 
-                    <Typography sx={{ fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: '0.7rem', color: '#818cf8', fontWeight: 600, mb: 0.6 }}>
                       📍 {rec.school}
                     </Typography>
 
@@ -942,7 +942,7 @@ export default function CacDashboard() {
                   </Box>
 
                   <Box sx={{ mt: 1.2, pt: 0.8, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    <Typography sx={{ fontSize: '0.68rem', color: '#7dd3fc', fontWeight: 700 }}>
+                    <Typography sx={{ fontSize: '0.68rem', color: '#a5b4fc', fontWeight: 700 }}>
                       Academic Focus: Remedial Mentoring Active
                     </Typography>
                   </Box>
@@ -992,9 +992,9 @@ export default function CacDashboard() {
                       fontSize: '0.74rem',
                       cursor: 'pointer',
                       borderRadius: 2,
-                      background: schoolFilter === item.val ? '#0284c7' : '#f1f5f9',
+                      background: schoolFilter === item.val ? '#4f46e5' : '#f1f5f9',
                       color: schoolFilter === item.val ? '#ffffff' : '#475569',
-                      '&:hover': { background: schoolFilter === item.val ? '#0284c7' : '#e2e8f0' }
+                      '&:hover': { background: schoolFilter === item.val ? '#4f46e5' : '#e2e8f0' }
                     }}
                   />
                 ))}
@@ -1022,7 +1022,7 @@ export default function CacDashboard() {
                   {filteredSchools.map((sc) => {
                     const isTop = sc.avg_score_pct >= 80;
                     const isCritical = sc.avg_score_pct < 60;
-                    const statusColor = isTop ? '#10b981' : isCritical ? '#ef4444' : '#0284c7';
+                    const statusColor = isTop ? '#10b981' : isCritical ? '#ef4444' : '#4f46e5';
 
                     return (
                       <TableRow key={sc.udise} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
@@ -1106,9 +1106,9 @@ export default function CacDashboard() {
                               px: 0.9,
                               borderRadius: 1.5,
                               borderColor: '#cbd5e1',
-                              color: '#0f3460',
+                              color: '#312e81',
                               fontWeight: 700,
-                              '&:hover': { borderColor: '#0284c7', background: 'rgba(2, 132, 199, 0.05)' }
+                              '&:hover': { borderColor: '#4f46e5', background: 'rgba(79, 70, 229, 0.05)' }
                             }}
                           >
                             Inspect 360°
@@ -1132,8 +1132,8 @@ export default function CacDashboard() {
           {/* Subject-Wise Comparative Bar Chart */}
           <Card elevation={0} sx={{ p: 2, borderRadius: 2.8, background: '#ffffff', border: '1px solid #e2e8f0' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.9rem' }}>
-                <MenuBook sx={{ color: '#0284c7', fontSize: 19 }} />
+              <Typography sx={{ fontWeight: 800, color: '#312e81', display: 'flex', alignItems: 'center', gap: 0.8, fontSize: '0.9rem' }}>
+                <MenuBook sx={{ color: '#4f46e5', fontSize: 19 }} />
                 Cluster-Wide Subject Mastery Benchmarking (विषयवार संकुल औसत)
               </Typography>
               <Chip label="All 5 Cluster Schools Evaluated" size="small" sx={{ borderRadius: 1.5, fontWeight: 700, background: '#f0fdf4', color: '#16a34a', height: 20, fontSize: '0.68rem' }} />
@@ -1146,9 +1146,9 @@ export default function CacDashboard() {
                   <XAxis dataKey="subject_name" stroke="#64748b" tick={{ fontSize: 11 }} />
                   <YAxis domain={[0, 100]} stroke="#64748b" tick={{ fontSize: 11 }} />
                   <RechartsTooltip formatter={(val) => [`${val}%`, 'Avg Mastery']} />
-                  <Bar dataKey="avg_score_pct" fill="#0284c7" radius={[4, 4, 0, 0]} maxBarSize={45}>
+                  <Bar dataKey="avg_score_pct" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={45}>
                     {subjects.map((entry, index) => (
-                      <Cell key={`sub-cell-${index}`} fill={entry.avg_score_pct >= 75 ? '#10b981' : entry.avg_score_pct >= 60 ? '#0284c7' : '#ef4444'} />
+                      <Cell key={`sub-cell-${index}`} fill={entry.avg_score_pct >= 75 ? '#10b981' : entry.avg_score_pct >= 60 ? '#4f46e5' : '#ef4444'} />
                     ))}
                   </Bar>
                 </RechartsBarChart>
@@ -1166,10 +1166,10 @@ export default function CacDashboard() {
               <Typography sx={{ color: '#64748b', fontSize: '0.67rem', fontWeight: 700, textTransform: 'uppercase' }}>
                 Total Questions Evaluated
               </Typography>
-              <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.35rem', my: 0.3 }}>
+              <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.35rem', my: 0.3 }}>
                 {loClusterStats.total} Questions
               </Typography>
-              <Typography sx={{ color: '#0284c7', fontSize: '0.68rem', fontWeight: 600 }}>
+              <Typography sx={{ color: '#4f46e5', fontSize: '0.68rem', fontWeight: 600 }}>
                 Cluster Average: {loClusterStats.avgScore}%
               </Typography>
             </Card>
@@ -1215,7 +1215,7 @@ export default function CacDashboard() {
           <Card elevation={0} sx={{ borderRadius: 2.8, background: '#ffffff', border: '1px solid #e2e8f0', p: 1.8 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.8, flexWrap: 'wrap', gap: 1.5 }}>
               <Box>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.92rem' }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.92rem' }}>
                   Cluster Question-Wise Performance Diagnostics (संकुल स्तरीय प्रश्नवार विश्लेषण)
                 </Typography>
                 <Typography sx={{ fontSize: '0.72rem', color: '#64748b', mt: 0.2 }}>
@@ -1271,10 +1271,10 @@ export default function CacDashboard() {
                     cursor: 'pointer',
                     borderRadius: 1.8,
                     height: 26,
-                    background: loFilterPriority === item.val ? '#0284c7' : '#f1f5f9',
+                    background: loFilterPriority === item.val ? '#4f46e5' : '#f1f5f9',
                     color: loFilterPriority === item.val ? '#ffffff' : '#475569',
-                    border: loFilterPriority === item.val ? '1px solid #0284c7' : '1px solid #e2e8f0',
-                    '&:hover': { background: loFilterPriority === item.val ? '#0284c7' : '#e2e8f0' }
+                    border: loFilterPriority === item.val ? '1px solid #4f46e5' : '1px solid #e2e8f0',
+                    '&:hover': { background: loFilterPriority === item.val ? '#4f46e5' : '#e2e8f0' }
                   }}
                 />
               ))}
@@ -1321,7 +1321,7 @@ export default function CacDashboard() {
                                   fontSize: '0.68rem',
                                   height: 22,
                                   background: isUrgent ? '#fee2e2' : '#f1f5f9',
-                                  color: isUrgent ? '#b91c1c' : '#0f3460',
+                                  color: isUrgent ? '#b91c1c' : '#312e81',
                                 }}
                               />
                               <Chip
@@ -1341,7 +1341,7 @@ export default function CacDashboard() {
                           </TableCell>
 
                           <TableCell>
-                            <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.78rem' }}>
+                            <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.78rem' }}>
                               {lo.class_name}
                             </Typography>
                             <Typography sx={{ color: '#64748b', fontSize: '0.68rem', fontWeight: 600 }}>
@@ -1459,7 +1459,7 @@ export default function CacDashboard() {
             >
               <Box>
                 <Box sx={{ display: 'flex', gap: 1.2, alignItems: 'center', mb: 1.5 }}>
-                  <Avatar sx={{ width: 44, height: 44, bgcolor: '#0284c7', fontWeight: 800, fontSize: '0.9rem' }}>
+                  <Avatar sx={{ width: 44, height: 44, bgcolor: '#4f46e5', fontWeight: 800, fontSize: '0.9rem' }}>
                     {sc.school_name.charAt(0)}
                   </Avatar>
                   <Box>
@@ -1511,7 +1511,7 @@ export default function CacDashboard() {
                     px: 0.9,
                     borderRadius: 1.5,
                     borderColor: '#cbd5e1',
-                    color: '#0f3460',
+                    color: '#312e81',
                     fontWeight: 700,
                   }}
                 >
@@ -1525,7 +1525,7 @@ export default function CacDashboard() {
 
       {/* ── Dialog: School 360° Inspection Drill-Down ── */}
       <Dialog open={Boolean(selectedSchoolModal)} onClose={() => setSelectedSchoolModal(null)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
-        <DialogTitle sx={{ fontWeight: 800, color: '#0f3460', fontSize: '1.05rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ fontWeight: 800, color: '#312e81', fontSize: '1.05rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           School Academic Profile & Diagnostics
           <IconButton onClick={() => setSelectedSchoolModal(null)} size="small"><Close /></IconButton>
         </DialogTitle>
@@ -1549,9 +1549,9 @@ export default function CacDashboard() {
                   <Typography sx={{ fontSize: '0.68rem', color: '#166534', fontWeight: 600 }}>Avg Score</Typography>
                   <Typography sx={{ fontSize: '1.2rem', fontWeight: 900, color: '#16a34a' }}>{selectedSchoolModal.avg_score_pct}%</Typography>
                 </Box>
-                <Box sx={{ p: 1.2, borderRadius: 2, bgcolor: '#f0f9ff', textAlign: 'center', border: '1px solid rgba(2,132,199,0.2)' }}>
-                  <Typography sx={{ fontSize: '0.68rem', color: '#0369a1', fontWeight: 600 }}>Pass Rate</Typography>
-                  <Typography sx={{ fontSize: '1.2rem', fontWeight: 900, color: '#0284c7' }}>{selectedSchoolModal.pass_rate_pct}%</Typography>
+                <Box sx={{ p: 1.2, borderRadius: 2, bgcolor: '#eef2ff', textAlign: 'center', border: '1px solid rgba(79,70,229,0.2)' }}>
+                  <Typography sx={{ fontSize: '0.68rem', color: '#4338ca', fontWeight: 600 }}>Pass Rate</Typography>
+                  <Typography sx={{ fontSize: '1.2rem', fontWeight: 900, color: '#4f46e5' }}>{selectedSchoolModal.pass_rate_pct}%</Typography>
                 </Box>
                 <Box sx={{ p: 1.2, borderRadius: 2, bgcolor: '#fef2f2', textAlign: 'center', border: '1px solid rgba(239,68,68,0.2)' }}>
                   <Typography sx={{ fontSize: '0.68rem', color: '#991b1b', fontWeight: 600 }}>Remedial Needs</Typography>
@@ -1560,7 +1560,7 @@ export default function CacDashboard() {
               </Box>
 
               <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: '#ffffff', border: '1px solid #e2e8f0' }}>
-                <Typography sx={{ fontSize: '0.76rem', fontWeight: 800, color: '#0f3460', mb: 0.6 }}>
+                <Typography sx={{ fontSize: '0.76rem', fontWeight: 800, color: '#312e81', mb: 0.6 }}>
                   CAC Advisory & Next Steps
                 </Typography>
                 <Typography sx={{ fontSize: '0.74rem', color: '#475569', lineHeight: 1.45 }}>

@@ -25,7 +25,7 @@ const NETWORK = {
   ...BASE,
   particles: {
     number: { value: 85, density: { enable: true } },
-    paint: { fill: { enable: true, color: { value: ['#ffffff', '#7dd3fc', '#fde68a'] } } },
+    paint: { fill: { enable: true, color: { value: ['#ffffff', '#a5b4fc', '#fde68a'] } } },
     shape: { type: 'circle' },
     opacity: { value: { min: 0.25, max: 0.85 }, animation: { enable: true, speed: 0.7, sync: false } },
     size: { value: { min: 1, max: 2.6 } },
@@ -35,7 +35,7 @@ const NETWORK = {
   interactivity: {
     detectsOn: 'window',
     events: { onHover: { enable: true, mode: 'grab' }, onClick: { enable: false } },
-    modes: { grab: { distance: 170, links: { opacity: 0.55, color: '#bae6fd' } } },
+    modes: { grab: { distance: 170, links: { opacity: 0.55, color: '#c7d2fe' } } },
   },
 };
 
@@ -44,7 +44,7 @@ const BUBBLES = {
   ...BASE,
   particles: {
     number: { value: 18, density: { enable: true } },
-    paint: { fill: { enable: true, color: { value: ['#38bdf8', '#818cf8', '#fbbf24'] } } },
+    paint: { fill: { enable: true, color: { value: ['#818cf8', '#38bdf8', '#fbbf24'] } } },
     shape: { type: 'circle' },
     opacity: { value: { min: 0.06, max: 0.18 } },
     size: { value: { min: 4, max: 14 } },

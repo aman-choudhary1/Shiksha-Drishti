@@ -210,10 +210,10 @@ export default function QuestionMarksEntry() {
         <Paper sx={{
           p: 2,
           mb: 2,
-          background: 'linear-gradient(135deg, #071526 0%, #0f3460 60%, #0284c7 100%)',
+          background: 'linear-gradient(135deg, #0f0c29 0%, #312e81 60%, #4f46e5 100%)',
           color: '#ffffff',
           borderRadius: 3,
-          boxShadow: '0 4px 20px rgba(15, 52, 96, 0.2)',
+          boxShadow: '0 4px 20px rgba(49, 46, 129, 0.2)',
         }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -297,7 +297,7 @@ export default function QuestionMarksEntry() {
                     py: 1.5,
                     fontWeight: 800,
                     fontSize: '0.78rem',
-                    background: isSelected ? 'linear-gradient(135deg, #0f3460, #0284c7)' : 'rgba(241, 245, 249, 0.9)',
+                    background: isSelected ? 'linear-gradient(135deg, #312e81, #4f46e5)' : 'rgba(241, 245, 249, 0.9)',
                     color: isSelected ? '#ffffff' : '#334155',
                     border: isSelected ? 'none' : '1px solid rgba(226, 232, 240, 0.9)',
                   }}
@@ -346,10 +346,10 @@ export default function QuestionMarksEntry() {
                     <Avatar sx={{
                       bgcolor: isAbsentForThisSubj
                         ? '#ef4444 !important'
-                        : isSelected ? '#ffffff' : '#0f3460',
+                        : isSelected ? '#ffffff' : '#312e81',
                       color: isAbsentForThisSubj
                         ? '#ffffff !important'
-                        : isSelected ? '#0f3460' : '#ffffff',
+                        : isSelected ? '#312e81' : '#ffffff',
                       fontSize: '0.65rem',
                       fontWeight: 800,
                     }}>
@@ -364,7 +364,7 @@ export default function QuestionMarksEntry() {
                     fontSize: '0.74rem',
                     height: 28,
                     background: isSelected
-                      ? '#0f3460'
+                      ? '#312e81'
                       : isAbsentForThisSubj
                         ? 'rgba(254, 242, 242, 0.9)'
                         : 'rgba(248, 250, 252, 0.9)',
@@ -394,10 +394,10 @@ export default function QuestionMarksEntry() {
           borderRadius: 3,
           background: isStudentAbsent
             ? 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)'
-            : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+            : 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)',
           border: isStudentAbsent
             ? '1.5px solid rgba(239, 68, 68, 0.4)'
-            : '1px solid rgba(56, 189, 248, 0.35)',
+            : '1px solid rgba(129, 140, 248, 0.35)',
         }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -405,17 +405,17 @@ export default function QuestionMarksEntry() {
                 width: 44,
                 height: 44,
                 borderRadius: 2.5,
-                background: isStudentAbsent ? '#ef4444' : 'linear-gradient(135deg, #0f3460, #0284c7)',
+                background: isStudentAbsent ? '#ef4444' : 'linear-gradient(135deg, #312e81, #4f46e5)',
                 fontSize: '1.1rem',
                 fontWeight: 800,
               }}>
                 {isStudentAbsent ? 'AB' : currentStudentObj.roll_number}
               </Avatar>
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: isStudentAbsent ? '#991b1b' : '#0f3460', lineHeight: 1.2, fontSize: '1rem' }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: isStudentAbsent ? '#991b1b' : '#312e81', lineHeight: 1.2, fontSize: '1rem' }}>
                   {currentStudentObj.student_name}
                 </Typography>
-                <Typography variant="caption" sx={{ color: isStudentAbsent ? '#ef4444' : '#0284c7', fontWeight: 700 }}>
+                <Typography variant="caption" sx={{ color: isStudentAbsent ? '#ef4444' : '#4f46e5', fontWeight: 700 }}>
                   Roll No: {currentStudentObj.roll_number} · Subject: {currentSubjectObj?.subject_name} ({currentSubjectObj?.max_marks} Marks)
                 </Typography>
               </Box>
@@ -478,8 +478,8 @@ export default function QuestionMarksEntry() {
                 px: 2.5,
                 py: 1,
                 borderRadius: 2.5,
-                border: isStudentAbsent ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(56, 189, 248, 0.3)',
-                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.08)',
+                border: isStudentAbsent ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(129, 140, 248, 0.3)',
+                boxShadow: '0 2px 8px rgba(79, 70, 229, 0.08)',
                 textAlign: 'right',
               }}>
                 <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, display: 'block', fontSize: '0.65rem' }}>
@@ -487,7 +487,7 @@ export default function QuestionMarksEntry() {
                 </Typography>
                 <Typography variant="h5" sx={{
                   fontWeight: 800,
-                  color: isStudentAbsent ? '#ef4444' : '#0f3460',
+                  color: isStudentAbsent ? '#ef4444' : '#312e81',
                   lineHeight: 1.1,
                 }}>
                   {isStudentAbsent ? 'AB' : `${derivedTotal} / ${totalMaxMarks}`}
@@ -505,7 +505,7 @@ export default function QuestionMarksEntry() {
       {/* Compact Question Cards */}
       {loadingQuestions ? (
         <Box sx={{ p: 4, textAlign: 'center' }}>
-          <CircularProgress size={32} sx={{ color: '#0284c7', mb: 1.5 }} />
+          <CircularProgress size={32} sx={{ color: '#4f46e5', mb: 1.5 }} />
           <Typography variant="body2" color="text.secondary">Loading questions and LO data...</Typography>
         </Box>
       ) : !questionData?.question_marks || questionData.question_marks.length === 0 ? (
@@ -545,7 +545,7 @@ export default function QuestionMarksEntry() {
                         label={`Question ${q.question_number || qIdx + 1}`}
                         size="small"
                         sx={{
-                          background: '#0f3460',
+                          background: '#312e81',
                           color: '#ffffff',
                           fontWeight: 800,
                           fontSize: '0.7rem',
@@ -553,16 +553,16 @@ export default function QuestionMarksEntry() {
                         }}
                       />
                       <Chip
-                        icon={<AutoAwesome sx={{ fontSize: '12px !important', color: '#0284c7 !important' }} />}
+                        icon={<AutoAwesome sx={{ fontSize: '12px !important', color: '#4f46e5 !important' }} />}
                         label={`LO: ${q.lo_code || 'LO-MATH-06'}`}
                         size="small"
                         sx={{
-                          background: 'rgba(2, 132, 199, 0.08)',
-                          color: '#0284c7',
+                          background: 'rgba(79, 70, 229, 0.08)',
+                          color: '#4f46e5',
                           fontWeight: 800,
                           fontSize: '0.68rem',
                           height: 22,
-                          border: '1px solid rgba(2, 132, 199, 0.2)',
+                          border: '1px solid rgba(79, 70, 229, 0.2)',
                         }}
                       />
                       <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700 }}>
@@ -708,7 +708,7 @@ export default function QuestionMarksEntry() {
               endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
               sx={{
                 borderRadius: 2,
-                background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                 fontWeight: 700,
                 fontSize: '0.78rem',
               }}
@@ -727,8 +727,8 @@ export default function QuestionMarksEntry() {
         fullWidth
         PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 800, color: '#0f3460', pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <EditNote sx={{ color: '#0284c7', fontSize: 28 }} />
+        <DialogTitle sx={{ fontWeight: 800, color: '#312e81', pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <EditNote sx={{ color: '#4f46e5', fontSize: 28 }} />
           Confirm Marks Entry
         </DialogTitle>
         <DialogContent dividers>
@@ -738,7 +738,7 @@ export default function QuestionMarksEntry() {
             mb: 2,
             borderRadius: 2,
             background: isStudentAbsent ? 'rgba(254, 242, 242, 0.8)' : 'rgba(240, 249, 255, 0.8)',
-            border: isStudentAbsent ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(2, 132, 199, 0.3)',
+            border: isStudentAbsent ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(79, 70, 229, 0.3)',
           }}>
             <Grid container spacing={1}>
               <Grid item xs={7}>
@@ -800,7 +800,7 @@ export default function QuestionMarksEntry() {
                         Q{q.question_number || idx + 1}
                       </TableCell>
                       <TableCell sx={{ py: 0.5 }}>
-                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#0284c7', display: 'block' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: '#4f46e5', display: 'block' }}>
                           {q.lo_code || 'LO-GEN'}
                         </Typography>
                         <Typography variant="caption" sx={{ color: '#64748b', fontSize: '0.68rem' }}>
@@ -810,7 +810,7 @@ export default function QuestionMarksEntry() {
                       <TableCell align="center" sx={{ fontWeight: 700, fontSize: '0.75rem', py: 0.5 }}>
                         {q.max_marks}
                       </TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.8rem', py: 0.5, color: isStudentAbsent ? '#ef4444' : '#0f3460' }}>
+                      <TableCell align="center" sx={{ fontWeight: 800, fontSize: '0.8rem', py: 0.5, color: isStudentAbsent ? '#ef4444' : '#312e81' }}>
                         {mVal}
                       </TableCell>
                     </TableRow>
@@ -831,10 +831,10 @@ export default function QuestionMarksEntry() {
             justifyContent: 'space-between',
             border: '1px solid #e2e8f0',
           }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0f3460' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#312e81' }}>
               Total Subject Score (Derived):
             </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: isStudentAbsent ? '#ef4444' : '#0284c7' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: isStudentAbsent ? '#ef4444' : '#4f46e5' }}>
               {isStudentAbsent ? 'AB (Absent)' : `${derivedTotal} / ${totalMaxMarks} (${totalMaxMarks > 0 ? ((derivedTotal / totalMaxMarks) * 100).toFixed(1) : 0}%)`}
             </Typography>
           </Box>

@@ -36,10 +36,10 @@ const statusConfig = {
   },
   VERIFIED: {
     label: 'Verified',
-    color: '#0284c7',
-    bg: '#f0f9ff',
-    text: '#0369a1',
-    border: '#bae6fd',
+    color: '#4f46e5',
+    bg: '#eef2ff',
+    text: '#4338ca',
+    border: '#c7d2fe',
     icon: <CheckCircle sx={{ fontSize: 13 }} />,
   },
   LOCKED: {
@@ -174,14 +174,14 @@ export default function AssessmentsList() {
             onClick={() => navigate('/assessments/new')}
             sx={{
               borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #0f3460 0%, #0284c7 100%)',
+              background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
               fontWeight: 800,
               fontSize: '0.82rem',
               textTransform: 'none',
               px: 2.2,
               py: 0.8,
-              boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)',
-              '&:hover': { background: 'linear-gradient(135deg, #0b2545 0%, #0369a1 100%)', boxShadow: '0 6px 20px rgba(2, 132, 199, 0.4)' },
+              boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
+              '&:hover': { background: 'linear-gradient(135deg, #0b2545 0%, #4338ca 100%)', boxShadow: '0 6px 20px rgba(79, 70, 229, 0.4)' },
             }}
           >
             + New Assessment
@@ -218,7 +218,7 @@ export default function AssessmentsList() {
               fontSize: '0.82rem',
               background: '#f8fafc',
               '& fieldset': { borderColor: '#e2e8f0' },
-              '&:hover fieldset': { borderColor: '#0284c7' },
+              '&:hover fieldset': { borderColor: '#4f46e5' },
             },
           }}
           slotProps={{
@@ -257,11 +257,11 @@ export default function AssessmentsList() {
                   fontSize: '0.72rem',
                   height: 28,
                   borderRadius: 2,
-                  background: isActive ? '#0f3460' : 'rgba(241, 245, 249, 0.9)',
+                  background: isActive ? '#312e81' : 'rgba(241, 245, 249, 0.9)',
                   color: isActive ? '#ffffff' : '#475569',
-                  border: isActive ? '1px solid #0f3460' : '1px solid #e2e8f0',
+                  border: isActive ? '1px solid #312e81' : '1px solid #e2e8f0',
                   '&:hover': {
-                    background: isActive ? '#0f3460' : '#e2e8f0',
+                    background: isActive ? '#312e81' : '#e2e8f0',
                   },
                 }}
               />
@@ -318,7 +318,7 @@ export default function AssessmentsList() {
             onClick={() => navigate('/assessments/new')}
             sx={{
               borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+              background: 'linear-gradient(135deg, #312e81, #4f46e5)',
               fontWeight: 700,
               fontSize: '0.82rem',
               textTransform: 'none',
@@ -365,8 +365,8 @@ export default function AssessmentsList() {
                   overflow: 'hidden',
                   background: '#ffffff',
                   '&:hover': {
-                    borderColor: '#0284c7',
-                    boxShadow: '0 10px 28px rgba(15, 52, 96, 0.1)',
+                    borderColor: '#4f46e5',
+                    boxShadow: '0 10px 28px rgba(49, 46, 129, 0.1)',
                     transform: 'translateY(-3px)',
                   },
                   transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -389,11 +389,11 @@ export default function AssessmentsList() {
                           width: 38,
                           height: 38,
                           borderRadius: 2.2,
-                          background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                          background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                           fontSize: '0.95rem',
                           fontWeight: 800,
                           flexShrink: 0,
-                          boxShadow: '0 3px 10px rgba(2, 132, 199, 0.25)',
+                          boxShadow: '0 3px 10px rgba(79, 70, 229, 0.25)',
                         }}>
                           {classNum}
                         </Avatar>
@@ -418,7 +418,7 @@ export default function AssessmentsList() {
                             alignItems: 'center',
                             gap: 0.5,
                           }}>
-                            <School sx={{ fontSize: 13, color: '#0284c7' }} />
+                            <School sx={{ fontSize: 13, color: '#4f46e5' }} />
                             {asmt.class_name} {asmt.year_label ? `· ${asmt.year_label}` : ''}
                           </Typography>
                         </Box>
@@ -455,7 +455,7 @@ export default function AssessmentsList() {
                         <Typography sx={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600 }}>
                           Marks Entry Progress
                         </Typography>
-                        <Typography sx={{ fontSize: '0.74rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#0284c7' }}>
+                        <Typography sx={{ fontSize: '0.74rem', fontWeight: 800, color: progress === 100 ? '#10b981' : '#4f46e5' }}>
                           {entered}/{total}
                           <Typography component="span" sx={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 600, ml: 0.5 }}>
                             ({progress}%)
@@ -472,7 +472,7 @@ export default function AssessmentsList() {
                           '& .MuiLinearProgress-bar': {
                             background: progress === 100
                               ? 'linear-gradient(90deg, #10b981, #059669)'
-                              : 'linear-gradient(90deg, #0284c7, #2563eb)',
+                              : 'linear-gradient(90deg, #4f46e5, #2563eb)',
                             borderRadius: 3,
                           },
                         }}
@@ -490,14 +490,14 @@ export default function AssessmentsList() {
                           flex: 1,
                           py: 0.75,
                           borderRadius: 2,
-                          background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                          background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                           fontSize: '0.76rem',
                           fontWeight: 700,
                           textTransform: 'none',
-                          boxShadow: '0 2px 8px rgba(2, 132, 199, 0.2)',
+                          boxShadow: '0 2px 8px rgba(79, 70, 229, 0.2)',
                           '&:hover': {
-                            background: 'linear-gradient(135deg, #0b2545, #0369a1)',
-                            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)',
+                            background: 'linear-gradient(135deg, #0b2545, #4338ca)',
+                            boxShadow: '0 4px 12px rgba(79, 70, 229, 0.3)',
                           },
                         }}
                       >
@@ -512,16 +512,16 @@ export default function AssessmentsList() {
                           flex: 1,
                           py: 0.75,
                           borderRadius: 2,
-                          borderColor: '#0284c7',
-                          color: '#0284c7',
+                          borderColor: '#4f46e5',
+                          color: '#4f46e5',
                           fontSize: '0.76rem',
                           fontWeight: 700,
                           textTransform: 'none',
                           borderWidth: '1.2px',
                           '&:hover': {
                             borderWidth: '1.2px',
-                            background: 'rgba(2, 132, 199, 0.06)',
-                            borderColor: '#0284c7',
+                            background: 'rgba(79, 70, 229, 0.06)',
+                            borderColor: '#4f46e5',
                           },
                         }}
                       >

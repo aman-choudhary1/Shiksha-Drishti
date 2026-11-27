@@ -183,7 +183,7 @@ export default function BulkExcelMarksModal({
       <DialogTitle
         sx={{
           p: 2.2,
-          background: 'linear-gradient(135deg, #071526 0%, #0f3460 60%, #0284c7 100%)',
+          background: 'linear-gradient(135deg, #0f0c29 0%, #312e81 60%, #4f46e5 100%)',
           color: '#ffffff',
           display: 'flex',
           alignItems: 'center',
@@ -320,14 +320,14 @@ export default function BulkExcelMarksModal({
                   sx={{
                     p: 4,
                     borderRadius: 2,
-                    border: `2px dashed ${isDragging ? '#0284c7' : '#cbd5e1'}`,
-                    background: isDragging ? 'rgba(2, 132, 199, 0.04)' : '#ffffff',
+                    border: `2px dashed ${isDragging ? '#4f46e5' : '#cbd5e1'}`,
+                    background: isDragging ? 'rgba(79, 70, 229, 0.04)' : '#ffffff',
                     textAlign: 'center',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                     '&:hover': {
-                      borderColor: '#0284c7',
-                      background: 'rgba(2, 132, 199, 0.02)',
+                      borderColor: '#4f46e5',
+                      background: 'rgba(79, 70, 229, 0.02)',
                     },
                   }}
                 >
@@ -341,7 +341,7 @@ export default function BulkExcelMarksModal({
 
                   {parsing ? (
                     <Box sx={{ py: 3 }}>
-                      <CircularProgress size={42} sx={{ color: '#0284c7', mb: 2 }} />
+                      <CircularProgress size={42} sx={{ color: '#4f46e5', mb: 2 }} />
                       <Typography sx={{ fontWeight: 800, color: '#0f172a' }}>
                         Validating and parsing Excel data...
                       </Typography>
@@ -356,8 +356,8 @@ export default function BulkExcelMarksModal({
                           width: 58,
                           height: 58,
                           borderRadius: '50%',
-                          background: 'rgba(2, 132, 199, 0.1)',
-                          color: '#0284c7',
+                          background: 'rgba(79, 70, 229, 0.1)',
+                          color: '#4f46e5',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -388,15 +388,15 @@ export default function BulkExcelMarksModal({
                   sx={{
                     p: 2,
                     borderRadius: 1.5,
-                    background: 'rgba(2, 132, 199, 0.05)',
-                    border: '1px solid rgba(2, 132, 199, 0.2)',
+                    background: 'rgba(79, 70, 229, 0.05)',
+                    border: '1px solid rgba(79, 70, 229, 0.2)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 1.5,
                   }}
                 >
-                  <InfoOutlined sx={{ color: '#0284c7', fontSize: 20, mt: 0.2 }} />
-                  <Typography variant="body2" sx={{ color: '#0369a1', fontSize: '0.82rem', lineHeight: 1.5 }}>
+                  <InfoOutlined sx={{ color: '#4f46e5', fontSize: 20, mt: 0.2 }} />
+                  <Typography variant="body2" sx={{ color: '#4338ca', fontSize: '0.82rem', lineHeight: 1.5 }}>
                     <strong>Quality Assurance Rule:</strong> Marks cannot exceed maximum marks for any subject. If a student was absent on exam day, type <strong>AB</strong> or <strong>A</strong>. Never delete the <strong>Student ID</strong> column as it guarantees marks are mapped to the correct student.
                   </Typography>
                 </Box>
@@ -554,7 +554,7 @@ export default function BulkExcelMarksModal({
                         key={idx}
                         sx={{
                           backgroundColor: st.hasErrors || !st.is_enrolled ? 'rgba(254, 242, 242, 0.6)' : idx % 2 === 1 ? '#fafafa' : '#ffffff',
-                          '&:hover': { backgroundColor: 'rgba(2, 132, 199, 0.04)' },
+                          '&:hover': { backgroundColor: 'rgba(79, 70, 229, 0.04)' },
                         }}
                       >
                         <TableCell sx={{ fontWeight: 700, fontSize: '0.8rem', py: 0.8 }}>
@@ -599,7 +599,7 @@ export default function BulkExcelMarksModal({
                                   />
                                 </Tooltip>
                               ) : sm?.marks_obtained !== null && sm?.marks_obtained !== undefined ? (
-                                <Typography sx={{ fontWeight: 700, fontSize: '0.82rem', color: '#0f3460' }}>
+                                <Typography sx={{ fontWeight: 700, fontSize: '0.82rem', color: '#312e81' }}>
                                   {sm.marks_obtained}
                                 </Typography>
                               ) : (
@@ -648,14 +648,14 @@ export default function BulkExcelMarksModal({
               disabled={saving || (parseResult?.hasFatalErrors && !skipErrors) || parseResult?.payload?.length === 0}
               sx={{
                 borderRadius: 1.5,
-                background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                 fontWeight: 800,
                 fontSize: '0.84rem',
                 textTransform: 'none',
                 px: 3,
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)',
+                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #071526, #0369a1)',
+                  background: 'linear-gradient(135deg, #0f0c29, #4338ca)',
                 },
               }}
             >

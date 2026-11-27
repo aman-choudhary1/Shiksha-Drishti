@@ -49,15 +49,15 @@ import '../../index.css';
 // ── Color System & Grading ───────────────────────────────────────────────────
 const GRADE_COLORS = {
   'A+':      '#10b981', // Emerald
-  'A':       '#0284c7', // Sky Blue
-  'B':       '#6366f1', // Indigo
+  'A':       '#4f46e5', // Sky Blue
+  'B':       '#0ea5e9', // Indigo
   'C':       '#f59e0b', // Amber
   'Remedial':'#ef4444', // Rose
 };
 
 const TIER_COLORS = {
   'Excellent':       { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0' },
-  'Good':            { bg: '#f0f9ff', text: '#0284c7', border: '#bae6fd' },
+  'Good':            { bg: '#eef2ff', text: '#4f46e5', border: '#c7d2fe' },
   'Average':         { bg: '#fffbeb', text: '#d97706', border: '#fde68a' },
   'Needs Attention': { bg: '#fef2f2', text: '#dc2626', border: '#fecaca' },
 };
@@ -130,7 +130,7 @@ function StateKpiCard({
   label,
   value,
   sub,
-  color = '#0284c7',
+  color = '#4f46e5',
   gradientTo,
   waveColor = 'blue',
   waveTop = '30%',
@@ -180,7 +180,7 @@ function StateKpiCard({
 }
 
 // ── Light Section Header ───────────────────────────────────────────────────────
-function LightSectionHeader({ icon, title, subtitle, action, accentColor = '#0284c7' }) {
+function LightSectionHeader({ icon, title, subtitle, action, accentColor = '#4f46e5' }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
@@ -295,7 +295,7 @@ function TvKioskModal({ open, onClose, overview, districts }) {
         width: '100%',
       }}>
         {[
-          { l: 'Total Schools', v: (kpis.total_schools || 0).toLocaleString(), c: '#38bdf8' },
+          { l: 'Total Schools', v: (kpis.total_schools || 0).toLocaleString(), c: '#818cf8' },
           { l: 'Enrolled Students', v: (kpis.total_students || 0).toLocaleString(), c: '#a78bfa' },
           { l: 'Active Teachers', v: (kpis.total_teachers || 0).toLocaleString(), c: '#f59e0b' },
           { l: 'State Avg Score', v: `${kpis.state_avg_score || 0}%`, c: '#34d399' },
@@ -321,7 +321,7 @@ function TvKioskModal({ open, onClose, overview, districts }) {
         width: '100%',
       }}>
         <Box sx={{ p: 3, borderRadius: 3, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', height: '100%' }}>
-          <Typography sx={{ color: '#38bdf8', fontSize: '1.1rem', fontWeight: 800, mb: 2 }}>
+          <Typography sx={{ color: '#818cf8', fontSize: '1.1rem', fontWeight: 800, mb: 2 }}>
             🏆 District Academic League Rankings
           </Typography>
           <TableContainer>
@@ -338,7 +338,7 @@ function TvKioskModal({ open, onClose, overview, districts }) {
               </TableHead>
               <TableBody>
                 {districts.map((d, i) => (
-                  <TableRow key={i} sx={{ background: i === tickerIndex ? 'rgba(56, 189, 248, 0.15)' : 'transparent' }}>
+                  <TableRow key={i} sx={{ background: i === tickerIndex ? 'rgba(129, 140, 248, 0.15)' : 'transparent' }}>
                     <TableCell sx={{ color: i < 3 ? '#fbbf24' : '#fff', fontWeight: 800 }}>#{d.rank}</TableCell>
                     <TableCell sx={{ color: '#fff', fontWeight: 700 }}>{d.district_name}</TableCell>
                     <TableCell sx={{ color: '#cbd5e1' }}>{d.school_count}</TableCell>
@@ -377,7 +377,7 @@ function TvKioskModal({ open, onClose, overview, districts }) {
             </Box>
             <Box sx={{ p: 2, borderRadius: 2, background: 'rgba(255,255,255,0.06)' }}>
               <Typography sx={{ color: '#94a3b8', fontSize: '0.75rem' }}>Pass Rate</Typography>
-              <Typography sx={{ color: '#38bdf8', fontSize: '1.6rem', fontWeight: 900 }}>{currentDist.pass_rate_pct || 0}%</Typography>
+              <Typography sx={{ color: '#818cf8', fontSize: '1.6rem', fontWeight: 900 }}>{currentDist.pass_rate_pct || 0}%</Typography>
             </Box>
             <Box sx={{ p: 2, borderRadius: 2, background: 'rgba(255,255,255,0.06)' }}>
               <Typography sx={{ color: '#94a3b8', fontSize: '0.75rem' }}>High Achievers</Typography>
@@ -445,7 +445,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
       {/* Top Modal Controls Header (Hidden in Print) */}
       <Box sx={{
         px: 3, py: 1.8,
-        background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+        background: 'linear-gradient(135deg, #312e81, #4f46e5)',
         color: '#ffffff',
         display: 'flex',
         alignItems: 'center',
@@ -488,7 +488,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
             startIcon={<Print sx={{ fontSize: 16 }} />}
             sx={{
               background: '#ffffff',
-              color: '#0f3460',
+              color: '#312e81',
               fontWeight: 800,
               fontSize: '0.75rem',
               borderRadius: 2,
@@ -581,7 +581,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '3px double #0f3460',
+            borderBottom: '3px double #312e81',
             pb: 2.5,
             mb: 3,
             gap: 2,
@@ -595,13 +595,13 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                 sx={{ width: 68, height: 68, objectFit: 'contain' }}
               />
               <Box>
-                <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f3460', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#312e81', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   छत्तीसगढ़ शासन · स्कूल शिक्षा विभाग
                 </Typography>
                 <Typography sx={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                   Directorate of Public Instruction & Samagra Shiksha
                 </Typography>
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#0284c7' }}>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#4f46e5' }}>
                   Vidya Samiksha Kendra (VSK) · State Strategic Intelligence Command Center
                 </Typography>
               </Box>
@@ -612,7 +612,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                 label="OFFICIAL STATE DOSSIER"
                 size="small"
                 sx={{
-                  background: '#0f3460',
+                  background: '#312e81',
                   color: '#ffffff',
                   fontWeight: 900,
                   fontSize: '0.68rem',
@@ -652,7 +652,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
               <Chip
                 label={filterParams.district ? `District: ${filterParams.district}` : 'State-Wide (All 33 Districts)'}
                 size="small"
-                sx={{ fontSize: '0.7rem', fontWeight: 700, background: '#e0f2fe', color: '#0369a1' }}
+                sx={{ fontSize: '0.7rem', fontWeight: 700, background: '#e0e7ff', color: '#4338ca' }}
               />
               <Chip
                 label={filterParams.class_name ? `Grade: ${filterParams.class_name}` : 'All Grades (Class 1–12)'}
@@ -672,15 +672,15 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
 
           {/* Section 1: Executive Abstract & Summary */}
           <Box sx={{ mb: 3 }}>
-            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f3460', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <AutoAwesome sx={{ fontSize: 18, color: '#0284c7' }} />
+            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#312e81', mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <AutoAwesome sx={{ fontSize: 18, color: '#4f46e5' }} />
               1. Executive Academic Abstract & Findings
             </Typography>
             <Box sx={{
               p: 2,
               borderRadius: 2.5,
               background: '#f8fafc',
-              borderLeft: '4px solid #0284c7',
+              borderLeft: '4px solid #4f46e5',
               borderTop: '1px solid #e2e8f0',
               borderRight: '1px solid #e2e8f0',
               borderBottom: '1px solid #e2e8f0',
@@ -693,8 +693,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
 
           {/* Section 2: Macro Key Performance Indicators */}
           <Box sx={{ mb: 3.5 }}>
-            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f3460', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Assessment sx={{ fontSize: 18, color: '#0284c7' }} />
+            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#312e81', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Assessment sx={{ fontSize: 18, color: '#4f46e5' }} />
               2. State Strategic Scorecard
             </Typography>
             <Box sx={{
@@ -703,7 +703,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
               gap: 1.5,
             }}>
               {[
-                { label: 'Operational Schools', val: (kpis.total_schools || 0).toLocaleString(), sub: `${kpis.total_blocks || 0} Blocks`, color: '#0284c7' },
+                { label: 'Operational Schools', val: (kpis.total_schools || 0).toLocaleString(), sub: `${kpis.total_blocks || 0} Blocks`, color: '#4f46e5' },
                 { label: 'Enrolled Cohort', val: (kpis.total_students || 0).toLocaleString(), sub: `${kpis.gender_ratio_girls_pct || 52}% Girls`, color: '#8b5cf6' },
                 { label: 'Teaching Cadre', val: (kpis.total_teachers || 0).toLocaleString(), sub: `${kpis.assessment_compliance || 84}% Compliance`, color: '#f59e0b' },
                 { label: 'State Avg Score', val: `${kpis.state_avg_score || 0}%`, sub: `Pass Rate: ${kpis.pass_rate_pct || 0}%`, color: '#10b981' },
@@ -734,8 +734,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
 
           {/* Section 3: District Academic League & Comparative Ranking Table */}
           <Box sx={{ mb: 3.5 }}>
-            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f3460', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <MapOutlined sx={{ fontSize: 18, color: '#0284c7' }} />
+            <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#312e81', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <MapOutlined sx={{ fontSize: 18, color: '#4f46e5' }} />
               3. District Academic League & Performance Matrix
             </Typography>
             <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 2, overflow: 'hidden' }}>
@@ -764,13 +764,13 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                       </TableCell>
                       <TableCell align="right">{(d.school_count || 0).toLocaleString()}</TableCell>
                       <TableCell align="right">{(d.enrolled_students || 0).toLocaleString()}</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 800, color: d.avg_score_pct >= 70 ? '#059669' : d.avg_score_pct >= 55 ? '#0284c7' : '#dc2626' }}>
+                      <TableCell align="right" sx={{ fontWeight: 800, color: d.avg_score_pct >= 70 ? '#059669' : d.avg_score_pct >= 55 ? '#4f46e5' : '#dc2626' }}>
                         {d.avg_score_pct}%
                       </TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>
                         {d.pass_rate_pct}%
                       </TableCell>
-                      <TableCell align="right" sx={{ color: '#0284c7', fontWeight: 700 }}>
+                      <TableCell align="right" sx={{ color: '#4f46e5', fontWeight: 700 }}>
                         {(d.high_achievers || 0).toLocaleString()}
                       </TableCell>
                       <TableCell align="right" sx={{ color: '#dc2626', fontWeight: 700 }}>
@@ -784,8 +784,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                             height: 20,
                             fontSize: '0.62rem',
                             fontWeight: 800,
-                            background: d.performance_tier === 'Excellent' ? '#ecfdf5' : d.performance_tier === 'Good' ? '#f0f9ff' : d.performance_tier === 'Average' ? '#fffbeb' : '#fef2f2',
-                            color: d.performance_tier === 'Excellent' ? '#059669' : d.performance_tier === 'Good' ? '#0284c7' : d.performance_tier === 'Average' ? '#d97706' : '#dc2626',
+                            background: d.performance_tier === 'Excellent' ? '#ecfdf5' : d.performance_tier === 'Good' ? '#eef2ff' : d.performance_tier === 'Average' ? '#fffbeb' : '#fef2f2',
+                            color: d.performance_tier === 'Excellent' ? '#059669' : d.performance_tier === 'Good' ? '#4f46e5' : d.performance_tier === 'Average' ? '#d97706' : '#dc2626',
                           }}
                         />
                       </TableCell>
@@ -799,8 +799,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
           {/* Section 4: Subject Performance & Remedial Deficits */}
           {subjects.length > 0 && (
             <Box sx={{ mb: 3.5 }}>
-              <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f3460', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <BarChart sx={{ fontSize: 18, color: '#0284c7' }} />
+              <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#312e81', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <BarChart sx={{ fontSize: 18, color: '#4f46e5' }} />
                 4. Subject-Wise Academic Mastery & Remedial Deficits
               </Typography>
               <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 2, overflow: 'hidden' }}>
@@ -820,7 +820,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                       <TableRow key={s.subject_id} sx={{ '& td': { py: 1, fontSize: '0.75rem', borderBottom: '1px solid #f1f5f9' } }}>
                         <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{s.subject_name}</TableCell>
                         <TableCell align="right">{(s.student_count || 0).toLocaleString()}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: s.avg_score_pct >= 65 ? '#059669' : s.avg_score_pct >= 50 ? '#0284c7' : '#dc2626' }}>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: s.avg_score_pct >= 65 ? '#059669' : s.avg_score_pct >= 50 ? '#4f46e5' : '#dc2626' }}>
                           {s.avg_score_pct}%
                         </TableCell>
                         <TableCell align="right" sx={{ color: '#dc2626', fontWeight: 700 }}>
@@ -873,7 +873,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                     {critical.slice(0, 8).map((sc, idx) => (
                       <TableRow key={idx} sx={{ '& td': { py: 1, fontSize: '0.74rem', borderBottom: '1px solid #fee2e2' } }}>
                         <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{sc.school_name}</TableCell>
-                        <TableCell sx={{ color: '#0284c7', fontWeight: 700, fontFamily: 'monospace' }}>{sc.udise || sc.udise_cd || '—'}</TableCell>
+                        <TableCell sx={{ color: '#4f46e5', fontWeight: 700, fontFamily: 'monospace' }}>{sc.udise || sc.udise_cd || '—'}</TableCell>
                         <TableCell>{sc.block_name}</TableCell>
                         <TableCell>{sc.district_name}</TableCell>
                         <TableCell align="right" sx={{ fontWeight: 900, color: '#dc2626' }}>{sc.avg_score_pct}%</TableCell>
@@ -889,8 +889,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
           {/* Section 6: State Directives & SCERT Framework */}
           {directives.length > 0 && (
             <Box sx={{ mb: 4 }}>
-              <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#0f3460', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Gavel sx={{ fontSize: 18, color: '#0284c7' }} />
+              <Typography sx={{ fontSize: '0.92rem', fontWeight: 900, color: '#312e81', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Gavel sx={{ fontSize: 18, color: '#4f46e5' }} />
                 6. Mandated State Policy Directives & Interventions
               </Typography>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
@@ -898,7 +898,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                   <Box key={dir.id} sx={{
                     p: 2, borderRadius: 2, background: '#f8fafc',
                     border: '1px solid #e2e8f0',
-                    borderLeft: `4px solid ${dir.priority === 'CRITICAL' ? '#dc2626' : dir.priority === 'HIGH' ? '#f59e0b' : '#0284c7'}`
+                    borderLeft: `4px solid ${dir.priority === 'CRITICAL' ? '#dc2626' : dir.priority === 'HIGH' ? '#f59e0b' : '#4f46e5'}`
                   }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
                       <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a' }}>
@@ -909,8 +909,8 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                         size="small"
                         sx={{
                           height: 18, fontSize: '0.58rem', fontWeight: 800,
-                          background: dir.priority === 'CRITICAL' ? '#fef2f2' : dir.priority === 'HIGH' ? '#fffbeb' : '#f0f9ff',
-                          color: dir.priority === 'CRITICAL' ? '#dc2626' : dir.priority === 'HIGH' ? '#d97706' : '#0284c7',
+                          background: dir.priority === 'CRITICAL' ? '#fef2f2' : dir.priority === 'HIGH' ? '#fffbeb' : '#eef2ff',
+                          color: dir.priority === 'CRITICAL' ? '#dc2626' : dir.priority === 'HIGH' ? '#d97706' : '#4f46e5',
                         }}
                       />
                     </Box>
@@ -940,7 +940,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
                 background: '#f8fafc', border: '1px solid #cbd5e1',
                 display: 'flex', alignItems: 'center', justifyContent: 'center'
               }}>
-                <QrCode sx={{ fontSize: 44, color: '#0f3460' }} />
+                <QrCode sx={{ fontSize: 44, color: '#312e81' }} />
               </Box>
               <Box>
                 <Typography sx={{ fontSize: '0.74rem', fontWeight: 800, color: '#0f172a' }}>
@@ -956,7 +956,7 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
             </Box>
 
             <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-              <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f3460' }}>
+              <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: '#312e81' }}>
                 Directorate of Public Instruction (DPI)
               </Typography>
               <Typography sx={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>
@@ -1292,30 +1292,30 @@ export default function StateDashboard() {
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: #f8fafc; color: #0f172a; line-height: 1.5; padding: 30px; }
     .page-container { max-width: 1000px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-    .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double #0f3460; padding-bottom: 20px; margin-bottom: 24px; }
-    .title-h1 { font-size: 20px; font-weight: 900; color: #0f3460; margin-bottom: 4px; }
-    .sub-h2 { font-size: 13px; font-weight: 700; color: #0284c7; }
-    .meta-badge { display: inline-block; background: #0f3460; color: #ffffff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 6px; }
-    .print-btn { background: #0284c7; color: #ffffff; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; float: right; margin-bottom: 20px; }
-    .print-btn:hover { background: #0369a1; }
-    .abstract-box { background: #f8fafc; border-left: 4px solid #0284c7; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; color: #334155; border: 1px solid #e2e8f0; border-left-width: 4px; }
+    .header-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double #312e81; padding-bottom: 20px; margin-bottom: 24px; }
+    .title-h1 { font-size: 20px; font-weight: 900; color: #312e81; margin-bottom: 4px; }
+    .sub-h2 { font-size: 13px; font-weight: 700; color: #4f46e5; }
+    .meta-badge { display: inline-block; background: #312e81; color: #ffffff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 6px; }
+    .print-btn { background: #4f46e5; color: #ffffff; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; float: right; margin-bottom: 20px; }
+    .print-btn:hover { background: #4338ca; }
+    .abstract-box { background: #f8fafc; border-left: 4px solid #4f46e5; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; color: #334155; border: 1px solid #e2e8f0; border-left-width: 4px; }
     .scorecard-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 28px; }
     .card-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
     .tile-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
     .tile-val { font-size: 18px; font-weight: 900; margin-bottom: 2px; }
     .tile-sub { font-size: 10px; color: #94a3b8; font-weight: 600; }
-    .section-title { font-size: 14px; font-weight: 900; color: #0f3460; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .section-title { font-size: 14px; font-weight: 900; color: #312e81; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 28px; font-size: 12px; }
     th { background: #f1f5f9; color: #334155; font-weight: 800; text-align: left; padding: 8px 12px; border: 1px solid #e2e8f0; text-transform: uppercase; font-size: 11px; }
     td { padding: 8px 12px; border: 1px solid #e2e8f0; color: #1e293b; }
     tr:nth-child(even) { background: #fafafa; }
     .badge-tier { display: inline-block; padding: 2px 8px; border-radius: 12px; font-weight: 800; font-size: 10px; }
     .tier-excellent { background: #ecfdf5; color: #059669; }
-    .tier-good { background: #f0f9ff; color: #0284c7; }
+    .tier-good { background: #eef2ff; color: #4f46e5; }
     .tier-average { background: #fffbeb; color: #d97706; }
     .tier-needs { background: #fef2f2; color: #dc2626; }
     .directives-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
-    .directive-card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 8px; padding: 12px; font-size: 12px; }
+    .directive-card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; border-radius: 8px; padding: 12px; font-size: 12px; }
     .directive-title { font-weight: 800; color: #0f172a; margin-bottom: 4px; font-size: 12px; }
     .footer-seal { border-top: 2px dashed #cbd5e1; padding-top: 18px; margin-top: 20px; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; }
     @media print {
@@ -1348,9 +1348,9 @@ export default function StateDashboard() {
 
     <div class="section-title">1. State Strategic Scorecard</div>
     <div class="scorecard-grid">
-      <div class="card-tile" style="border-top: 3px solid #0284c7;">
+      <div class="card-tile" style="border-top: 3px solid #4f46e5;">
         <div class="tile-label">Schools</div>
-        <div class="tile-val" style="color: #0284c7;">${(kpis.total_schools || 0).toLocaleString()}</div>
+        <div class="tile-val" style="color: #4f46e5;">${(kpis.total_schools || 0).toLocaleString()}</div>
         <div class="tile-sub">${kpis.total_blocks || 0} Blocks</div>
       </div>
       <div class="card-tile" style="border-top: 3px solid #8b5cf6;">
@@ -1402,9 +1402,9 @@ export default function StateDashboard() {
             <td><strong>${d.district_name}</strong></td>
             <td style="text-align: right;">${(d.school_count || 0).toLocaleString()}</td>
             <td style="text-align: right;">${(d.enrolled_students || 0).toLocaleString()}</td>
-            <td style="text-align: right; font-weight: 800; color: ${d.avg_score_pct >= 70 ? '#059669' : d.avg_score_pct >= 55 ? '#0284c7' : '#dc2626'};">${d.avg_score_pct}%</td>
+            <td style="text-align: right; font-weight: 800; color: ${d.avg_score_pct >= 70 ? '#059669' : d.avg_score_pct >= 55 ? '#4f46e5' : '#dc2626'};">${d.avg_score_pct}%</td>
             <td style="text-align: right;">${d.pass_rate_pct}%</td>
-            <td style="text-align: right; color: #0284c7;">${(d.high_achievers || 0).toLocaleString()}</td>
+            <td style="text-align: right; color: #4f46e5;">${(d.high_achievers || 0).toLocaleString()}</td>
             <td style="text-align: right; color: #dc2626;">${(d.remedial_students || 0).toLocaleString()}</td>
             <td style="text-align: center;">
               <span class="badge-tier ${d.performance_tier === 'Excellent' ? 'tier-excellent' : d.performance_tier === 'Good' ? 'tier-good' : d.performance_tier === 'Average' ? 'tier-average' : 'tier-needs'}">${d.performance_tier}</span>
@@ -1457,7 +1457,7 @@ export default function StateDashboard() {
           ${critList.slice(0, 10).map(sc => `
             <tr>
               <td><strong>${sc.school_name}</strong></td>
-              <td style="font-family: monospace; color: #0284c7;">${sc.udise || sc.udise_cd || '—'}</td>
+              <td style="font-family: monospace; color: #4f46e5;">${sc.udise || sc.udise_cd || '—'}</td>
               <td>${sc.block_name}</td>
               <td>${sc.district_name}</td>
               <td style="text-align: right; font-weight: 900; color: #dc2626;">${sc.avg_score_pct}%</td>
@@ -1472,7 +1472,7 @@ export default function StateDashboard() {
       <div class="section-title">5. State Pedagogical Policy Directives</div>
       <div class="directives-grid">
         ${dirList.map(d => `
-          <div class="directive-card" style="border-left-color: ${d.priority === 'CRITICAL' ? '#dc2626' : d.priority === 'HIGH' ? '#f59e0b' : '#0284c7'};">
+          <div class="directive-card" style="border-left-color: ${d.priority === 'CRITICAL' ? '#dc2626' : d.priority === 'HIGH' ? '#f59e0b' : '#4f46e5'};">
             <div class="directive-title">${d.title} [${d.priority}]</div>
             <div style="color: #475569; font-size: 11px;">${d.detail}</div>
           </div>
@@ -1737,8 +1737,8 @@ export default function StateDashboard() {
     if (!filteredGradeData) return [];
     return [
       { name: 'A+ (≥85%)',     value: filteredGradeData.a_plus,   color: '#10b981' },
-      { name: 'A (70–85%)',    value: filteredGradeData.a,        color: '#0284c7' },
-      { name: 'B (55–70%)',    value: filteredGradeData.b,        color: '#6366f1' },
+      { name: 'A (70–85%)',    value: filteredGradeData.a,        color: '#4f46e5' },
+      { name: 'B (55–70%)',    value: filteredGradeData.b,        color: '#0ea5e9' },
       { name: 'C (40–55%)',    value: filteredGradeData.c,        color: '#f59e0b' },
       { name: 'Remedial <40%', value: filteredGradeData.remedial, color: '#ef4444' },
     ];
@@ -1789,9 +1789,9 @@ export default function StateDashboard() {
       <Box sx={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2.5 }}>
         <Box sx={{
           width: 72, height: 72, borderRadius: 3,
-          background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+          background: 'linear-gradient(135deg, #312e81, #4f46e5)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 24px rgba(2, 132, 199, 0.3)',
+          boxShadow: '0 8px 24px rgba(79, 70, 229, 0.3)',
         }}>
           <AdminPanelSettings sx={{ color: '#ffffff', fontSize: 36 }} />
         </Box>
@@ -1801,7 +1801,7 @@ export default function StateDashboard() {
         <Typography sx={{ color: '#64748b', fontSize: '0.82rem' }}>
           Aggregating telemetry across all districts, schools, and student assessments
         </Typography>
-        <CircularProgress sx={{ color: '#0284c7', mt: 1 }} size={36} thickness={3.5} />
+        <CircularProgress sx={{ color: '#4f46e5', mt: 1 }} size={36} thickness={3.5} />
       </Box>
     );
   }
@@ -1877,7 +1877,7 @@ export default function StateDashboard() {
             borderRadius: 1.5,
             background: '#ffffff',
             border: '1px solid #e2e8f0',
-            borderLeft: '4.5px solid #0284c7',
+            borderLeft: '4.5px solid #4f46e5',
             boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px -3px rgba(15, 23, 42, 0.05)',
             display: 'flex',
             flexDirection: 'column',
@@ -1908,9 +1908,9 @@ export default function StateDashboard() {
             >
               <Box sx={{
                 width: 38, height: 38, borderRadius: 2.2,
-                background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0.06) 100%)',
-                color: '#0284c7',
-                border: '1px solid rgba(2, 132, 199, 0.2)',
+                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.12) 0%, rgba(79, 70, 229, 0.06) 100%)',
+                color: '#4f46e5',
+                border: '1px solid rgba(79, 70, 229, 0.2)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0,
               }}>
@@ -1926,7 +1926,7 @@ export default function StateDashboard() {
                       label={`${activeFiltersCount} Active Filter${activeFiltersCount > 1 ? 's' : ''}`}
                       size="small"
                       sx={{
-                        background: '#0284c7', color: '#ffffff', fontWeight: 800,
+                        background: '#4f46e5', color: '#ffffff', fontWeight: 800,
                         fontSize: '0.66rem', height: 21, px: 0.5,
                       }}
                     />
@@ -2021,13 +2021,13 @@ export default function StateDashboard() {
                   borderRadius: 2,
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  color: '#0284c7',
-                  borderColor: '#bae6fd',
-                  background: '#f0f9ff',
+                  color: '#4f46e5',
+                  borderColor: '#c7d2fe',
+                  background: '#eef2ff',
                   py: 0.45,
                   px: 1.25,
                   textTransform: 'none',
-                  '&:hover': { background: '#e0f2fe', borderColor: '#0284c7' }
+                  '&:hover': { background: '#e0e7ff', borderColor: '#4f46e5' }
                 }}
               >
                 Reports
@@ -2070,10 +2070,10 @@ export default function StateDashboard() {
                     background: '#f1f5f9',
                     '&:hover': { background: '#e2e8f0', color: '#0f172a' },
                   } : {
-                    background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                    background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                     color: '#ffffff',
-                    boxShadow: '0 2px 8px rgba(2,132,199,0.25)',
-                    '&:hover': { background: 'linear-gradient(135deg, #0369a1 0%, #075985 100%)' },
+                    boxShadow: '0 2px 8px rgba(79,70,229,0.25)',
+                    '&:hover': { background: 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)' },
                   })
                 }}
               >
@@ -2104,13 +2104,13 @@ export default function StateDashboard() {
                 label={tabs[activeTab]?.label || 'State Overview'}
                 size="small"
                 sx={{
-                  background: '#e0f2fe',
-                  color: '#0284c7',
+                  background: '#e0e7ff',
+                  color: '#4f46e5',
                   fontWeight: 800,
                   fontSize: '0.74rem',
                   height: 24,
-                  border: '1px solid #bae6fd',
-                  '& .MuiChip-icon': { color: '#0284c7' }
+                  border: '1px solid #c7d2fe',
+                  '& .MuiChip-icon': { color: '#4f46e5' }
                 }}
               />
               {tabs[activeTab]?.badge && (
@@ -2144,7 +2144,7 @@ export default function StateDashboard() {
               background: '#f8fafc',
               flexWrap: 'wrap',
             }}>
-              <Typography sx={{ color: '#0369a1', fontSize: '0.7rem', fontWeight: 800 }}>
+              <Typography sx={{ color: '#4338ca', fontSize: '0.7rem', fontWeight: 800 }}>
                 Active Filters:
               </Typography>
               {districtFilter !== 'ALL' && (
@@ -2198,7 +2198,7 @@ export default function StateDashboard() {
                     sx={{
                       borderRadius: 2, fontSize: '0.8rem', fontWeight: 700,
                       background: '#f8fafc',
-                      '& fieldset': { borderColor: districtFilter !== 'ALL' ? '#0284c7' : '#e2e8f0' }
+                      '& fieldset': { borderColor: districtFilter !== 'ALL' ? '#4f46e5' : '#e2e8f0' }
                     }}
                   >
                     <MenuItem value="ALL" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>🌐 All Chhattisgarh (State-Wide)</MenuItem>
@@ -2221,7 +2221,7 @@ export default function StateDashboard() {
                     sx={{
                       borderRadius: 2, fontSize: '0.8rem', fontWeight: 700,
                       background: '#f8fafc',
-                      '& fieldset': { borderColor: classFilter !== 'ALL' ? '#0284c7' : '#e2e8f0' }
+                      '& fieldset': { borderColor: classFilter !== 'ALL' ? '#4f46e5' : '#e2e8f0' }
                     }}
                   >
                     <MenuItem value="ALL" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>🎓 All Grades (Class 1-12)</MenuItem>
@@ -2242,7 +2242,7 @@ export default function StateDashboard() {
                     sx={{
                       borderRadius: 2, fontSize: '0.8rem', fontWeight: 700,
                       background: '#f8fafc',
-                      '& fieldset': { borderColor: subjectFilter !== 'ALL' ? '#0284c7' : '#e2e8f0' }
+                      '& fieldset': { borderColor: subjectFilter !== 'ALL' ? '#4f46e5' : '#e2e8f0' }
                     }}
                   >
                     <MenuItem value="ALL" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>📚 All Subjects Combined</MenuItem>
@@ -2265,12 +2265,12 @@ export default function StateDashboard() {
                     sx={{
                       borderRadius: 2, fontSize: '0.8rem', fontWeight: 700,
                       background: '#f8fafc',
-                      '& fieldset': { borderColor: tierFilter !== 'ALL' ? '#0284c7' : '#e2e8f0' }
+                      '& fieldset': { borderColor: tierFilter !== 'ALL' ? '#4f46e5' : '#e2e8f0' }
                     }}
                   >
                     <MenuItem value="ALL" sx={{ fontSize: '0.8rem', fontWeight: 600 }}>⚡ All Performance Tiers</MenuItem>
                     <MenuItem value="Excellent" sx={{ fontSize: '0.8rem', color: '#059669', fontWeight: 700 }}>🟢 Excellent (≥75% Score)</MenuItem>
-                    <MenuItem value="Good" sx={{ fontSize: '0.8rem', color: '#0284c7', fontWeight: 700 }}>🔵 Good (60–75% Score)</MenuItem>
+                    <MenuItem value="Good" sx={{ fontSize: '0.8rem', color: '#4f46e5', fontWeight: 700 }}>🔵 Good (60–75% Score)</MenuItem>
                     <MenuItem value="Average" sx={{ fontSize: '0.8rem', color: '#d97706', fontWeight: 700 }}>🟡 Average (40–60% Score)</MenuItem>
                     <MenuItem value="Needs Attention" sx={{ fontSize: '0.8rem', color: '#dc2626', fontWeight: 700 }}>🔴 Needs Attention (&lt;40% Score)</MenuItem>
                   </Select>
@@ -2304,7 +2304,7 @@ export default function StateDashboard() {
                         borderRadius: 2,
                         fontSize: '0.8rem',
                         background: '#f8fafc',
-                        '& fieldset': { borderColor: searchTerm ? '#0284c7' : '#e2e8f0' }
+                        '& fieldset': { borderColor: searchTerm ? '#4f46e5' : '#e2e8f0' }
                       }
                     }}
                   />
@@ -2315,11 +2315,11 @@ export default function StateDashboard() {
               {activeFiltersCount > 0 && (
                 <Box sx={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  p: 1.25, borderRadius: 2, background: '#f0f9ff', border: '1px solid #bae6fd',
+                  p: 1.25, borderRadius: 2, background: '#eef2ff', border: '1px solid #c7d2fe',
                   flexWrap: 'wrap', gap: 1,
                 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                    <Typography sx={{ color: '#0369a1', fontSize: '0.75rem', fontWeight: 800 }}>
+                    <Typography sx={{ color: '#4338ca', fontSize: '0.75rem', fontWeight: 800 }}>
                       Active Focus Scope:
                     </Typography>
                     {districtFilter !== 'ALL' && (
@@ -2327,7 +2327,7 @@ export default function StateDashboard() {
                         label={`District: ${districtFilter}`}
                         size="small"
                         onDelete={() => setDistrictFilter('ALL')}
-                        sx={{ background: '#ffffff', color: '#0284c7', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4f46e5', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     )}
                     {classFilter !== 'ALL' && (
@@ -2335,7 +2335,7 @@ export default function StateDashboard() {
                         label={`Grade: ${classFilter}`}
                         size="small"
                         onDelete={() => setClassFilter('ALL')}
-                        sx={{ background: '#ffffff', color: '#0284c7', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4f46e5', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     )}
                     {subjectFilter !== 'ALL' && (
@@ -2343,7 +2343,7 @@ export default function StateDashboard() {
                         label={`Subject: ${subjectFilter}`}
                         size="small"
                         onDelete={() => setSubjectFilter('ALL')}
-                        sx={{ background: '#ffffff', color: '#0284c7', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4f46e5', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     )}
                     {tierFilter !== 'ALL' && (
@@ -2351,7 +2351,7 @@ export default function StateDashboard() {
                         label={`Tier: ${tierFilter}`}
                         size="small"
                         onDelete={() => setTierFilter('ALL')}
-                        sx={{ background: '#ffffff', color: '#0284c7', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4f46e5', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     )}
                     {searchTerm && (
@@ -2359,14 +2359,14 @@ export default function StateDashboard() {
                         label={`Search: "${searchTerm}"`}
                         size="small"
                         onDelete={() => setSearchTerm('')}
-                        sx={{ background: '#ffffff', color: '#0284c7', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4f46e5', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     )}
                   </Box>
                   <Button
                     size="small"
                     onClick={handleResetAllFilters}
-                    sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#0284c7', p: 0 }}
+                    sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#4f46e5', p: 0 }}
                   >
                     Clear All
                   </Button>
@@ -2411,8 +2411,8 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Schools` : 'Total Schools'}
                   value={(filteredKpis.total_schools || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.total_blocks || 0} Blocks · ${filteredKpis.total_clusters || 0} Clusters`}
-                  color="#0284c7"
-                  gradientTo="#38bdf8"
+                  color="#4f46e5"
+                  gradientTo="#818cf8"
                   waveColor="blue"
                   waveTop="25%"
                   icon={<School sx={{ fontSize: 22 }} />}
@@ -2426,9 +2426,9 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Students` : 'Enrolled Students'}
                   value={(filteredKpis.total_students || 0).toLocaleString('en-IN')}
                   sub={`♂ ${(filteredKpis.male_students || 0).toLocaleString('en-IN')} · ♀ ${(filteredKpis.female_students || 0).toLocaleString('en-IN')} (${filteredKpis.gender_ratio_girls_pct || 52}%)`}
-                  color="#8b5cf6"
-                  gradientTo="#a855f7"
-                  waveColor="purple"
+                  color="#0284c7"
+                  gradientTo="#38bdf8"
+                  waveColor="blue"
                   waveTop="20%"
                   icon={<People sx={{ fontSize: 22 }} />}
                   badge="Cohort"
@@ -2442,7 +2442,7 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Teachers` : 'Teaching Cadre'}
                   value={(filteredKpis.total_teachers || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.assessment_compliance || 0}% Assessment Compliance`}
-                  color="#f59e0b"
+                  color="#ea7a1a"
                   gradientTo="#fbbf24"
                   waveColor="amber"
                   waveTop="30%"
@@ -2458,7 +2458,7 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Avg Score` : 'State Avg Score'}
                   value={`${filteredKpis.state_avg_score || 0}%`}
                   sub={`Pass Rate: ${filteredKpis.pass_rate_pct || 0}% (≥40% marks)`}
-                  color="#10b981"
+                  color="#059669"
                   gradientTo="#34d399"
                   waveColor="green"
                   waveTop={`calc(100% - ${Math.min(100, Math.max(15, filteredKpis.state_avg_score || 64))}%)`}
@@ -2474,9 +2474,9 @@ export default function StateDashboard() {
                   label="High Achievers"
                   value={(filteredKpis.high_achievers_count || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.total_students > 0 ? Math.round((filteredKpis.high_achievers_count / filteredKpis.total_students) * 100) : 0}% of cohort scoring ≥70%`}
-                  color="#06b6d4"
-                  gradientTo="#22d3ee"
-                  waveColor="cyan"
+                  color="#9333ea"
+                  gradientTo="#c084fc"
+                  waveColor="purple"
                   waveTop="45%"
                   icon={<EmojiEvents sx={{ fontSize: 22 }} />}
                   badge="≥70% Score"
@@ -2490,8 +2490,8 @@ export default function StateDashboard() {
                   label="Remedial Needs"
                   value={(filteredKpis.remedial_count || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.critical_schools_count || 0} critical schools require action`}
-                  color="#ef4444"
-                  gradientTo="#f87171"
+                  color="#e11d48"
+                  gradientTo="#fb7185"
                   waveColor="rose"
                   waveTop="70%"
                   icon={<Warning sx={{ fontSize: 22 }} />}
@@ -2589,7 +2589,7 @@ export default function StateDashboard() {
                       size="small"
                       onClick={() => setActiveTab(2)}
                       endIcon={<KeyboardArrowRight sx={{ fontSize: 16 }} />}
-                      sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#0284c7' }}
+                      sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#4f46e5' }}
                     >
                       View Full League
                     </Button>
@@ -2615,12 +2615,12 @@ export default function StateDashboard() {
                         dataKey="avg_score_pct"
                         name="Average Score (%)"
                         radius={[6, 6, 0, 0]}
-                        fill="#0284c7"
+                        fill="#4f46e5"
                       >
                         {filteredDistPerf.map((entry, index) => (
                           <Cell
                             key={`cell-${index}`}
-                            fill={entry.avg_score_pct >= 70 ? '#10b981' : entry.avg_score_pct >= 60 ? '#0284c7' : '#f59e0b'}
+                            fill={entry.avg_score_pct >= 70 ? '#10b981' : entry.avg_score_pct >= 60 ? '#4f46e5' : '#f59e0b'}
                           />
                         ))}
                       </Bar>
@@ -2650,8 +2650,8 @@ export default function StateDashboard() {
                       <AreaChart data={filteredMonthlyTrend} margin={{ top: 10, right: 15, left: -20, bottom: 5 }}>
                         <defs>
                           <linearGradient id="lightTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#0284c7" stopOpacity={0.25} />
-                            <stop offset="100%" stopColor="#0284c7" stopOpacity={0} />
+                            <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.25} />
+                            <stop offset="100%" stopColor="#4f46e5" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
@@ -2662,7 +2662,7 @@ export default function StateDashboard() {
                           type="monotone"
                           dataKey="assessments"
                           name="Assessments"
-                          stroke="#0284c7"
+                          stroke="#4f46e5"
                           strokeWidth={2.5}
                           fill="url(#lightTrendGrad)"
                         />
@@ -2700,7 +2700,7 @@ export default function StateDashboard() {
                           dataKey="avg_score_pct"
                           name="Avg Score (%)"
                           radius={[0, 6, 6, 0]}
-                          fill="#6366f1"
+                          fill="#0ea5e9"
                         />
                       </ReBarChart>
                     </ResponsiveContainer>
@@ -2958,7 +2958,7 @@ export default function StateDashboard() {
                               </Typography>
                             </Box>
                           </TableCell>
-                          <TableCell sx={{ color: '#0284c7', fontSize: '0.8rem', fontWeight: 700 }}>{d.pass_rate_pct}%</TableCell>
+                          <TableCell sx={{ color: '#4f46e5', fontSize: '0.8rem', fontWeight: 700 }}>{d.pass_rate_pct}%</TableCell>
                           <TableCell sx={{ color: '#d97706', fontSize: '0.8rem', fontWeight: 700 }}>{(d.high_achievers || 0).toLocaleString()}</TableCell>
                           <TableCell sx={{ color: '#dc2626', fontSize: '0.8rem', fontWeight: 700 }}>{(d.remedial_students || 0).toLocaleString()}</TableCell>
                           <TableCell>
@@ -3008,7 +3008,7 @@ export default function StateDashboard() {
                             <TableCell sx={{ color: '#0f172a', fontWeight: 800, fontSize: '0.82rem' }}>{t.district_name}</TableCell>
                             <TableCell sx={{ color: '#64748b', fontSize: '0.8rem' }}>{t.total_teachers}</TableCell>
                             <TableCell sx={{ color: '#64748b', fontSize: '0.8rem' }}>{t.total_assessments}</TableCell>
-                            <TableCell sx={{ color: '#0284c7', fontSize: '0.8rem', fontWeight: 700 }}>{t.submitted_assessments}</TableCell>
+                            <TableCell sx={{ color: '#4f46e5', fontSize: '0.8rem', fontWeight: 700 }}>{t.submitted_assessments}</TableCell>
                             <TableCell>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 120 }}>
                                 <LinearProgress
@@ -3044,9 +3044,9 @@ export default function StateDashboard() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Box sx={{
                     width: 40, height: 40, borderRadius: 2.5,
-                    background: 'linear-gradient(135deg, #0284c7, #10b981)',
+                    background: 'linear-gradient(135deg, #4f46e5, #10b981)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#ffffff', boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                    color: '#ffffff', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
                   }}>
                     <CompareArrows sx={{ fontSize: 24 }} />
                   </Box>
@@ -3075,7 +3075,7 @@ export default function StateDashboard() {
                           setCompareDistA(districts[0]?.district_name);
                           setCompareDistB(districts[1]?.district_name);
                         }}
-                        sx={{ fontSize: '0.7rem', fontWeight: 700, background: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd' }}
+                        sx={{ fontSize: '0.7rem', fontWeight: 700, background: '#eef2ff', color: '#4f46e5', border: '1px solid #c7d2fe' }}
                       />
                       <Chip
                         label={`⚡ Top vs Lowest Rank`}
@@ -3119,20 +3119,20 @@ export default function StateDashboard() {
               }}>
                 {/* District A Selector (Sky Blue) */}
                 <Box sx={{
-                  p: 1.5, borderRadius: 2, background: '#ffffff', border: '2px solid #0284c7',
-                  boxShadow: '0 2px 8px rgba(2, 132, 199, 0.1)',
+                  p: 1.5, borderRadius: 2, background: '#ffffff', border: '2px solid #4f46e5',
+                  boxShadow: '0 2px 8px rgba(79, 70, 229, 0.1)',
                 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#0284c7' }} />
-                      <Typography sx={{ color: '#0284c7', fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#4f46e5' }} />
+                      <Typography sx={{ color: '#4f46e5', fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         District Benchmark A (Primary)
                       </Typography>
                     </Box>
                     <Chip
                       label={`Rank #${distAData.rank || '—'} · Tier: ${distAData.performance_tier || 'N/A'}`}
                       size="small"
-                      sx={{ background: '#f0f9ff', color: '#0284c7', fontWeight: 800, fontSize: '0.66rem', height: 20 }}
+                      sx={{ background: '#eef2ff', color: '#4f46e5', fontWeight: 800, fontSize: '0.66rem', height: 20 }}
                     />
                   </Box>
                   <FormControl fullWidth size="small">
@@ -3159,11 +3159,11 @@ export default function StateDashboard() {
                       setCompareDistB(temp);
                     }}
                     sx={{
-                      background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                      background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                       color: '#ffffff',
-                      boxShadow: '0 4px 12px rgba(15, 52, 96, 0.25)',
+                      boxShadow: '0 4px 12px rgba(49, 46, 129, 0.25)',
                       p: 1.25,
-                      '&:hover': { transform: 'rotate(180deg)', background: '#0f3460' },
+                      '&:hover': { transform: 'rotate(180deg)', background: '#312e81' },
                       transition: 'all 0.3s ease',
                     }}
                   >
@@ -3281,7 +3281,7 @@ export default function StateDashboard() {
                 const diff = m.numA - m.numB;
                 const isALeading = m.lowerIsBetter ? diff < 0 : diff > 0;
                 const isBLeading = m.lowerIsBetter ? diff > 0 : diff < 0;
-                const leadColor = isALeading ? '#0284c7' : isBLeading ? '#10b981' : '#64748b';
+                const leadColor = isALeading ? '#4f46e5' : isBLeading ? '#10b981' : '#64748b';
                 const leadDist = isALeading ? distAData.district_name : isBLeading ? distBData.district_name : 'Tied';
                 const deltaAbs = Math.abs(diff);
 
@@ -3313,10 +3313,10 @@ export default function StateDashboard() {
                     {/* Side-by-Side Values */}
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', my: 1, pb: 1, borderBottom: '1px solid #f1f5f9' }}>
                       <Box>
-                        <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, color: '#0284c7' }}>
+                        <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, color: '#4f46e5' }}>
                           {distAData.district_name || 'Dist A'}
                         </Typography>
-                        <Typography sx={{ fontSize: '1.25rem', fontWeight: 900, color: '#0284c7' }}>
+                        <Typography sx={{ fontSize: '1.25rem', fontWeight: 900, color: '#4f46e5' }}>
                           {m.valA}
                         </Typography>
                       </Box>
@@ -3385,8 +3385,8 @@ export default function StateDashboard() {
                       <Radar
                         name={distAData.district_name || 'District A'}
                         dataKey={distAData.district_name || 'District A'}
-                        stroke="#0284c7"
-                        fill="#0284c7"
+                        stroke="#4f46e5"
+                        fill="#4f46e5"
                         fillOpacity={0.4}
                         strokeWidth={2.5}
                       />
@@ -3447,16 +3447,16 @@ export default function StateDashboard() {
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {/* District A Diagnostic Box */}
                   <Box sx={{
-                    p: 2, borderRadius: 2.5, background: '#f0f9ff', border: '1px solid #bae6fd',
+                    p: 2, borderRadius: 2.5, background: '#eef2ff', border: '1px solid #c7d2fe',
                   }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#0284c7' }} />
-                        <Typography sx={{ fontWeight: 800, color: '#0369a1', fontSize: '0.86rem' }}>
+                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: '#4f46e5' }} />
+                        <Typography sx={{ fontWeight: 800, color: '#4338ca', fontSize: '0.86rem' }}>
                           {distAData.district_name} Diagnostic Profile
                         </Typography>
                       </Box>
-                      <Chip label={`Rank #${distAData.rank}`} size="small" sx={{ background: '#0284c7', color: '#ffffff', fontWeight: 800, fontSize: '0.68rem', height: 20 }} />
+                      <Chip label={`Rank #${distAData.rank}`} size="small" sx={{ background: '#4f46e5', color: '#ffffff', fontWeight: 800, fontSize: '0.68rem', height: 20 }} />
                     </Box>
                     <Typography sx={{ color: '#334155', fontSize: '0.78rem', lineHeight: 1.5 }}>
                       {distAData.avg_score_pct >= distBData.avg_score_pct
@@ -3467,12 +3467,12 @@ export default function StateDashboard() {
                       <Chip
                         label={`High Achievers: ${distAData.high_achievers || 0}`}
                         size="small"
-                        sx={{ background: '#ffffff', color: '#0369a1', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4338ca', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                       <Chip
                         label={`Teacher Compliance: ${distAComp.compliance_rate}%`}
                         size="small"
-                        sx={{ background: '#ffffff', color: '#0369a1', border: '1px solid #bae6fd', fontSize: '0.68rem', fontWeight: 700 }}
+                        sx={{ background: '#ffffff', color: '#4338ca', border: '1px solid #c7d2fe', fontSize: '0.68rem', fontWeight: 700 }}
                       />
                     </Box>
                   </Box>
@@ -3542,7 +3542,7 @@ export default function StateDashboard() {
                   <TableHead>
                     <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', py: 1.5 } }}>
                       <TableCell>Performance Dimension / Indicator</TableCell>
-                      <TableCell sx={{ color: '#0284c7' }}>{distAData.district_name} (A)</TableCell>
+                      <TableCell sx={{ color: '#4f46e5' }}>{distAData.district_name} (A)</TableCell>
                       <TableCell align="center">Comparative Margin</TableCell>
                       <TableCell sx={{ color: '#10b981' }}>{distBData.district_name} (B)</TableCell>
                       <TableCell>State Benchmark</TableCell>
@@ -3623,13 +3623,13 @@ export default function StateDashboard() {
                         fav: 'neutral',
                       },
                     ].map((row, i) => {
-                      const favColor = row.fav === 'A' ? '#0284c7' : row.fav === 'B' ? '#10b981' : '#64748b';
+                      const favColor = row.fav === 'A' ? '#4f46e5' : row.fav === 'B' ? '#10b981' : '#64748b';
                       return (
                         <TableRow key={i} sx={{ '&:hover': { background: '#f8fafc' }, '& td': { py: 1.25, borderBottom: '1px solid #f1f5f9' } }}>
                           <TableCell sx={{ color: '#0f172a', fontWeight: 800, fontSize: '0.82rem' }}>
                             {row.name}
                           </TableCell>
-                          <TableCell sx={{ color: '#0284c7', fontWeight: 800, fontSize: '0.85rem' }}>
+                          <TableCell sx={{ color: '#4f46e5', fontWeight: 800, fontSize: '0.85rem' }}>
                             {row.valA}
                           </TableCell>
                           <TableCell align="center">
@@ -3755,7 +3755,7 @@ export default function StateDashboard() {
           <motion.div key="tab4" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
             {!questions ? (
               <Box sx={{ textAlign: 'center', py: 6, background: '#ffffff', borderRadius: 3, p: 4, border: '1px solid #e2e8f0', width: '100%' }}>
-                <CircularProgress sx={{ color: '#0284c7' }} />
+                <CircularProgress sx={{ color: '#4f46e5' }} />
                 <Typography sx={{ mt: 2, color: '#64748b', fontWeight: 600 }}>Loading Question LO Analytics…</Typography>
               </Box>
             ) : (
@@ -3768,7 +3768,7 @@ export default function StateDashboard() {
                   width: '100%',
                 }}>
                   {[
-                    { l: 'Total Questions Evaluated', v: questions.summary?.total_questions || 0, c: '#0284c7', f: 'ALL' },
+                    { l: 'Total Questions Evaluated', v: questions.summary?.total_questions || 0, c: '#4f46e5', f: 'ALL' },
                     { l: '🚨 State Intervention Urgent', v: questions.summary?.state_intervention_count || 0, c: '#ef4444', f: 'STATE_INTERVENTION_URGENT' },
                     { l: '⚠️ DEO Workshop Needed', v: questions.summary?.district_workshop_count || 0, c: '#f59e0b', f: 'DISTRICT_WORKSHOP' },
                     { l: '📝 Practice Needed', v: questions.summary?.moderate_practice_count || 0, c: '#8b5cf6', f: 'MODERATE_PRACTICE' },
@@ -3825,7 +3825,7 @@ export default function StateDashboard() {
                           return (
                             <TableRow key={i} sx={{ '&:hover': { background: '#f8fafc' }, '& td': { py: 1.2, borderBottom: '1px solid #f1f5f9' } }}>
                               <TableCell sx={{ color: '#0f172a', fontWeight: 700, fontSize: '0.78rem' }}>{q.class_name}</TableCell>
-                              <TableCell sx={{ color: '#0284c7', fontWeight: 800, fontSize: '0.78rem' }}>{q.subject_name}</TableCell>
+                              <TableCell sx={{ color: '#4f46e5', fontWeight: 800, fontSize: '0.78rem' }}>{q.subject_name}</TableCell>
                               <TableCell sx={{ color: '#64748b', fontWeight: 600, fontSize: '0.78rem' }}>{q.question_number} ({q.max_marks}M)</TableCell>
                               <TableCell>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 80 }}>
@@ -3840,7 +3840,7 @@ export default function StateDashboard() {
                                 </Box>
                               </TableCell>
                               <TableCell sx={{ color: '#dc2626', fontWeight: 800, fontSize: '0.78rem' }}>{q.weak_students_count}</TableCell>
-                              <TableCell sx={{ color: '#0284c7', fontWeight: 700, fontSize: '0.78rem' }}>{q.affected_districts_count}</TableCell>
+                              <TableCell sx={{ color: '#4f46e5', fontWeight: 700, fontSize: '0.78rem' }}>{q.affected_districts_count}</TableCell>
                               <TableCell sx={{ color: '#64748b', fontSize: '0.78rem' }}>{q.affected_blocks_count}</TableCell>
                               <TableCell sx={{ color: '#64748b', fontSize: '0.78rem' }}>{q.evaluated_schools_count}</TableCell>
                               <TableCell>
@@ -3883,7 +3883,7 @@ export default function StateDashboard() {
           <motion.div key="tab5" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
             {teachers.length === 0 ? (
               <Box sx={{ textAlign: 'center', py: 6, background: '#ffffff', borderRadius: 3, p: 4, border: '1px solid #e2e8f0', width: '100%' }}>
-                <CircularProgress sx={{ color: '#0284c7' }} />
+                <CircularProgress sx={{ color: '#4f46e5' }} />
                 <Typography sx={{ mt: 2, color: '#64748b', fontWeight: 600 }}>Loading Teacher Matrix…</Typography>
               </Box>
             ) : (
@@ -3906,7 +3906,7 @@ export default function StateDashboard() {
                       {filteredTeachers.map((t, i) => {
                         const ratingStyles = {
                           'Outstanding':      { bg: '#ecfdf5', color: '#059669', border: '#a7f3d0' },
-                          'Good':             { bg: '#f0f9ff', color: '#0284c7', border: '#bae6fd' },
+                          'Good':             { bg: '#eef2ff', color: '#4f46e5', border: '#c7d2fe' },
                           'Average':          { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
                           'Training Required':{ bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
                         };
@@ -3918,7 +3918,7 @@ export default function StateDashboard() {
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                                 <Avatar sx={{
                                   width: 32, height: 32, borderRadius: 2,
-                                  background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                                  background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                                   fontSize: '0.8rem', fontWeight: 800,
                                 }}>
                                   {t.full_name?.[0]?.toUpperCase()}
@@ -3941,7 +3941,7 @@ export default function StateDashboard() {
                             <TableCell sx={{ color: '#64748b', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>{t.block_name || '—'}</TableCell>
                             <TableCell sx={{ color: '#64748b', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>{t.district_name || '—'}</TableCell>
                             <TableCell sx={{ color: '#64748b', fontSize: '0.78rem', textAlign: 'center' }}>{t.total_assessments}</TableCell>
-                            <TableCell sx={{ color: '#0284c7', fontSize: '0.78rem', textAlign: 'center', fontWeight: 700 }}>{t.submitted_assessments}</TableCell>
+                            <TableCell sx={{ color: '#4f46e5', fontSize: '0.78rem', textAlign: 'center', fontWeight: 700 }}>{t.submitted_assessments}</TableCell>
                             <TableCell>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 90 }}>
                                 <LinearProgress
@@ -4003,26 +4003,26 @@ export default function StateDashboard() {
               sx={{
                 p: { xs: 2.5, md: 3.5 },
                 borderRadius: 3.5,
-                background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f0f9ff 100%)',
+                background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #eef2ff 100%)',
                 border: '1px solid #e2e8f0',
-                boxShadow: '0 1px 3px rgba(15,23,42,0.03), 0 10px 25px -5px rgba(2,132,199,0.06)',
+                boxShadow: '0 1px 3px rgba(15,23,42,0.03), 0 10px 25px -5px rgba(79,70,229,0.06)',
                 color: '#0f172a',
                 position: 'relative',
                 overflow: 'hidden',
               }}
             >
               {/* Decorative background glows */}
-              <Box sx={{ position: 'absolute', top: -50, right: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-              <Box sx={{ position: 'absolute', bottom: -30, left: '40%', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
+              <Box sx={{ position: 'absolute', top: -50, right: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+              <Box sx={{ position: 'absolute', bottom: -30, left: '40%', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
               <Box sx={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Box sx={{
                       width: 56, height: 56, borderRadius: 2.5,
-                      background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                      background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 4px 14px rgba(2,132,199,0.25)',
+                      boxShadow: '0 4px 14px rgba(79,70,229,0.25)',
                     }}>
                       <Description sx={{ color: '#ffffff', fontSize: 32 }} />
                     </Box>
@@ -4056,7 +4056,7 @@ export default function StateDashboard() {
                       onClick={() => setIsDossierPreviewOpen(true)}
                       startIcon={<PictureAsPdf sx={{ fontSize: 18 }} />}
                       sx={{
-                        background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                        background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
                         color: '#ffffff',
                         fontWeight: 800,
                         fontSize: '0.82rem',
@@ -4130,7 +4130,7 @@ export default function StateDashboard() {
             {/* Custom Report Builder Card */}
             <LightCard>
               <LightSectionHeader
-                icon={<Summarize sx={{ fontSize: 22, color: '#0284c7' }} />}
+                icon={<Summarize sx={{ fontSize: 22, color: '#4f46e5' }} />}
                 title="State Academic & Administrative Report Builder Studio"
                 subtitle="Configure custom parameters, choose output format (Official PDF Dossier, Excel CSV, Standalone HTML, JSON Feed), and export instant datasets"
               />
@@ -4162,7 +4162,7 @@ export default function StateDashboard() {
                       title: 'District Academic League',
                       sub: 'Ranks, enrolment, average score %, pass rate, high achievers & remedial volumes.',
                       icon: <MapOutlined sx={{ fontSize: 22 }} />,
-                      color: '#0284c7',
+                      color: '#4f46e5',
                     },
                     {
                       id: 'critical-schools',
@@ -4183,7 +4183,7 @@ export default function StateDashboard() {
                       title: 'Executive State Dossier',
                       sub: 'Comprehensive multi-page state brief with all KPIs, league table & policy actions.',
                       icon: <Description sx={{ fontSize: 22 }} />,
-                      color: '#0f3460',
+                      color: '#312e81',
                     },
                   ].map((dom) => {
                     const isSelected = reportType === dom.id;
@@ -4321,10 +4321,10 @@ export default function StateDashboard() {
                     <Select
                       value={reportFormat}
                       onChange={(e) => setReportFormat(e.target.value)}
-                      sx={{ borderRadius: 2, fontSize: '0.8rem', fontWeight: 800, background: '#ffffff', color: '#0284c7' }}
+                      sx={{ borderRadius: 2, fontSize: '0.8rem', fontWeight: 800, background: '#ffffff', color: '#4f46e5' }}
                     >
                       <MenuItem value="csv" sx={{ fontSize: '0.8rem', fontWeight: 700 }}>📊 CSV (Microsoft Excel & Sheets)</MenuItem>
-                      <MenuItem value="pdf" sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#0f3460' }}>📑 Official PDF / Print Dossier</MenuItem>
+                      <MenuItem value="pdf" sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#312e81' }}>📑 Official PDF / Print Dossier</MenuItem>
                       <MenuItem value="html" sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#059669' }}>🌐 Standalone HTML Document</MenuItem>
                       <MenuItem value="json" sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#7c3aed' }}>🔌 JSON Telemetry Stream</MenuItem>
                     </Select>
@@ -4343,14 +4343,14 @@ export default function StateDashboard() {
                       onClick={() => setIsDossierPreviewOpen(true)}
                       startIcon={<Visibility sx={{ fontSize: 18 }} />}
                       sx={{
-                        color: '#0f3460',
+                        color: '#312e81',
                         borderColor: '#cbd5e1',
                         fontWeight: 700,
                         fontSize: '0.82rem',
                         borderRadius: 2.2,
                         px: 2.5,
                         py: 0.9,
-                        '&:hover': { background: '#f1f5f9', borderColor: '#0f3460' },
+                        '&:hover': { background: '#f1f5f9', borderColor: '#312e81' },
                       }}
                     >
                       Live Preview
@@ -4362,15 +4362,15 @@ export default function StateDashboard() {
                       disabled={reportGenerating}
                       startIcon={reportGenerating ? <CircularProgress size={16} color="inherit" /> : <Download sx={{ fontSize: 18 }} />}
                       sx={{
-                        background: 'linear-gradient(135deg, #0f3460, #0284c7)',
+                        background: 'linear-gradient(135deg, #312e81, #4f46e5)',
                         color: '#ffffff',
                         fontWeight: 800,
                         fontSize: '0.82rem',
                         borderRadius: 2.2,
                         px: 3,
                         py: 0.9,
-                        boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)',
-                        '&:hover': { background: 'linear-gradient(135deg, #0a2540, #0369a1)' },
+                        boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
+                        '&:hover': { background: 'linear-gradient(135deg, #0a2540, #4338ca)' },
                       }}
                     >
                       {reportGenerating ? 'Compiling Official Report…' : 'Generate & Download Report'}
@@ -4395,9 +4395,9 @@ export default function StateDashboard() {
                   {
                     title: 'Executive Directorate Academic Dossier',
                     desc: 'Consolidated state strategic briefing with all state KPIs, district academic league table, subject benchmarks & SCERT directives.',
-                    icon: <Description sx={{ fontSize: 24, color: '#0f3460' }} />,
+                    icon: <Description sx={{ fontSize: 24, color: '#312e81' }} />,
                     tag: 'State Briefing',
-                    color: '#0f3460',
+                    color: '#312e81',
                     action: handleExportExecutiveDossier,
                     previewAction: () => setIsDossierPreviewOpen(true),
                     count: 'State-Wide',
@@ -4406,9 +4406,9 @@ export default function StateDashboard() {
                   {
                     title: 'District Performance League Table',
                     desc: 'Full ranking of all districts with schools, enrolled vs evaluated students, pass rate, avg score %, and remedial student counts.',
-                    icon: <MapOutlined sx={{ fontSize: 24, color: '#0284c7' }} />,
+                    icon: <MapOutlined sx={{ fontSize: 24, color: '#4f46e5' }} />,
                     tag: 'District Benchmark',
-                    color: '#0284c7',
+                    color: '#4f46e5',
                     action: handleExportDistrictLeague,
                     previewAction: () => setIsDossierPreviewOpen(true),
                     count: `${districts.length} Districts`,
@@ -4644,7 +4644,7 @@ export default function StateDashboard() {
                     ].map((row, i) => (
                       <TableRow key={i} sx={{ '&:hover': { background: '#f8fafc' }, '& td': { py: 1.2, borderBottom: '1px solid #f1f5f9' } }}>
                         <TableCell sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.78rem' }}>{row.name}</TableCell>
-                        <TableCell sx={{ color: '#0284c7', fontWeight: 600, fontSize: '0.75rem' }}>{row.auth}</TableCell>
+                        <TableCell sx={{ color: '#4f46e5', fontWeight: 600, fontSize: '0.75rem' }}>{row.auth}</TableCell>
                         <TableCell sx={{ color: '#64748b', fontSize: '0.75rem' }}>{row.freq}</TableCell>
                         <TableCell>
                           <Chip
@@ -4653,8 +4653,8 @@ export default function StateDashboard() {
                             sx={{
                               fontSize: '0.65rem',
                               fontWeight: 700,
-                              background: row.type.includes('Confidential') ? '#fef2f2' : row.type.includes('Public') ? '#ecfdf5' : '#f0f9ff',
-                              color: row.type.includes('Confidential') ? '#dc2626' : row.type.includes('Public') ? '#059669' : '#0284c7',
+                              background: row.type.includes('Confidential') ? '#fef2f2' : row.type.includes('Public') ? '#ecfdf5' : '#eef2ff',
+                              color: row.type.includes('Confidential') ? '#dc2626' : row.type.includes('Public') ? '#059669' : '#4f46e5',
                               height: 20,
                             }}
                           />

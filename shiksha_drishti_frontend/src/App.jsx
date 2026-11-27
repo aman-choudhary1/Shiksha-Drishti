@@ -30,9 +30,9 @@ function ProtectedRoute({ children }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'radial-gradient(circle, #0f3460 0%, #071526 100%)',
+      background: 'radial-gradient(circle, #312e81 0%, #0f0c29 100%)',
     }}>
-      <CircularProgress sx={{ color: '#0284c7' }} size={48} />
+      <CircularProgress sx={{ color: '#4f46e5' }} size={48} />
     </Box>
   );
   if (!user) return <Navigate to="/login" replace />;

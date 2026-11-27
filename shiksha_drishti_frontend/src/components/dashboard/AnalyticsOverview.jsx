@@ -26,8 +26,8 @@ const LEARNING_RESOURCES = {
       platform: 'DIKSHA Portal',
       url: 'https://diksha.gov.in/explore',
       type: 'Video & Interactive Quiz',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       desc: 'छत्तीसगढ़ पाठ्यपुस्तक पर आधारित भिन्नों, दशमलव एवं ज्यामिति के डिजिटल पाठ',
     },
     {
@@ -55,8 +55,8 @@ const LEARNING_RESOURCES = {
       platform: 'DIKSHA Portal',
       url: 'https://diksha.gov.in/explore',
       type: 'Experiments & Videos',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       desc: 'सजीव जगत, प्रकाश, विद्युत एवं चुंबकत्व के प्रायोगिक वीडियो',
     },
     {
@@ -84,8 +84,8 @@ const LEARNING_RESOURCES = {
       platform: 'DIKSHA CG',
       url: 'https://diksha.gov.in/explore',
       type: 'Stories & Grammar',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       desc: 'हिंदी व्याकरण, पठन कौशल एवं गद्य-पद्य अभिव्यक्ति अभ्यास',
     },
     {
@@ -104,8 +104,8 @@ const LEARNING_RESOURCES = {
       platform: 'DIKSHA National',
       url: 'https://diksha.gov.in/explore',
       type: 'Phonics & Reading',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       desc: 'Reading comprehension, vocabulary builder and spoken English tools',
     },
     {
@@ -124,8 +124,8 @@ const LEARNING_RESOURCES = {
       platform: 'DIKSHA CG',
       url: 'https://diksha.gov.in/explore',
       type: 'Maps & Visuals',
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       desc: 'मानचित्र पठन, स्थानीय स्वशासन एवं प्राचीन सभ्यता के सचित्र पाठ',
     },
     {
@@ -433,8 +433,8 @@ export default function AnalyticsOverview() {
       label: 'Class Average (कक्षा औसत)',
       value: `${classSummary.class_average_pct}%`,
       sub: `High: ${classSummary.highest_pct}% · Low: ${classSummary.lowest_pct}%`,
-      color: '#0284c7',
-      gradientTo: '#38bdf8',
+      color: '#4f46e5',
+      gradientTo: '#818cf8',
       icon: <Speed />,
       badge: 'Assessed',
       wavePoints: 'M0,32 Q35,14 70,26 T140,16 T210,24 T280,10 L280,45 L0,45 Z',
@@ -484,11 +484,11 @@ export default function AnalyticsOverview() {
           position: 'relative',
           overflow: 'hidden',
           border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(2, 132, 199, 0.05)',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 25px -5px rgba(79, 70, 229, 0.05)',
         }}>
           {/* Ambient Glow Orbs */}
-          <Box sx={{ position: 'absolute', right: -40, top: -40, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-          <Box sx={{ position: 'absolute', right: 90, bottom: -60, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <Box sx={{ position: 'absolute', right: -40, top: -40, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <Box sx={{ position: 'absolute', right: 90, bottom: -60, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.05) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
           <Box sx={{ position: 'relative', zIndex: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
@@ -498,7 +498,7 @@ export default function AnalyticsOverview() {
               <Chip
                 label="Teacher Performance & Remedial Hub"
                 size="small"
-                sx={{ background: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', fontWeight: 800, fontSize: '0.68rem', borderRadius: 1.5 }}
+                sx={{ background: '#eef2ff', color: '#4f46e5', border: '1px solid #c7d2fe', fontWeight: 800, fontSize: '0.68rem', borderRadius: 1.5 }}
               />
               <Chip
                 label="Live Learning Outcomes"
@@ -540,7 +540,7 @@ export default function AnalyticsOverview() {
         gap: 1.5,
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-          <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.84rem' }}>
+          <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.84rem' }}>
             📊 Select Assessment:
           </Typography>
           <FormControl size="small" sx={{ minWidth: { xs: 240, sm: 300 } }}>
@@ -577,11 +577,11 @@ export default function AnalyticsOverview() {
               fontWeight: 700,
               fontSize: '0.78rem',
               textTransform: 'none',
-              background: 'linear-gradient(135deg, #0f3460, #0284c7)',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
+              background: 'linear-gradient(135deg, #312e81, #4f46e5)',
+              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.25)',
               px: 1.8,
               py: 0.8,
-              '&:hover': { background: 'linear-gradient(135deg, #0b2545, #0369a1)' },
+              '&:hover': { background: 'linear-gradient(135deg, #0b2545, #4338ca)' },
             }}
           >
             View Report Card →
@@ -631,7 +631,7 @@ export default function AnalyticsOverview() {
               textTransform: 'none',
               color: '#64748b',
               '&.Mui-selected': {
-                color: '#0f3460',
+                color: '#312e81',
               },
             },
           }}
@@ -648,8 +648,8 @@ export default function AnalyticsOverview() {
             {/* Urgent Remedial Action Alert Banner */}
             {remedialSuggestions.length > 0 && (
               <Box sx={{ mb: 2.5 }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.9rem', mb: 1.2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Psychology sx={{ color: '#0284c7', fontSize: 20 }} />
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.9rem', mb: 1.2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Psychology sx={{ color: '#4f46e5', fontSize: 20 }} />
                   Actionable Remedial Plan (सुधारात्मक शिक्षण रणनीतियाँ):
                 </Typography>
                 <Stack spacing={1.2}>
@@ -681,7 +681,7 @@ export default function AnalyticsOverview() {
             }}>
               {/* Subject Comparison */}
               <Card sx={{ p: 2.5, borderRadius: 3, border: '1px solid #e2e8f0', boxShadow: 'none', background: '#ffffff' }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.95rem', mb: 2 }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.95rem', mb: 2 }}>
                   Subject-wise Performance & Pass Rate (विषयवार प्रदर्शन)
                 </Typography>
                 <Stack spacing={1.8}>
@@ -708,7 +708,7 @@ export default function AnalyticsOverview() {
                             />
                           )}
                         </Box>
-                        <Typography sx={{ fontWeight: 800, color: sub.needs_attention ? '#ef4444' : '#0f3460', fontSize: '0.82rem' }}>
+                        <Typography sx={{ fontWeight: 800, color: sub.needs_attention ? '#ef4444' : '#312e81', fontSize: '0.82rem' }}>
                           Avg: {sub.average_pct}% (Pass: {sub.pass_pct}%)
                         </Typography>
                       </Box>
@@ -720,7 +720,7 @@ export default function AnalyticsOverview() {
                           borderRadius: 3.5,
                           backgroundColor: '#e2e8f0',
                           '& .MuiLinearProgress-bar': {
-                            backgroundColor: sub.average_pct >= 75 ? '#10b981' : sub.average_pct >= 50 ? '#0284c7' : '#ef4444',
+                            backgroundColor: sub.average_pct >= 75 ? '#10b981' : sub.average_pct >= 50 ? '#4f46e5' : '#ef4444',
                             borderRadius: 3.5,
                           },
                         }}
@@ -732,13 +732,13 @@ export default function AnalyticsOverview() {
 
               {/* Grade Distribution */}
               <Card sx={{ p: 2.5, borderRadius: 3, border: '1px solid #e2e8f0', boxShadow: 'none', background: '#ffffff' }}>
-                <Typography sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.95rem', mb: 2 }}>
+                <Typography sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.95rem', mb: 2 }}>
                   Grade Distribution (कक्षा ग्रेड वर्गीकरण)
                 </Typography>
                 <Stack spacing={1.2}>
                   {[
                     { grade: 'A+ (Excellent)', range: '>= 80%', count: classSummary?.grade_distribution?.['A+'] || 0, color: '#10b981' },
-                    { grade: 'A (First Class)', range: '65% - 79%', count: classSummary?.grade_distribution?.['A'] || 0, color: '#0284c7' },
+                    { grade: 'A (First Class)', range: '65% - 79%', count: classSummary?.grade_distribution?.['A'] || 0, color: '#4f46e5' },
                     { grade: 'B (Second Class)', range: '50% - 64%', count: classSummary?.grade_distribution?.['B'] || 0, color: '#f59e0b' },
                     { grade: 'C (Third Class)', range: '33% - 49%', count: classSummary?.grade_distribution?.['C'] || 0, color: '#d97706' },
                     { grade: 'D (Remedial Focus)', range: '< 33%', count: classSummary?.grade_distribution?.['D'] || 0, color: '#ef4444' },
@@ -791,7 +791,7 @@ export default function AnalyticsOverview() {
             {loInsights.length === 0 ? (
               <Card sx={{ p: 4, textAlign: 'center', borderRadius: 3, border: '1px solid #e2e8f0' }}>
                 <CheckCircle sx={{ fontSize: 44, color: '#10b981', mb: 1 }} />
-                <Typography sx={{ fontWeight: 700, color: '#0f3460', fontSize: '0.95rem' }}>
+                <Typography sx={{ fontWeight: 700, color: '#312e81', fontSize: '0.95rem' }}>
                   No weak Learning Outcomes detected! Once question-wise marks are entered, detailed LO analytics will appear here.
                 </Typography>
               </Card>
@@ -821,7 +821,7 @@ export default function AnalyticsOverview() {
                             label={lo.lo_code}
                             size="small"
                             sx={{
-                              background: lo.is_critical ? '#ef4444' : '#0f3460',
+                              background: lo.is_critical ? '#ef4444' : '#312e81',
                               color: '#ffffff',
                               fontWeight: 800,
                               fontSize: '0.7rem',
@@ -862,8 +862,8 @@ export default function AnalyticsOverview() {
                           fontWeight: 700,
                           textTransform: 'none',
                           py: 0.75,
-                          background: 'linear-gradient(135deg, #0f3460, #0284c7)',
-                          boxShadow: '0 2px 8px rgba(2, 132, 199, 0.2)',
+                          background: 'linear-gradient(135deg, #312e81, #4f46e5)',
+                          boxShadow: '0 2px 8px rgba(79, 70, 229, 0.2)',
                         }}
                       >
                         DIKSHA Remedial Video
@@ -926,9 +926,9 @@ export default function AnalyticsOverview() {
                       fontSize: '0.7rem',
                       height: 26,
                       borderRadius: 1.8,
-                      background: tierFilter === f.key ? '#0f3460' : '#f1f5f9',
+                      background: tierFilter === f.key ? '#312e81' : '#f1f5f9',
                       color: tierFilter === f.key ? '#ffffff' : '#475569',
-                      border: tierFilter === f.key ? '1px solid #0f3460' : '1px solid #e2e8f0',
+                      border: tierFilter === f.key ? '1px solid #312e81' : '1px solid #e2e8f0',
                     }}
                   />
                 ))}
@@ -938,7 +938,7 @@ export default function AnalyticsOverview() {
             {/* Student Table */}
             <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
               <Table size="small">
-                <TableHead sx={{ background: '#0f3460' }}>
+                <TableHead sx={{ background: '#312e81' }}>
                   <TableRow>
                     <TableCell sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2, width: 80 }}>Roll #</TableCell>
                     <TableCell sx={{ color: '#ffffff', fontWeight: 800, fontSize: '0.76rem', py: 1.2 }}>Student Name</TableCell>
@@ -966,12 +966,12 @@ export default function AnalyticsOverview() {
                             '&:hover': { background: 'rgba(241, 245, 249, 0.9) !important' },
                           }}
                         >
-                          <TableCell sx={{ fontWeight: 800, color: '#0f3460', fontSize: '0.82rem' }}>#{st.roll_number}</TableCell>
+                          <TableCell sx={{ fontWeight: 800, color: '#312e81', fontSize: '0.82rem' }}>#{st.roll_number}</TableCell>
                           <TableCell sx={{ fontWeight: 700, color: isCritical ? '#991b1b' : '#1e293b', fontSize: '0.84rem' }}>{st.student_name}</TableCell>
                           <TableCell align="center" sx={{ fontWeight: 700, fontSize: '0.8rem' }}>
                             {st.total_obtained !== null ? `${st.total_obtained} / ${st.total_max}` : '—'}
                           </TableCell>
-                          <TableCell align="center" sx={{ fontWeight: 800, color: isCritical ? '#ef4444' : '#0f3460', fontSize: '0.82rem' }}>
+                          <TableCell align="center" sx={{ fontWeight: 800, color: isCritical ? '#ef4444' : '#312e81', fontSize: '0.82rem' }}>
                             {st.percentage !== null ? `${st.percentage}%` : '—'}
                           </TableCell>
                           <TableCell align="center">
@@ -1043,13 +1043,13 @@ export default function AnalyticsOverview() {
                         fontWeight: 800,
                         fontSize: '0.8rem',
                         borderRadius: 2.5,
-                        background: isSelected ? 'linear-gradient(135deg, #0f3460, #0284c7)' : '#f8fafc',
+                        background: isSelected ? 'linear-gradient(135deg, #312e81, #4f46e5)' : '#f8fafc',
                         color: isSelected ? '#ffffff' : '#334155',
                         border: isSelected ? 'none' : '1px solid #cbd5e1',
-                        boxShadow: isSelected ? '0 4px 14px rgba(2, 132, 199, 0.35)' : 'none',
+                        boxShadow: isSelected ? '0 4px 14px rgba(79, 70, 229, 0.35)' : 'none',
                         transition: 'all 0.2s ease',
                         '&:hover': {
-                          background: isSelected ? 'linear-gradient(135deg, #0f3460, #0284c7)' : '#f1f5f9',
+                          background: isSelected ? 'linear-gradient(135deg, #312e81, #4f46e5)' : '#f1f5f9',
                           borderColor: isSelected ? 'transparent' : '#94a3b8',
                         }
                       }}
@@ -1127,7 +1127,7 @@ export default function AnalyticsOverview() {
                       rel="noopener noreferrer"
                       sx={{
                         borderRadius: 2,
-                        background: `linear-gradient(135deg, #0f3460, ${res.color})`,
+                        background: `linear-gradient(135deg, #312e81, ${res.color})`,
                         fontWeight: 700,
                         fontSize: '0.76rem',
                         textTransform: 'none',
