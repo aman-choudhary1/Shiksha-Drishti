@@ -1,23 +1,26 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import {
-  Box, Typography, Card, Chip, Button, IconButton,
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, LinearProgress, Stack, Select, MenuItem, FormControl,
-  InputLabel, TextField, InputAdornment, alpha, CircularProgress
-} from '@mui/material';
-import {
-  ClipboardCheck, Clock, AlertCircle, CheckCircle2, Search,
-  RefreshCw, Send, Phone, School, MapPin, Award, UserCheck,
-  UserX, FileText, ChevronRight
+  ClipboardCheck, Clock, CheckCircle2, Search, RefreshCw, Send, Users, BarChart3, AlertCircle, FileText,
 } from 'lucide-react';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer, Cell, ReferenceLine,
+} from 'recharts';
 import { stateApi } from '../../services/api';
+import { KpiGrid, KpiCard, PageHead, SectionCard, Pill, ChartTooltip, ChartEmpty, axisProps, gridProps } from './stateKit';
+
+const rateColor = (r) => (r >= 95 ? '#059669' : r >= 85 ? '#4f46e5' : r >= 70 ? '#d97706' : '#e11d48');
+const short = (n) => {
+  const s = String(n || '').split(/[-\s]/)[0];
+  return s.length > 9 ? `${s.slice(0, 8)}…` : s;
+};
 
 export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedDistrict, setSelectedDistrict] = useState(districtFilter || 'ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL', 'PENDING', 'COMPLIANT'
+  const [selectedDistrict] = useState(districtFilter || 'ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [reminderMsg, setReminderMsg] = useState('');
 
@@ -39,340 +42,197 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
 
   useEffect(() => {
     fetchTracker();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDistrict]);
 
   const kpis = data?.kpis || {};
-  const districtCompliance = data?.district_compliance || [];
-  const teachers = data?.teachers || [];
+  const districts = useMemo(() => (data?.district_compliance || []).map((d) => ({
+    ...d,
+    rate: Number(d.submission_rate_pct) || 0,
+    submitted: Number(d.submitted_assessments) || 0,
+    pending: Number(d.pending_assessments) || 0,
+    total: Number(d.total_assessments) || 0,
+  })), [data]);
+  const ranked = useMemo(() => [...districts].sort((a, b) => b.rate - a.rate || b.total - a.total), [districts]);
+  const lagging = useMemo(() => [...districts].sort((a, b) => a.rate - b.rate || b.pending - a.pending).slice(0, 6), [districts]);
+  const teachers = useMemo(() => data?.teachers || [], [data]);
 
   const filteredTeachers = useMemo(() => {
-    return teachers.filter(t => {
-      const matchStatus =
-        statusFilter === 'ALL' ||
-        (statusFilter === 'COMPLIANT' && t.status === 'COMPLIANT') ||
-        (statusFilter === 'PENDING' && t.status !== 'COMPLIANT');
-      const matchSearch =
-        !searchTerm.trim() ||
-        (t.full_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (t.school_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (t.udise_code || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const q = searchTerm.trim().toLowerCase();
+    return teachers.filter((t) => {
+      const matchStatus = statusFilter === 'ALL'
+        || (statusFilter === 'COMPLIANT' && t.status === 'COMPLIANT')
+        || (statusFilter === 'PENDING' && t.status !== 'COMPLIANT');
+      const matchSearch = !q
+        || (t.full_name || '').toLowerCase().includes(q)
+        || (t.school_name || '').toLowerCase().includes(q)
+        || (t.udise_code || '').toLowerCase().includes(q);
       return matchStatus && matchSearch;
     });
   }, [teachers, statusFilter, searchTerm]);
 
   const handleSendReminder = (teacher) => {
-    setReminderMsg(`Reminder notification dispatched to ${teacher.full_name} (${teacher.school_name})`);
+    setReminderMsg(`Reminder sent to ${teacher.full_name} (${teacher.school_name})`);
     setTimeout(() => setReminderMsg(''), 4000);
   };
 
+  const rate = Number(kpis.submission_rate_pct) || 0;
+  const fullyDone = districts.filter((d) => d.rate >= 100).length;
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* ── Top Header Bar ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{
-              width: 44, height: 44, borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #f59e0b, #ea580c)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#ffffff', boxShadow: '0 4px 12px rgba(245, 158, 11, 0.25)'
-            }}>
-              <ClipboardCheck size={24} />
-            </Box>
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#0f172a' }}>
-                Teacher Report Card Submission & Compliance Tracker
-              </Typography>
-              <Typography sx={{ fontSize: '0.75rem', color: '#64748b' }}>
-                Real-time monitoring of teacher marks submission deadlines, pending drafts, and defaulters
-              </Typography>
-            </Box>
-          </Box>
+    <div className="sdx-page">
+      <PageHead
+        icon={<ClipboardCheck />}
+        title="Teacher Report Card Submission & Compliance"
+        subtitle="Which districts and teachers have finalised their class report cards, and who still has drafts"
+        color="#ea7a1a"
+        color2="#e11d48"
+        chips={<>
+          <Pill color="#059669">{rate}% submitted</Pill>
+          <Pill color="#4f46e5">{fullyDone} of {districts.length} districts complete</Pill>
+          <Pill color="#e11d48">{(kpis.pending_assessments || 0).toLocaleString('en-IN')} pending</Pill>
+        </>}
+        actions={(
+          <button type="button" className="sdx-abtn" onClick={fetchTracker} disabled={loading}>
+            <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh
+          </button>
+        )}
+      />
 
-          <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={fetchTracker}
-              startIcon={<RefreshCw size={13} />}
-              sx={{ borderRadius: 2, fontSize: '0.75rem', textTransform: 'none' }}
-            >
-              Refresh Telemetry
-            </Button>
-          </Stack>
-        </Box>
-      </Card>
-
-      {/* Reminder Toast */}
+      {error && <div className="sdx-section" style={{ padding: 16, color: '#be123c', fontWeight: 700 }}>{error}</div>}
       {reminderMsg && (
-        <Box sx={{
-          p: 1.5, borderRadius: 2, background: '#fef3c7', border: '1px solid #fde68a',
-          color: '#92400e', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1
-        }}>
-          <CheckCircle2 size={16} color="#d97706" /> {reminderMsg}
-        </Box>
+        <div className="sdx-section" style={{ padding: '12px 16px', color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0', fontWeight: 700, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <CheckCircle2 size={16} color="#059669" /> {reminderMsg}
+        </div>
       )}
 
-      {/* ── Macro Scorecards ── */}
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-        gap: 2
-      }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Total Assigned Exams
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#0f172a', mt: 0.5 }}>
-            {(kpis.total_assessments || 0).toLocaleString()}
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, mt: 0.25 }}>
-            Class report cards scheduled
-          </Typography>
-        </Card>
+      <KpiGrid cols={4}>
+        <KpiCard label="Total Assigned Exams" value={(kpis.total_assessments || 0).toLocaleString('en-IN')} icon={<FileText size={20} />}
+          color="#4f46e5" gradientTo="#818cf8" badge="Scheduled" waveTop="58%" sub="Class report cards scheduled" />
+        <KpiCard label="Submitted & Verified" value={(kpis.submitted_assessments || 0).toLocaleString('en-IN')} icon={<CheckCircle2 size={20} />}
+          color="#059669" gradientTo="#34d399" badge={`${rate}%`} progress={rate} sub="Completed and finalised" />
+        <KpiCard label="Pending Drafts" value={(kpis.pending_assessments || 0).toLocaleString('en-IN')} icon={<Clock size={20} />}
+          color="#e11d48" gradientTo="#fb7185" badge={`${Math.max(0, 100 - rate)}%`} progress={Math.max(0, 100 - rate)} sub="Still in draft / not submitted" />
+        <KpiCard label="Reporting Teachers" value={(kpis.active_teachers || 0).toLocaleString('en-IN')} icon={<Users size={20} />}
+          color="#9333ea" gradientTo="#c084fc" badge="Faculty" waveTop="58%" sub="Across participating schools" />
+      </KpiGrid>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #10b981' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Submitted & Verified
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#10b981', mt: 0.5 }}>
-            {(kpis.submitted_assessments || 0).toLocaleString()} ({kpis.submission_rate_pct}%)
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <CheckCircle2 size={13} /> Completed and finalized
-          </Typography>
-        </Card>
+      <div className="sdx-split">
+        <SectionCard icon={<BarChart3 />} color="#ea7a1a" title="District Submission Rate"
+          subtitle={`All ${districts.length} districts, highest to lowest · dashed line = state rate`}>
+          {loading ? <ChartEmpty height={320}>Loading…</ChartEmpty> : ranked.length === 0 ? <ChartEmpty height={320} /> : (
+            <div className="sdx-chart-fill">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart key={ranked.length} data={ranked} margin={{ top: 10, right: 8, left: -14, bottom: 34 }} barCategoryGap="18%">
+                  <CartesianGrid {...gridProps} />
+                  <XAxis dataKey="district_name" {...axisProps} interval={0} angle={-50} textAnchor="end" height={50} tickFormatter={short} tick={{ fontSize: 9.5, fill: '#64748b', fontWeight: 600 }} />
+                  <YAxis {...axisProps} unit="%" domain={[0, 100]} />
+                  <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(234,122,26,0.06)' }} />
+                  <ReferenceLine y={rate} stroke="#4f46e5" strokeDasharray="5 4" strokeWidth={1.5} />
+                  <Bar dataKey="rate" name="Submission rate" radius={[6, 6, 0, 0]} maxBarSize={22}>
+                    {ranked.map((d) => <Cell key={d.district_cd || d.district_name} fill={rateColor(d.rate)} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #ef4444' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Pending Drafts / Overdue
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444', mt: 0.5 }}>
-            {(kpis.pending_assessments || 0).toLocaleString()} ({100 - (kpis.submission_rate_pct || 0)}%)
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#dc2626', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Clock size={13} /> Still in draft / unsubmitted
-          </Typography>
-        </Card>
+        <SectionCard icon={<AlertCircle />} color="#e11d48" title="Needs Follow-up" subtitle="Districts with the lowest submission rate">
+          {lagging.length === 0 ? <ChartEmpty height={300} /> : (
+            <div className="sdx-rows">
+              {lagging.map((d) => {
+                const c = rateColor(d.rate);
+                return (
+                  <div key={d.district_cd || d.district_name} className="sdx-row" style={{ '--c': c }}>
+                    <span className="sdx-dot-icon" style={{ '--c': c }}><Clock /></span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="sdx-row-name" title={d.district_name}>{d.district_name}</div>
+                      <div className="sdx-row-sub">{d.submitted.toLocaleString('en-IN')} submitted · {d.pending.toLocaleString('en-IN')} pending</div>
+                      <div className="sdx-meter" style={{ '--c': c }}><span style={{ width: `${d.rate}%` }} /></div>
+                    </div>
+                    <div className="sdx-row-val">{d.rate}%</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </SectionCard>
+      </div>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #8b5cf6' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Faculty Cadre Reporting
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#8b5cf6', mt: 0.5 }}>
-            {(kpis.active_teachers || 0).toLocaleString()} Faculty
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, mt: 0.25 }}>
-            Across all participating schools
-          </Typography>
-        </Card>
-      </Box>
-
-      {/* ── District Compliance Breakdown ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ mb: 2 }}>
-          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-            🏢 District Submission Compliance League
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-            Districts ranked by percentage of scheduled report cards finalized
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-          {districtCompliance.slice(0, 8).map((d, idx) => (
-            <Box key={idx} sx={{ p: 1.5, borderRadius: 2, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f172a' }}>
-                  {d.district_name}
-                </Typography>
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 900, color: Number(d.submission_rate_pct) >= 90 ? '#059669' : Number(d.submission_rate_pct) >= 75 ? '#4f46e5' : '#ef4444' }}>
-                  {d.submission_rate_pct}%
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant="determinate"
-                value={Number(d.submission_rate_pct) || 0}
-                sx={{
-                  height: 6, borderRadius: 3,
-                  backgroundColor: '#e2e8f0',
-                  '& .MuiLinearProgress-bar': {
-                    backgroundColor: Number(d.submission_rate_pct) >= 90 ? '#10b981' : Number(d.submission_rate_pct) >= 75 ? '#4f46e5' : '#ef4444',
-                    borderRadius: 3
-                  }
-                }}
-              />
-              <Typography sx={{ fontSize: '0.66rem', color: '#64748b', mt: 0.5 }}>
-                {d.submitted_assessments} submitted · {d.pending_assessments} pending
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      </Card>
-
-      {/* ── Teacher Submission Directory Table ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-              👨‍🏫 Teacher Submission Directory & Follow-Up
-            </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-              Inspect pending assessments per teacher and send instant reminders
-            </Typography>
-          </Box>
-
-          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-            {[
-              { id: 'ALL', label: 'All Teachers' },
-              { id: 'PENDING', label: 'Pending Only' },
-              { id: 'COMPLIANT', label: '100% Compliant' },
-            ].map(tab => (
-              <Chip
-                key={tab.id}
-                label={tab.label}
-                size="small"
-                onClick={() => setStatusFilter(tab.id)}
-                sx={{
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: statusFilter === tab.id ? '#312e81' : '#f1f5f9',
-                  color: statusFilter === tab.id ? '#ffffff' : '#475569',
-                }}
-              />
+      <SectionCard
+        icon={<Users />}
+        color="#4f46e5"
+        title="Teacher Submission Directory & Follow-up"
+        subtitle="Pending report cards per teacher, with one-click reminders"
+        action={<>
+          <div className="sdx-seg">
+            {[['ALL', 'All'], ['PENDING', 'Pending'], ['COMPLIANT', 'Complete']].map(([id, label]) => (
+              <button key={id} type="button" className={statusFilter === id ? 'on' : ''} onClick={() => setStatusFilter(id)}>{label}</button>
             ))}
-
-            <TextField
-              size="small"
-              placeholder="Search teacher, school..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search size={14} color="#94a3b8" />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{ width: 210, '& .MuiOutlinedInput-root': { borderRadius: 2, fontSize: '0.75rem', py: 0.1 } }}
-            />
-          </Stack>
-        </Box>
-
-        <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 2.5, overflow: 'hidden' }}>
-          <Table size="small">
+          </div>
+          <label className="sdx-search">
+            <Search size={14} />
+            <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search teacher, school…" aria-label="Search teacher or school" />
+          </label>
+        </>}
+      >
+        <TableContainer className="sdx-table" sx={{ maxHeight: 640 }}>
+          <Table size="small" stickyHeader>
             <TableHead>
-              <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', py: 1.2 } }}>
-                <TableCell>Teacher Details</TableCell>
-                <TableCell>Assigned School & Location</TableCell>
-                <TableCell align="center">Submission Progress</TableCell>
-                <TableCell>Pending Assessment Details</TableCell>
-                <TableCell align="center">Compliance Status</TableCell>
+              <TableRow>
+                <TableCell>Teacher</TableCell>
+                <TableCell>School &amp; Location</TableCell>
+                <TableCell sx={{ minWidth: 150 }}>Progress</TableCell>
+                <TableCell>Pending Report Cards</TableCell>
+                <TableCell align="center">Status</TableCell>
                 <TableCell align="center">Action</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
+              {filteredTeachers.length === 0 && (
+                <TableRow><TableCell colSpan={6}><ChartEmpty height={120}>No teachers match this filter.</ChartEmpty></TableCell></TableRow>
+              )}
               {filteredTeachers.map((t, idx) => {
-                const isCompliant = t.status === 'COMPLIANT';
+                const done = t.status === 'COMPLIANT';
+                const r = Number(t.submission_rate_pct) || 0;
+                const c = rateColor(r);
+                const items = t.pending_items ? t.pending_items.split('; ').filter(Boolean) : [];
                 return (
-                  <TableRow
-                    key={t.user_id || idx}
-                    sx={{
-                      '& td': { py: 1, fontSize: '0.76rem', borderBottom: '1px solid #f1f5f9' },
-                      background: !isCompliant && t.pending_count > 0 ? 'rgba(254, 242, 242, 0.3)' : 'transparent',
-                      '&:hover': { background: '#f8fafc' }
-                    }}
-                  >
+                  <TableRow key={t.user_id || idx}>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', color: '#0f172a' }}>
-                        {t.full_name}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.68rem', color: '#64748b' }}>
-                        ID: {t.username} · Ph: {t.mobile || 'Registered'}
-                      </Typography>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span className="sdx-dot-icon" style={{ '--c': c, fontWeight: 800, fontSize: '0.8rem' }}>{(t.full_name || '?').charAt(0)}</span>
+                        <div>
+                          <div style={{ fontWeight: 800, color: '#0f172a' }}>{t.full_name}</div>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{t.username}{t.mobile ? ` · ${t.mobile}` : ''}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 280 }}>
+                      <div style={{ fontWeight: 700, color: '#334155', fontSize: '0.74rem' }}>{t.school_name}</div>
+                      <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>UDISE {t.udise_code} · {t.district_name}</div>
                     </TableCell>
                     <TableCell>
-                      <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#334155' }}>
-                        {t.school_name}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8' }}>
-                        UDISE: {t.udise_code} · {t.district_name}
-                      </Typography>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 700, color: '#64748b', marginBottom: 4 }}>
+                        <span>{t.submitted_count}/{t.total_assigned}</span><b style={{ color: c }}>{r}%</b>
+                      </div>
+                      <div className="sdx-meter" style={{ '--c': c }}><span style={{ width: `${r}%` }} /></div>
                     </TableCell>
-                    <TableCell align="center" sx={{ minWidth: 140 }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5, fontSize: '0.68rem' }}>
-                        <span style={{ fontWeight: 700, color: isCompliant ? '#059669' : '#ea580c' }}>
-                          {t.submitted_count} / {t.total_assigned}
-                        </span>
-                        <span style={{ fontWeight: 800 }}>{t.submission_rate_pct}%</span>
-                      </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={t.submission_rate_pct}
-                        sx={{
-                          height: 6, borderRadius: 3,
-                          backgroundColor: '#e2e8f0',
-                          '& .MuiLinearProgress-bar': {
-                            backgroundColor: isCompliant ? '#10b981' : '#f59e0b',
-                            borderRadius: 3
-                          }
-                        }}
-                      />
+                    <TableCell sx={{ maxWidth: 300 }}>
+                      {items.length ? (
+                        <div className="sdx-pills">
+                          {items.slice(0, 3).map((it) => <Pill key={it} color="#e11d48">{it.length > 34 ? `${it.slice(0, 33)}…` : it}</Pill>)}
+                          {items.length > 3 && <Pill color="#64748b">+{items.length - 3} more</Pill>}
+                        </div>
+                      ) : <span style={{ color: '#059669', fontWeight: 700, fontSize: '0.74rem' }}>All submitted</span>}
                     </TableCell>
-                    <TableCell sx={{ maxWidth: 220 }}>
-                      {t.pending_items ? (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                          {t.pending_items.split('; ').map((item, i) => (
-                            <Chip
-                              key={i}
-                              label={item}
-                              size="small"
-                              sx={{ height: 20, fontSize: '0.64rem', fontWeight: 700, background: '#fee2e2', color: '#dc2626' }}
-                            />
-                          ))}
-                        </Box>
-                      ) : (
-                        <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600 }}>
-                          ✓ All Completed
-                        </Typography>
-                      )}
-                    </TableCell>
+                    <TableCell align="center"><Pill color={done ? '#059669' : r >= 50 ? '#d97706' : '#e11d48'}>{t.status_label}</Pill></TableCell>
                     <TableCell align="center">
-                      <Chip
-                        label={t.status_label}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                          background: isCompliant ? '#ecfdf5' : '#fee2e2',
-                          color: isCompliant ? '#059669' : '#dc2626',
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      {!isCompliant ? (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={() => handleSendReminder(t)}
-                          startIcon={<Send size={12} />}
-                          sx={{
-                            fontSize: '0.68rem',
-                            borderRadius: 1.5,
-                            textTransform: 'none',
-                            py: 0.2,
-                            px: 1,
-                            borderColor: '#ea580c',
-                            color: '#ea580c',
-                            '&:hover': { background: alpha('#ea580c', 0.08) }
-                          }}
-                        >
-                          Send Alert
-                        </Button>
-                      ) : (
-                        <Chip label="Compliant" size="small" sx={{ height: 20, fontSize: '0.64rem', background: '#f1f5f9', color: '#64748b' }} />
+                      {done ? <Pill color="#059669">Done</Pill> : (
+                        <button type="button" className="sdx-abtn" style={{ height: 30, color: '#e11d48' }} onClick={() => handleSendReminder(t)}>
+                          <Send size={13} /> Remind
+                        </button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -381,7 +241,7 @@ export default function TeacherSubmissionTracker({ districtFilter = 'ALL' }) {
             </TableBody>
           </Table>
         </TableContainer>
-      </Card>
-    </Box>
+      </SectionCard>
+    </div>
   );
 }

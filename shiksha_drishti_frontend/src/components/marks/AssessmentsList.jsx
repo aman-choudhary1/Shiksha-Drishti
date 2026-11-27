@@ -503,6 +503,7 @@ export default function AssessmentsList() {
                       >
                         Report Card
                       </Button>
+                      {/* LO question-wise marks button (hidden)
                       <Button
                         size="small"
                         variant="outlined"
@@ -527,6 +528,7 @@ export default function AssessmentsList() {
                       >
                         LO Marks
                       </Button>
+                      */}
 
                       {!['SUBMITTED', 'LOCKED'].includes(asmt.status) && (
                         <Tooltip title="Bulk Excel Marks Entry">

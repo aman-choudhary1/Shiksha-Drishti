@@ -1,40 +1,30 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import {
-  Box, Typography, Card, Grid, Chip, Button, IconButton,
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, LinearProgress, Stack, Select, MenuItem, FormControl,
-  InputLabel, TextField, InputAdornment, alpha, CircularProgress
-} from '@mui/material';
-import {
-  TrendingUp, TrendingDown, Minus, BookOpen, Search,
-  Award, AlertTriangle, ArrowUpRight, BarChart2, Filter,
-  RefreshCw, CheckCircle2, ChevronRight, Sparkles
+  TrendingUp, TrendingDown, Minus, Search, Award, AlertTriangle, RefreshCw, BookOpen, LineChart as LineIcon, Layers,
 } from 'lucide-react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
-  ResponsiveContainer, Legend
+  ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer,
 } from 'recharts';
 import { stateApi } from '../../services/api';
+import {
+  KpiGrid, KpiCard, PageHead, SectionCard, Pill, ChartTooltip, ChartEmpty,
+  CHART_COLORS, axisProps, gridProps, scoreColor,
+} from './stateKit';
 
-const SUBJECT_COLORS = [
-  '#4f46e5', // Sky Blue
-  '#10b981', // Emerald
-  '#8b5cf6', // Purple
-  '#f59e0b', // Amber
-  '#ef4444', // Rose
-  '#06b6d4', // Cyan
-  '#ec4899', // Pink
-  '#0ea5e9', // Indigo
-];
+// Heat cells: finer bands than scoreColor so close scores still differ.
+const heatColor = (v) => (v >= 70 ? '#059669' : v >= 65 ? '#4f46e5' : v >= 60 ? '#d97706' : '#e11d48');
+
+const masteryOf = (pct) => (pct >= 75 ? ['Mastery', '#059669'] : pct >= 60 ? ['Proficient', '#4f46e5'] : pct >= 40 ? ['Developing', '#d97706'] : ['Needs Support', '#e11d48']);
 
 export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilter = 'ALL' }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedClass, setSelectedClass] = useState(classFilter || 'ALL');
-  const [selectedDistrict, setSelectedDistrict] = useState(districtFilter || 'ALL');
+  const [selectedDistrict] = useState(districtFilter || 'ALL');
   const [searchSubject, setSearchSubject] = useState('');
-  const [highlightedSubject, setHighlightedSubject] = useState(null);
+  const [focus, setFocus] = useState(null);
 
   const fetchTrends = async () => {
     try {
@@ -55,297 +45,251 @@ export default function SubjectTrendAnalysis({ districtFilter = 'ALL', classFilt
 
   useEffect(() => {
     fetchTrends();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClass, selectedDistrict]);
 
-  const subjects = data?.subjects || [];
-  const timeline = data?.timeline || [];
+  const subjects = useMemo(() => data?.subjects || [], [data]);
   const kpis = data?.kpis || {};
 
   const filteredSubjects = useMemo(() => {
     if (!searchSubject.trim()) return subjects;
     const q = searchSubject.toLowerCase();
-    return subjects.filter(s => (s.subject_name || '').toLowerCase().includes(q) || (s.subject_code || '').toLowerCase().includes(q));
+    return subjects.filter((s) => (s.subject_name || '').toLowerCase().includes(q) || (s.subject_code || '').toLowerCase().includes(q));
   }, [subjects, searchSubject]);
 
+  // First vs latest assessment, and the overall average, per subject.
+  const movement = useMemo(() => subjects
+    .map((s) => ({
+      name: s.subject_name,
+      Initial: Number(s.initial_score) || 0,
+      Current: Number(s.current_score) || 0,
+      Average: Number(s.avg_score_pct) || 0,
+      delta: Number(s.delta) || 0,
+    }))
+    .sort((a, b) => b.Average - a.Average), [subjects]);
+
+  // Score per subject in the biggest assessments (most students), as a heat grid.
+  const heat = useMemo(() => {
+    const sizes = {};
+    subjects.forEach((s) => Object.values(s.terms || {}).forEach((t) => {
+      sizes[t.assessment_name] = (sizes[t.assessment_name] || 0) + (Number(t.student_count) || 0);
+    }));
+    const cols = Object.entries(sizes).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
+    return { cols, rows: subjects.map((s) => ({ name: s.subject_name, cells: cols.map((c) => s.terms?.[c]?.avg_score_pct ?? null) })) };
+  }, [subjects]);
+
+  const improving = subjects.filter((s) => Number(s.delta) > 0).length;
+  const totalWeak = subjects.reduce((a, s) => a + (Number(s.weak_count) || 0), 0);
+  const best = subjects.find((s) => s.subject_name === kpis.highest_subject);
+  const worst = subjects.find((s) => s.subject_name === kpis.needs_attention);
+  const improved = subjects.find((s) => s.subject_name === kpis.most_improved);
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* ── Top Header & Filter Controls ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{
-              width: 44, height: 44, borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #4f46e5, #0ea5e9)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#ffffff', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)'
-            }}>
-              <TrendingUp size={24} />
-            </Box>
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#0f172a' }}>
-                Subject-Wise Trend & Mastery Trajectory
-              </Typography>
-              <Typography sx={{ fontSize: '0.75rem', color: '#64748b' }}>
-                Track student score progression across academic terms, exams, and diagnostic checkpoints
-              </Typography>
-            </Box>
-          </Box>
+    <div className="sdx-page">
+      <PageHead
+        icon={<TrendingUp />}
+        title="Subject-Wise Trend & Mastery"
+        subtitle="How each subject moved from the first to the latest assessment, and where students need support"
+        color="#7c3aed"
+        color2="#0ea5e9"
+        chips={<>
+          <Pill color="#7c3aed">{subjects.length} subjects</Pill>
+          <Pill color="#059669">{improving} improving</Pill>
+          <Pill color="#e11d48">{totalWeak.toLocaleString('en-IN')} weak students</Pill>
+        </>}
+        actions={<>
+          <select className="sdx-select" value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} aria-label="Grade / Class">
+            <option value="ALL">All Grades (1–12)</option>
+            {[...Array(12)].map((_, i) => <option key={i + 1} value={`Class ${i + 1}`}>Class {i + 1}</option>)}
+          </select>
+          <button type="button" className="sdx-abtn" onClick={fetchTrends} disabled={loading}>
+            <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh
+          </button>
+        </>}
+      />
 
-          {/* Filter Dropdowns */}
-          <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
-            <FormControl size="small" sx={{ minWidth: 140 }}>
-              <InputLabel sx={{ fontSize: '0.78rem' }}>Grade / Class</InputLabel>
-              <Select
-                value={selectedClass}
-                label="Grade / Class"
-                onChange={(e) => setSelectedClass(e.target.value)}
-                sx={{ borderRadius: 2, fontSize: '0.78rem' }}
-              >
-                <MenuItem value="ALL">All Grades (1–12)</MenuItem>
-                {[...Array(12)].map((_, i) => (
-                  <MenuItem key={i + 1} value={`Class ${i + 1}`}>Class {i + 1}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+      {error && <div className="sdx-section" style={{ padding: 16, color: '#be123c', fontWeight: 700 }}>{error}</div>}
 
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={fetchTrends}
-              startIcon={<RefreshCw size={13} />}
-              sx={{ borderRadius: 2, fontSize: '0.75rem', textTransform: 'none' }}
-            >
-              Refresh Trends
-            </Button>
-          </Stack>
-        </Box>
-      </Card>
+      <KpiGrid cols={4}>
+        <KpiCard label="Top Performing Subject" value={kpis.highest_subject || '—'} icon={<Award size={20} />}
+          color="#4f46e5" gradientTo="#818cf8" badge={best ? `${best.avg_score_pct}% avg` : undefined}
+          progress={best ? Number(best.avg_score_pct) : undefined} sub="Highest overall proficiency" />
+        <KpiCard label="Most Improved Subject" value={kpis.most_improved || '—'} icon={<TrendingUp size={20} />}
+          color="#059669" gradientTo="#34d399" badge={improved ? `${improved.delta > 0 ? '+' : ''}${improved.delta}%` : undefined}
+          progress={improved ? Number(improved.avg_score_pct) : undefined} sub="Biggest first-to-latest gain" />
+        <KpiCard label="Needs Critical Support" value={kpis.needs_attention || '—'} icon={<AlertTriangle size={20} />}
+          color="#e11d48" gradientTo="#fb7185" badge={worst ? `${(worst.weak_count || 0).toLocaleString('en-IN')} weak` : undefined}
+          progress={worst ? Number(worst.avg_score_pct) : undefined} sub="Priority remedial focus" />
+        <KpiCard label="Subjects Tracked" value={String(subjects.length)} icon={<BookOpen size={20} />}
+          color="#ea7a1a" gradientTo="#fbbf24" badge={`${improving} up`} waveTop="58%"
+          sub="Across all state exam terms" />
+      </KpiGrid>
 
-      {/* ── KPI Strategic Tiles ── */}
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-        gap: 2
-      }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Top Performing Subject
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#4f46e5', mt: 0.5 }}>
-            {kpis.highest_subject || 'Loading...'}
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <CheckCircle2 size={13} /> Highest overall proficiency
-          </Typography>
-        </Card>
+      <div className="sdx-split">
+        <SectionCard
+          icon={<LineIcon />}
+          color="#7c3aed"
+          title="Term-over-Term Movement"
+          subtitle="First assessment vs latest assessment, with the overall average (line)"
+        >
+          {loading ? <ChartEmpty height={330}>Loading…</ChartEmpty> : movement.length === 0 ? <ChartEmpty height={330} /> : (
+            <>
+              <div className="sdx-chart-fill">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart key={movement.length} data={movement} margin={{ top: 12, right: 10, left: -14, bottom: 0 }} barGap={4}>
+                    <defs>
+                      <linearGradient id="stCur" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#7c3aed" />
+                        <stop offset="100%" stopColor="#4f46e5" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid {...gridProps} />
+                    <XAxis dataKey="name" {...axisProps} interval={0} />
+                    <YAxis {...axisProps} domain={[0, 100]} unit="%" />
+                    <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(124,58,237,0.06)' }} />
+                    <Bar dataKey="Initial" name="First assessment" fill="#c7d2fe" radius={[8, 8, 0, 0]} maxBarSize={34} />
+                    <Bar dataKey="Current" name="Latest assessment" fill="url(#stCur)" radius={[8, 8, 0, 0]} maxBarSize={34} />
+                    <Line type="monotone" dataKey="Average" name="Overall average" stroke="#f59e0b" strokeWidth={2.5} strokeDasharray="6 4"
+                      dot={{ r: 4, fill: '#fff', stroke: '#f59e0b', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="sdx-legend">
+                <span><i style={{ background: '#c7d2fe' }} />First assessment</span>
+                <span><i style={{ background: 'linear-gradient(#7c3aed,#4f46e5)' }} />Latest assessment</span>
+                <span><i style={{ background: '#f59e0b', height: 3 }} />Overall average</span>
+              </div>
+            </>
+          )}
+        </SectionCard>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #10b981' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Most Improved Subject
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#10b981', mt: 0.5 }}>
-            {kpis.most_improved || 'Loading...'}
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <TrendingUp size={13} /> Positive term-over-term growth
-          </Typography>
-        </Card>
-
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #ef4444' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Needs Critical Support
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444', mt: 0.5 }}>
-            {kpis.needs_attention || 'Loading...'}
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#dc2626', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <AlertTriangle size={13} /> Priority remedial focus
-          </Typography>
-        </Card>
-
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #8b5cf6' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Core Subjects Tracked
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#8b5cf6', mt: 0.5 }}>
-            {subjects.length} Subjects
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, mt: 0.25 }}>
-            Across all state exam terms
-          </Typography>
-        </Card>
-      </Box>
-
-      {/* ── Multi-Term Trend Line Chart ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-              📈 Multi-Term Performance Trajectory
-            </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-              Average subject scores tracked sequentially across assessments
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {subjects.slice(0, 5).map((s, idx) => (
-              <Chip
-                key={s.subject_name}
-                label={s.subject_name}
-                size="small"
-                onClick={() => setHighlightedSubject(highlightedSubject === s.subject_name ? null : s.subject_name)}
-                sx={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: highlightedSubject === s.subject_name ? SUBJECT_COLORS[idx % SUBJECT_COLORS.length] : alpha(SUBJECT_COLORS[idx % SUBJECT_COLORS.length], 0.12),
-                  color: highlightedSubject === s.subject_name ? '#ffffff' : SUBJECT_COLORS[idx % SUBJECT_COLORS.length],
-                  border: `1px solid ${SUBJECT_COLORS[idx % SUBJECT_COLORS.length]}`,
-                }}
-              />
-            ))}
-          </Box>
-        </Box>
-
-        {loading ? (
-          <Box sx={{ minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CircularProgress size={36} sx={{ color: '#4f46e5' }} />
-          </Box>
-        ) : timeline.length > 0 ? (
-          <ResponsiveContainer width="100%" height={320}>
-            <LineChart data={timeline} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="term" tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" />
-              <YAxis domain={[40, 100]} tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" unit="%" />
-              <RTooltip
-                contentStyle={{ background: '#ffffff', borderRadius: 8, border: '1px solid #e2e8f0', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
-                formatter={(val, name) => [`${val}%`, name]}
-              />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-              {subjects.map((s, idx) => {
-                const color = SUBJECT_COLORS[idx % SUBJECT_COLORS.length];
-                const isDimmed = highlightedSubject && highlightedSubject !== s.subject_name;
+        <SectionCard icon={<Layers />} color="#0ea5e9" title="Subject Ranking" subtitle="Average score, best to weakest">
+          {movement.length === 0 ? <ChartEmpty height={300} /> : (
+            <div className="sdx-rows">
+              {movement.map((m, i) => {
+                const c = scoreColor(m.Average);
+                const up = m.delta > 0; const down = m.delta < 0;
                 return (
-                  <Line
-                    key={s.subject_name}
-                    type="monotone"
-                    dataKey={s.subject_name}
-                    stroke={color}
-                    strokeWidth={highlightedSubject === s.subject_name ? 3.5 : 2.2}
-                    opacity={isDimmed ? 0.25 : 1}
-                    dot={{ r: 4, strokeWidth: 1.5, fill: '#ffffff' }}
-                    activeDot={{ r: 6, stroke: color, strokeWidth: 2 }}
-                  />
+                  <div key={m.name} className="sdx-row" style={{ '--c': c }}>
+                    <span className={`sdx-rank ${i === 0 ? 'g1' : i === 1 ? 'g2' : i === 2 ? 'g3' : ''}`}>{i + 1}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="sdx-row-name">{m.name}</div>
+                      <div className="sdx-meter" style={{ '--c': c }}><span style={{ width: `${m.Average}%` }} /></div>
+                    </div>
+                    <div className="sdx-row-val">
+                      {m.Average}%
+                      <small style={{ color: up ? '#059669' : down ? '#e11d48' : '#94a3b8' }}>
+                        {up ? '▲' : down ? '▼' : '•'} {Math.abs(m.delta)}%
+                      </small>
+                    </div>
+                  </div>
                 );
               })}
-            </LineChart>
-          </ResponsiveContainer>
-        ) : (
-          <Box sx={{ minHeight: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Typography sx={{ color: '#94a3b8', fontSize: '0.85rem' }}>No trend data available for selected filter.</Typography>
-          </Box>
+            </div>
+          )}
+        </SectionCard>
+      </div>
+
+      {heat.cols.length > 0 && (
+        <SectionCard icon={<BookOpen />} color="#059669" title="Score Heatmap — Largest Assessments"
+          subtitle="Average % per subject in the six assessments taken by the most students">
+          <TableContainer className="sdx-table">
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Subject</TableCell>
+                  {heat.cols.map((c) => <TableCell key={c} align="center" title={c}>{c.length > 22 ? `${c.slice(0, 21)}…` : c}</TableCell>)}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {heat.rows.map((r) => (
+                  <TableRow key={r.name}>
+                    <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{r.name}</TableCell>
+                    {r.cells.map((v, i) => {
+                      const c = v === null ? '#94a3b8' : heatColor(v);
+                      return (
+                        <TableCell key={i} align="center">
+                          {v === null ? <span style={{ color: '#cbd5e1' }}>—</span> : (
+                            <span style={{
+                              display: 'inline-block', minWidth: 58, padding: '5px 8px', borderRadius: 9, fontWeight: 800,
+                              color: c, background: `color-mix(in srgb, ${c} ${Math.round(8 + (v / 100) * 14)}%, #fff)`,
+                            }}>{v}%</span>
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </SectionCard>
+      )}
+
+      <SectionCard
+        icon={<Award />}
+        color="#4f46e5"
+        title="Subject Diagnostic Breakdown"
+        subtitle="Score trajectory, growth and remedial load per subject"
+        action={(
+          <label className="sdx-search">
+            <Search size={14} />
+            <input value={searchSubject} onChange={(e) => setSearchSubject(e.target.value)} placeholder="Search subject…" aria-label="Search subject" />
+          </label>
         )}
-      </Card>
-
-      {/* ── Subject Performance Matrix Table ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-              📊 Subject Diagnostic Breakdown
-            </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-              Detailed score trajectory, growth delta, and remedial deficits
-            </Typography>
-          </Box>
-          <TextField
-            size="small"
-            placeholder="Search subject..."
-            value={searchSubject}
-            onChange={(e) => setSearchSubject(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search size={14} color="#94a3b8" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 220, '& .MuiOutlinedInput-root': { borderRadius: 2, fontSize: '0.75rem' } }}
-          />
-        </Box>
-
-        <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 2.5, overflow: 'hidden' }}>
+      >
+        <TableContainer className="sdx-table">
           <Table size="small">
             <TableHead>
-              <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', py: 1.2 } }}>
-                <TableCell>Subject Name</TableCell>
-                <TableCell>Subject Code</TableCell>
-                <TableCell align="right">Initial Term</TableCell>
-                <TableCell align="right">Current Term</TableCell>
-                <TableCell align="center">Trajectory Delta</TableCell>
-                <TableCell align="right">Overall Avg %</TableCell>
-                <TableCell align="right">Weak Students (&lt;40%)</TableCell>
-                <TableCell align="center">Mastery Status</TableCell>
+              <TableRow>
+                <TableCell>Subject</TableCell>
+                <TableCell>Code</TableCell>
+                <TableCell align="right">First</TableCell>
+                <TableCell align="right">Latest</TableCell>
+                <TableCell align="center">Change</TableCell>
+                <TableCell sx={{ minWidth: 170 }}>Overall Avg</TableCell>
+                <TableCell align="right">Weak (&lt;40%)</TableCell>
+                <TableCell align="center">Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {filteredSubjects.map((s, idx) => {
-                const isImproving = s.delta > 0;
-                const isDeclining = s.delta < 0;
+                const up = s.delta > 0; const down = s.delta < 0;
+                const [label, mc] = masteryOf(Number(s.avg_score_pct));
+                const c = CHART_COLORS[idx % CHART_COLORS.length];
                 return (
-                  <TableRow key={idx} sx={{ '& td': { py: 1, fontSize: '0.76rem', borderBottom: '1px solid #f1f5f9' }, '&:hover': { background: '#f8fafc' } }}>
-                    <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>
-                      {s.subject_name}
+                  <TableRow key={s.subject_name} onMouseEnter={() => setFocus(s.subject_name)} onMouseLeave={() => setFocus(null)}
+                    sx={{ background: focus === s.subject_name ? '#f8faff' : undefined }}>
+                    <TableCell>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 800, color: '#0f172a' }}>
+                        <i style={{ width: 9, height: 9, borderRadius: 3, background: c, display: 'inline-block' }} />
+                        {s.subject_name}
+                      </span>
                     </TableCell>
-                    <TableCell sx={{ color: '#64748b', fontWeight: 600 }}>
-                      {s.subject_code || 'SUB-0' + (idx + 1)}
-                    </TableCell>
-                    <TableCell align="right" sx={{ color: '#64748b' }}>
-                      {s.initial_score}%
-                    </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 700, color: '#0f172a' }}>
-                      {s.current_score}%
-                    </TableCell>
+                    <TableCell sx={{ color: '#64748b', fontWeight: 600 }}>{s.subject_code || '—'}</TableCell>
+                    <TableCell align="right" sx={{ color: '#64748b' }}>{s.initial_score}%</TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 800, color: '#0f172a' }}>{s.current_score}%</TableCell>
                     <TableCell align="center">
-                      <Chip
-                        icon={isImproving ? <TrendingUp size={12} /> : isDeclining ? <TrendingDown size={12} /> : <Minus size={12} />}
-                        label={`${isImproving ? '+' : ''}${s.delta}%`}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                          background: isImproving ? '#ecfdf5' : isDeclining ? '#fef2f2' : '#f1f5f9',
-                          color: isImproving ? '#059669' : isDeclining ? '#dc2626' : '#64748b',
-                        }}
-                      />
+                      <Pill color={up ? '#059669' : down ? '#e11d48' : '#64748b'}>
+                        {up ? <TrendingUp size={12} /> : down ? <TrendingDown size={12} /> : <Minus size={12} />}
+                        {up ? '+' : ''}{s.delta}%
+                      </Pill>
                     </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800, color: s.avg_score_pct >= 70 ? '#059669' : s.avg_score_pct >= 60 ? '#4f46e5' : '#ef4444' }}>
-                      {s.avg_score_pct}%
+                    <TableCell>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="sdx-meter" style={{ '--c': scoreColor(s.avg_score_pct), flex: 1 }}><span style={{ width: `${s.avg_score_pct}%` }} /></div>
+                        <b style={{ color: scoreColor(s.avg_score_pct), fontSize: '0.8rem' }}>{s.avg_score_pct}%</b>
+                      </div>
                     </TableCell>
-                    <TableCell align="right" sx={{ color: '#dc2626', fontWeight: 700 }}>
-                      {(s.weak_count || 0).toLocaleString()}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Chip
-                        label={s.avg_score_pct >= 75 ? 'Mastery' : s.avg_score_pct >= 60 ? 'Proficient' : 'Needs Support'}
-                        size="small"
-                        sx={{
-                          height: 20,
-                          fontSize: '0.64rem',
-                          fontWeight: 800,
-                          background: s.avg_score_pct >= 75 ? '#d1fae5' : s.avg_score_pct >= 60 ? '#e0e7ff' : '#fee2e2',
-                          color: s.avg_score_pct >= 75 ? '#065f46' : s.avg_score_pct >= 60 ? '#4338ca' : '#991b1b',
-                        }}
-                      />
-                    </TableCell>
+                    <TableCell align="right" sx={{ color: '#e11d48', fontWeight: 800 }}>{(s.weak_count || 0).toLocaleString('en-IN')}</TableCell>
+                    <TableCell align="center"><Pill color={mc}>{label}</Pill></TableCell>
                   </TableRow>
                 );
               })}
             </TableBody>
           </Table>
         </TableContainer>
-      </Card>
-    </Box>
+      </SectionCard>
+    </div>
   );
 }

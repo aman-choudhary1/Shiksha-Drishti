@@ -18,54 +18,37 @@ import {
 } from "recharts";
 import { motion, AnimatePresence } from "framer-motion";
 import { stateApi, masterApi } from "../../services/api";
+import { KpiGrid, KpiCard, PageHead, Pill, ChartTooltip } from "./stateKit";
 
 const GRADE_COLORS = { "A+": "#10b981", "A": "#4f46e5", "B": "#0ea5e9", "C": "#f59e0b", "Remedial": "#ef4444" };
 const fadeUp = { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3, ease: "easeOut" } };
 const stagger = (i) => ({ ...fadeUp, transition: { duration: 0.3, delay: i * 0.04, ease: "easeOut" } });
 
-function CustomTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
+function CustomTooltip(props) {
+  return <ChartTooltip {...props} unit="" />;
+}
+
+function SectionHeader({ icon, title, subtitle, action, color = "#4f46e5" }) {
   return (
-    <Box sx={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 2.5, p: 1.5, boxShadow: "0 10px 25px -5px rgba(15,23,42,0.12)", minWidth: 160 }}>
-      <Typography sx={{ color: "#0f172a", fontSize: "0.78rem", fontWeight: 700, mb: 0.75, pb: 0.5, borderBottom: "1px solid #f1f5f9" }}>{label}</Typography>
-      {payload.map((p, i) => (
-        <Box key={i} sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mt: 0.4 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
-            <Box sx={{ width: 8, height: 8, borderRadius: "50%", background: p.color || p.fill }} />
-            <Typography sx={{ color: "#64748b", fontSize: "0.72rem", fontWeight: 600 }}>{p.name}:</Typography>
-          </Box>
-          <Typography sx={{ color: "#0f172a", fontSize: "0.75rem", fontWeight: 800 }}>{typeof p.value === "number" && p.value % 1 !== 0 ? p.value.toFixed(1) : Number(p.value).toLocaleString()}</Typography>
-        </Box>
-      ))}
-    </Box>
+    <div className="sdx-section-head" style={{ padding: 0, marginBottom: 14, "--c": color }}>
+      <div className="sdx-section-title">
+        <span className="sdx-section-icon" aria-hidden="true">{icon}</span>
+        <div>
+          <h3>{title}</h3>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+      </div>
+      {action && <div className="sdx-section-action">{action}</div>}
+    </div>
   );
 }
 
-function SectionHeader({ icon, title, subtitle, action }) {
+function LightCard({ children, delay = 0 }) {
   return (
-    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "wrap", gap: 1 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-        <Box sx={{ width: 34, height: 34, borderRadius: 2, background: "linear-gradient(135deg, #312e81, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", boxShadow: "0 2px 6px rgba(79,70,229,0.2)" }}>
-          {icon}
-        </Box>
-        <Box>
-          <Typography sx={{ fontWeight: 800, color: "#0f172a", fontSize: "0.92rem", fontFamily: '"Plus Jakarta Sans", sans-serif', lineHeight: 1.2 }}>
-            {title}
-          </Typography>
-          {subtitle && <Typography sx={{ color: "#64748b", fontSize: "0.72rem", fontWeight: 500, mt: 0.25 }}>{subtitle}</Typography>}
-        </Box>
-      </Box>
-      {action}
-    </Box>
-  );
-}
-
-function LightCard({ children, sx = {}, delay = 0 }) {
-  return (
-    <motion.div {...stagger(delay)} style={{ height: "100%", width: "100%" }}>
-      <Card elevation={0} sx={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 3, boxShadow: "0 1px 3px rgba(15,23,42,0.04)", height: "100%", width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", ...sx }}>
-        <CardContent sx={{ p: { xs: 2, sm: 2.25 }, flex: 1, "&:last-child": { pb: { xs: 2, sm: 2.25 } } }}>{children}</CardContent>
-      </Card>
+    <motion.div {...stagger(delay)} style={{ height: "100%", width: "100%", minWidth: 0 }}>
+      <section className="sdx-section" style={{ height: "100%" }}>
+        <div className="sdx-section-body" style={{ paddingTop: 18 }}>{children}</div>
+      </section>
     </motion.div>
   );
 }
@@ -207,7 +190,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
     { id: 3, label: `Student Directory & Honor Roll (${students.length})`, icon: <People sx={{ fontSize: 17 }} /> },
   ];
 
-  const thSx = { background: "#f8fafc", color: "#334155", fontWeight: 800, fontSize: "0.72rem", textTransform: "uppercase", py: 1.2, borderBottom: "2px solid #e2e8f0" };
+  const thSx = {};
   const trSx = { "& td": { py: 1, fontSize: "0.78rem", borderBottom: "1px solid #f8fafc" }, "&:hover": { background: "#fafafa" } };
   const trBlueSx = { "& td": { py: 0.9, fontSize: "0.78rem", borderBottom: "1px solid #f8fafc" }, "&:hover": { background: "#eef2ff" } };
 
@@ -226,71 +209,49 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
   );
 
   return (
-    <Box sx={{ width: "100%", display: "flex", flexDirection: "column", gap: 2.2 }}>
+    <Box className="sdx-page" sx={{ width: "100%" }}>
 
-      {/* ── Sleek Integrated Sub-Toolbar & Filter Header ── */}
-      <motion.div {...fadeUp}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: "1px solid #e2e8f0", background: "#ffffff", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1.5, mb: 1.5, pb: 1.5, borderBottom: "1px solid #f1f5f9" }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-              <Box sx={{ width: 36, height: 36, borderRadius: 2, background: "linear-gradient(135deg, #312e81, #4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", boxShadow: "0 2px 8px rgba(79,70,229,0.2)" }}>
-                <People sx={{ fontSize: 20 }} />
-              </Box>
-              <Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#0f172a" }}>State Student Analytics Command</Typography>
-                  <Chip label={`${(kpis.total_evaluated || 0).toLocaleString()} Evaluated`} size="small" sx={{ background: "#ecfdf5", color: "#059669", fontWeight: 800, fontSize: "0.68rem", height: 20 }} />
-                </Box>
-                <Typography sx={{ color: "#64748b", fontSize: "0.72rem" }}>Real-time student mastery, grade progression & diagnostic intervention</Typography>
-              </Box>
-            </Box>
-            <Button
-              size="small"
-              onClick={() => loadData(true)}
-              startIcon={refreshing ? <CircularProgress size={13} color="inherit" /> : <Refresh sx={{ fontSize: 15 }} />}
-              disabled={refreshing}
-              variant="outlined"
-              sx={{ borderRadius: 2, fontSize: "0.75rem", fontWeight: 700, color: "#4f46e5", borderColor: "#c7d2fe", background: "#eef2ff", "&:hover": { background: "#e0e7ff" } }}
-            >
-              {refreshing ? "Refreshing..." : "Sync Analytics"}
-            </Button>
-          </Box>
+      <PageHead
+        icon={<People />}
+        title="State Student Performance & Cohort Analytics"
+        subtitle="Grade mastery, subject diagnostics, district drill-down and the student honour roll"
+        color="#0891b2"
+        color2="#4f46e5"
+        chips={<>
+          <Pill color="#0891b2">{(kpis.total_evaluated || 0).toLocaleString("en-IN")} evaluated</Pill>
+          <Pill color="#4f46e5">{kpis.avg_score ?? 0}% average</Pill>
+          <Pill color="#e11d48">{(kpis.remedial_count || 0).toLocaleString("en-IN")} remedial</Pill>
+        </>}
+        actions={(
+          <button type="button" className="sdx-abtn" onClick={() => loadData(true)} disabled={refreshing}>
+            <Refresh sx={{ fontSize: 16 }} className={refreshing ? "spin" : ""} /> {refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+        )}
+      />
 
-          {/* Clean Segmented Navigation Pills */}
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-            {primaryTabs.map((t) => {
-              const active = activeTab === t.id;
-              return (
-                <Button
-                  key={t.id}
-                  onClick={() => setActiveTab(t.id)}
-                  startIcon={t.icon}
-                  disableRipple
-                  sx={{
-                    borderRadius: 2.5,
-                    px: 2,
-                    py: 0.75,
-                    fontSize: "0.78rem",
-                    fontWeight: active ? 800 : 600,
-                    textTransform: "none",
-                    background: active ? "linear-gradient(135deg, #312e81, #4f46e5)" : "#f8fafc",
-                    color: active ? "#ffffff" : "#64748b",
-                    boxShadow: active ? "0 4px 12px rgba(79,70,229,0.25)" : "none",
-                    border: `1px solid ${active ? "transparent" : "#e2e8f0"}`,
-                    transition: "all 0.2s ease",
-                    "&:hover": {
-                      background: active ? "linear-gradient(135deg, #312e81, #4f46e5)" : "#f1f5f9",
-                      color: active ? "#ffffff" : "#0f172a"
-                    }
-                  }}
-                >
-                  {t.label}
-                </Button>
-              );
-            })}
-          </Box>
-        </Card>
-      </motion.div>
+      <KpiGrid cols={5}>
+        <KpiCard label="Students Evaluated" value={(kpis.total_evaluated || 0).toLocaleString("en-IN")} icon={<Groups sx={{ fontSize: 20 }} />}
+          color="#4f46e5" gradientTo="#818cf8" badge="Cohort" waveTop="58%" sub="With marks this session" />
+        <KpiCard label="Average Score" value={`${kpis.avg_score ?? 0}%`} icon={<Speed sx={{ fontSize: 20 }} />}
+          color="#0284c7" gradientTo="#38bdf8" badge={`σ ${kpis.score_stddev ?? 0}`} progress={Number(kpis.avg_score) || 0} sub="State mean across subjects" />
+        <KpiCard label="Pass Rate" value={`${kpis.pass_rate_pct ?? 0}%`} icon={<CheckCircle sx={{ fontSize: 20 }} />}
+          color="#059669" gradientTo="#34d399" badge="≥40%" progress={Number(kpis.pass_rate_pct) || 0} sub="Students at or above 40%" />
+        <KpiCard label="High Achievers" value={(kpis.high_achievers || 0).toLocaleString("en-IN")} icon={<EmojiEvents sx={{ fontSize: 20 }} />}
+          color="#9333ea" gradientTo="#c084fc" badge={`${kpis.high_achiever_pct ?? 0}%`} progress={Number(kpis.high_achiever_pct) || 0} sub="Scoring 75% and above" />
+        <KpiCard label="Remedial Cohort" value={(kpis.remedial_count || 0).toLocaleString("en-IN")} icon={<Warning sx={{ fontSize: 20 }} />}
+          color="#e11d48" gradientTo="#fb7185" badge={`${kpis.remedial_pct ?? 0}%`} progress={Number(kpis.remedial_pct) || 0} sub="Below 40%: needs support" />
+      </KpiGrid>
+
+      <div style={{ display: "flex" }}>
+        <div className="sdx-seg" style={{ "--c": "#4f46e5" }} role="tablist">
+          {primaryTabs.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={activeTab === t.id} className={activeTab === t.id ? "on" : ""}
+              onClick={() => setActiveTab(t.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 14px" }}>
+              {t.icon}{t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* ── Sub-Views ── */}
       <AnimatePresence mode="wait">
@@ -303,17 +264,25 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1fr 2fr" }, gap: 2.2 }}>
               <LightCard delay={0}>
                 <SectionHeader icon={<BarChartIcon sx={{ fontSize: 20 }} />} title="State Grade Distribution" subtitle={`${(kpis.total_evaluated || 0).toLocaleString()} students categorized`} />
-                <Box sx={{ height: 230 }}>
+                <Box sx={{ height: 230, position: "relative" }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={84} paddingAngle={3} dataKey="value">
-                        {pieData.map((e, i) => <Cell key={i} fill={e.color} stroke="#ffffff" strokeWidth={2} />)}
+                    <PieChart key={kpis.total_evaluated || 0}>
+                      <Pie data={pieData} cx="50%" cy="50%" innerRadius={66} outerRadius={100} paddingAngle={2.5} cornerRadius={6} dataKey="value" stroke="none">
+                        {pieData.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Pie>
-                      <RechartsTooltip formatter={(v, n) => [`${Number(v).toLocaleString()} students`, n]} />
-                      <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: "#475569", fontSize: "0.72rem", fontWeight: 600 }}>{v}</span>} />
+                      <RechartsTooltip content={<CustomTooltip />} />
                     </PieChart>
                   </ResponsiveContainer>
+                  <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none" }}>
+                    <Box sx={{ textAlign: "center" }}>
+                      <Typography sx={{ fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 800, fontSize: "1.45rem", color: "#0f172a", lineHeight: 1 }}>{(kpis.total_evaluated || 0).toLocaleString("en-IN")}</Typography>
+                      <Typography sx={{ fontSize: "0.68rem", color: "#64748b", fontWeight: 700, mt: 0.4 }}>students</Typography>
+                    </Box>
+                  </Box>
                 </Box>
+                <div className="sdx-legend">
+                  {pieData.map((p) => <span key={p.name}><i style={{ background: p.color }} />{p.name}</span>)}
+                </div>
                 <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1, mt: 1, pt: 1, borderTop: "1px solid #f1f5f9" }}>
                   {[{ label: "A+/A (Top)", val: ((gradeDist.a_plus || 0) + (gradeDist.a || 0)).toLocaleString(), c: "#10b981" }, { label: "B/C (Mid)", val: ((gradeDist.b || 0) + (gradeDist.c || 0)).toLocaleString(), c: "#0ea5e9" }, { label: "Remedial", val: (gradeDist.remedial || 0).toLocaleString(), c: "#ef4444" }].map((g, i) => (
                     <Box key={i} sx={{ textAlign: "center", p: 1, borderRadius: 2, background: alpha(g.c, 0.05) }}>
@@ -325,16 +294,16 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
               </LightCard>
 
               <LightCard delay={1}>
-                <SectionHeader icon={<MapOutlined sx={{ fontSize: 20 }} />} title="Top District Score Benchmarks" subtitle="Average student score % across top reporting districts" action={<Button size="small" onClick={() => setActiveTab(2)} endIcon={<ArrowForward sx={{ fontSize: 14 }} />} sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#4f46e5" }}>All 33 Districts</Button>} />
+                <SectionHeader icon={<MapOutlined sx={{ fontSize: 20 }} />} title="Top District Score Benchmarks" subtitle={`Top 15 districts by average score · dashed line = state average (${kpis.avg_score || 0}%)`} action={<Button size="small" onClick={() => setActiveTab(2)} endIcon={<ArrowForward sx={{ fontSize: 14 }} />} sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#4f46e5" }}>All 33 Districts</Button>} />
                 <Box sx={{ height: 265 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <RechartsBarChart data={distBarData} margin={{ top: 8, right: 10, left: -20, bottom: 30 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                    <RechartsBarChart key={distBarData.length} data={distBarData} margin={{ top: 8, right: 10, left: -20, bottom: 30 }}>
+                      <CartesianGrid strokeDasharray="4 4" stroke="#eef2f7" vertical={false} />
                       <XAxis dataKey="name" tick={{ fill: "#475569", fontSize: 10, fontWeight: 600 }} angle={-30} textAnchor="end" interval={0} />
                       <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
                       <RechartsTooltip content={<CustomTooltip />} />
-                      <Bar dataKey="Avg Score" radius={[5, 5, 0, 0]}>{distBarData.map((e, i) => <Cell key={i} fill={e["Avg Score"] >= 70 ? "#10b981" : e["Avg Score"] >= 55 ? "#4f46e5" : "#f59e0b"} />)}</Bar>
-                      <ReferenceLine y={kpis.avg_score || 0} stroke="#ef4444" strokeDasharray="4 4" />
+                      <Bar dataKey="Avg Score" radius={[8, 8, 0, 0]} maxBarSize={30}>{distBarData.map((e, i) => <Cell key={i} fill={e["Avg Score"] >= 75 ? "#10b981" : e["Avg Score"] >= 65 ? "#4f46e5" : e["Avg Score"] >= 55 ? "#0ea5e9" : "#f59e0b"} />)}</Bar>
+                      <ReferenceLine y={kpis.avg_score || 0} stroke="#e11d48" strokeDasharray="5 4" strokeWidth={1.5} />
                     </RechartsBarChart>
                   </ResponsiveContainer>
                 </Box>
@@ -343,11 +312,11 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
 
             <LightCard delay={2}>
               <SectionHeader icon={<Speed sx={{ fontSize: 20 }} />} title="State-Wide Student Performance Scorecard" subtitle="Cohort summary across standard academic grade bands" />
-              <TableContainer>
+              <TableContainer className="sdx-table">
                 <Table size="small">
                   <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Grade Band</TableCell><TableCell align="right">Students</TableCell><TableCell align="right">% of Cohort</TableCell><TableCell align="center">Score Range</TableCell><TableCell align="center">Pedagogical Directive</TableCell></TableRow></TableHead>
                   <TableBody>
-                    {[{ band: "A+ (>=90%)", val: gradeDist.a_plus || 0, range: "90-100%", color: "#10b981", action: "Excellence Recognition & SCERT Merit" }, { band: "A (75-89%)", val: gradeDist.a || 0, range: "75-89%", color: "#4f46e5", action: "Advanced Enrichment Support" }, { band: "B (60-74%)", val: gradeDist.b || 0, range: "60-74%", color: "#0ea5e9", action: "Targeted Practice Modules" }, { band: "C (40-59%)", val: gradeDist.c || 0, range: "40-59%", color: "#f59e0b", action: "Foundational Bridge Course" }, { band: "Remedial (&lt;40%)", val: gradeDist.remedial || 0, range: "<40%", color: "#ef4444", action: "Project ARISE Remediation Drive" }].map((row, i) => {
+                    {[{ band: "A+ (>=90%)", val: gradeDist.a_plus || 0, range: "90-100%", color: "#10b981", action: "Excellence Recognition & SCERT Merit" }, { band: "A (75-89%)", val: gradeDist.a || 0, range: "75-89%", color: "#4f46e5", action: "Advanced Enrichment Support" }, { band: "B (60-74%)", val: gradeDist.b || 0, range: "60-74%", color: "#0ea5e9", action: "Targeted Practice Modules" }, { band: "C (40-59%)", val: gradeDist.c || 0, range: "40-59%", color: "#f59e0b", action: "Foundational Bridge Course" }, { band: "Remedial (<40%)", val: gradeDist.remedial || 0, range: "<40%", color: "#ef4444", action: "Project ARISE Remediation Drive" }].map((row, i) => {
                       const pct = Math.round((row.val / (kpis.total_evaluated || 1)) * 100);
                       return (
                         <TableRow key={i} sx={trSx}>
@@ -376,11 +345,11 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                 <SectionHeader icon={<Insights sx={{ fontSize: 20 }} />} title="Subject Mastery Radar" subtitle="Average score % across core academic subjects" />
                 <Box sx={{ height: 280 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart data={subjectRadarData}>
+                    <RadarChart key={subjectRadarData.length} data={subjectRadarData} outerRadius="72%">
                       <PolarGrid stroke="#e2e8f0" />
                       <PolarAngleAxis dataKey="subject" tick={{ fill: "#334155", fontSize: 11, fontWeight: 700 }} />
                       <PolarRadiusAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 9 }} />
-                      <Radar name="State Avg %" dataKey="score" stroke="#4f46e5" fill="#4f46e5" fillOpacity={0.25} />
+                      <Radar name="State Avg %" dataKey="score" stroke="#4f46e5" strokeWidth={2.5} fill="#6366f1" fillOpacity={0.22} dot={{ r: 4, fill: "#fff", stroke: "#4f46e5", strokeWidth: 2 }} />
                     </RadarChart>
                   </ResponsiveContainer>
                 </Box>
@@ -390,14 +359,14 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
                 <SectionHeader icon={<Groups sx={{ fontSize: 20 }} />} title="Gender Parity in Learning" subtitle="Comparative academic mastery across male and female students" />
                 <Box sx={{ height: 280 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <RechartsBarChart data={genderBarData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                    <RechartsBarChart key={kpis.total_evaluated || 0} data={genderBarData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="4 4" stroke="#eef2f7" vertical={false} />
                       <XAxis dataKey="metric" tick={{ fill: "#475569", fontSize: 11, fontWeight: 600 }} />
                       <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
                       <RechartsTooltip content={<CustomTooltip />} />
                       <Legend iconSize={10} formatter={(v) => <span style={{ color: "#475569", fontSize: "0.72rem", fontWeight: 600 }}>{v}</span>} />
-                      <Bar dataKey="Male" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="Female" fill="#ec4899" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Male" fill="#4f46e5" radius={[8, 8, 0, 0]} maxBarSize={38} />
+                      <Bar dataKey="Female" fill="#ec4899" radius={[8, 8, 0, 0]} maxBarSize={38} />
                     </RechartsBarChart>
                   </ResponsiveContainer>
                 </Box>
@@ -407,7 +376,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
             {benchmarkMatrix.length > 0 && (
               <LightCard delay={2}>
                 <SectionHeader icon={<CompareArrows sx={{ fontSize: 20 }} />} title="Class × Subject Benchmark Matrix" subtitle="State-wide average score by class and subject" />
-                <TableContainer sx={{ maxHeight: 400 }}>
+                <TableContainer className="sdx-table" sx={{ maxHeight: 400 }}>
                   <Table size="small" stickyHeader>
                     <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Class</TableCell><TableCell>Subject</TableCell><TableCell align="right">Evaluated</TableCell><TableCell align="right">Avg Score</TableCell><TableCell align="right">Weak Students</TableCell><TableCell sx={{ minWidth: 120 }}>Score Indicator</TableCell><TableCell align="center">Status</TableCell></TableRow></TableHead>
                     <TableBody>
@@ -437,7 +406,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
           <motion.div key="view2" {...fadeUp} style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%" }}>
             <LightCard delay={0}>
               <SectionHeader icon={<MapOutlined sx={{ fontSize: 20 }} />} title="District Student Performance Standings" subtitle={`Comprehensive ranking of all ${districtBreakdown.length} reporting districts`} />
-              <TableContainer sx={{ maxHeight: 420 }}>
+              <TableContainer className="sdx-table" sx={{ maxHeight: 420 }}>
                 <Table size="small" stickyHeader>
                   <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Rank</TableCell><TableCell>District</TableCell><TableCell align="right">Evaluated</TableCell><TableCell align="right">Avg Score</TableCell><TableCell align="right">Pass Rate</TableCell><TableCell align="right">High Achievers</TableCell><TableCell align="right">Remedial (&lt;40%)</TableCell><TableCell align="center">Tier</TableCell></TableRow></TableHead>
                   <TableBody>
@@ -460,7 +429,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
 
             <LightCard delay={1}>
               <SectionHeader icon={<School sx={{ fontSize: 20 }} />} title="Educational Block-Level Drilldown" subtitle="Block performance with instant search" action={<TextField size="small" placeholder="Filter blocks or districts..." value={blockSearch} onChange={(e) => setBlockSearch(e.target.value)} InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 16, color: "#94a3b8" }} /></InputAdornment>, endAdornment: blockSearch && <InputAdornment position="end"><IconButton size="small" onClick={() => setBlockSearch("")}><Close sx={{ fontSize: 13 }} /></IconButton></InputAdornment>, sx: { borderRadius: 2, fontSize: "0.78rem", background: "#f8fafc", width: 220 } }} />} />
-              <TableContainer sx={{ maxHeight: 420 }}>
+              <TableContainer className="sdx-table" sx={{ maxHeight: 420 }}>
                 <Table size="small" stickyHeader>
                   <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Rank</TableCell><TableCell>Block</TableCell><TableCell>District</TableCell><TableCell align="right">Evaluated</TableCell><TableCell align="right">Avg Score</TableCell><TableCell align="right">Pass Rate</TableCell><TableCell align="right">Remedial (&lt;40%)</TableCell><TableCell align="center">Tier</TableCell></TableRow></TableHead>
                   <TableBody>
@@ -530,7 +499,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
             {/* Student Directory Table */}
             <LightCard delay={0}>
               <SectionHeader icon={<People sx={{ fontSize: 20 }} />} title="State Student Roster Explorer" subtitle={`Showing ${filteredStudents.length} of ${students.length} evaluated students`} />
-              <TableContainer sx={{ maxHeight: 460 }}>
+              <TableContainer className="sdx-table" sx={{ maxHeight: 460 }}>
                 <Table size="small" stickyHeader>
                   <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Rank</TableCell><TableCell>Student Name</TableCell><TableCell>Gender</TableCell><TableCell>Class</TableCell><TableCell>School</TableCell><TableCell>Block</TableCell><TableCell>District</TableCell><TableCell align="right">Score</TableCell><TableCell align="right">Assessments</TableCell><TableCell align="center">Grade</TableCell></TableRow></TableHead>
                   <TableBody>
@@ -560,7 +529,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" }, gap: 2.2 }}>
               <LightCard delay={1}>
                 <SectionHeader icon={<EmojiEvents sx={{ fontSize: 20 }} />} title="State Honor Roll (Top Rankers)" subtitle="Students scoring 90%+ across academic assessments" action={<Chip label={`${topStudents.length} Scholars`} size="small" sx={{ background: "#ecfdf5", color: "#059669", fontWeight: 800 }} />} />
-                <TableContainer sx={{ maxHeight: 380 }}>
+                <TableContainer className="sdx-table" sx={{ maxHeight: 380 }}>
                   <Table size="small" stickyHeader>
                     <TableHead><TableRow sx={{ "& th": thSx }}><TableCell>Rank</TableCell><TableCell>Student</TableCell><TableCell>Class</TableCell><TableCell>District</TableCell><TableCell align="right">Score</TableCell><TableCell align="center">Grade</TableCell></TableRow></TableHead>
                     <TableBody>
@@ -581,7 +550,7 @@ export default function AdminStudentPerformance({ filterParams = EMPTY_OBJ }) {
 
               <LightCard delay={2}>
                 <SectionHeader icon={<Warning sx={{ fontSize: 20 }} />} title="Remedial Priority Cohort" subtitle="Students scoring below 40% — immediate intervention required" action={<Chip label={`${remedialStudents.length} Students`} size="small" sx={{ background: "#fef2f2", color: "#dc2626", fontWeight: 800 }} />} />
-                <TableContainer sx={{ maxHeight: 380 }}>
+                <TableContainer className="sdx-table" sx={{ maxHeight: 380 }}>
                   <Table size="small" stickyHeader>
                     <TableHead><TableRow sx={{ "& th": { background: "#fef2f2", color: "#7f1d1d", fontWeight: 800, fontSize: "0.72rem", textTransform: "uppercase", py: 1.2 } }}><TableCell>Student</TableCell><TableCell>Class</TableCell><TableCell>District</TableCell><TableCell align="right">Score</TableCell><TableCell align="center">Urgency</TableCell></TableRow></TableHead>
                     <TableBody>

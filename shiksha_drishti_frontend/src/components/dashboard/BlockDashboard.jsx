@@ -210,6 +210,9 @@ function BlockKpiCard({ label, value, sub, color, gradientTo, icon, badge, waveP
   );
 }
 
+// Question Diagnostics tab is hidden; set to true to show it again.
+const SHOW_QUESTION_DIAGNOSTICS = false;
+
 export default function BlockDashboard() {
   const { user } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
@@ -600,11 +603,13 @@ export default function BlockDashboard() {
             }
           }}
         >
-          <Tab icon={<Dashboard sx={{ fontSize: 18 }} />} iconPosition="start" label="विकासखंड विहंगावलोकन (Overview)" />
-          <Tab icon={<Business sx={{ fontSize: 18 }} />} iconPosition="start" label={`संकुल रैंकिंग (${clusters.length} Clusters)`} />
-          <Tab icon={<School sx={{ fontSize: 18 }} />} iconPosition="start" label={`शाला तालिका (${schools.length} Schools)`} />
-          <Tab icon={<AutoAwesome sx={{ fontSize: 18 }} />} iconPosition="start" label={`प्रश्न एवं LO निदानात्मक (${questions.length})`} />
-          <Tab icon={<People sx={{ fontSize: 18 }} />} iconPosition="start" label={`शिक्षक एवं CAC मैट्रिक्स (${faculty.length})`} />
+          <Tab value={0} icon={<Dashboard sx={{ fontSize: 18 }} />} iconPosition="start" label="विकासखंड विहंगावलोकन (Overview)" />
+          <Tab value={1} icon={<Business sx={{ fontSize: 18 }} />} iconPosition="start" label={`संकुल रैंकिंग (${clusters.length} Clusters)`} />
+          <Tab value={2} icon={<School sx={{ fontSize: 18 }} />} iconPosition="start" label={`शाला तालिका (${schools.length} Schools)`} />
+          {/* Question Diagnostics tab (hidden)
+          <Tab value={3} icon={<AutoAwesome sx={{ fontSize: 18 }} />} iconPosition="start" label={`प्रश्न एवं LO निदानात्मक (${questions.length})`} />
+          */}
+          <Tab value={4} icon={<People sx={{ fontSize: 18 }} />} iconPosition="start" label={`शिक्षक एवं CAC मैट्रिक्स (${faculty.length})`} />
         </Tabs>
       </Paper>
 
@@ -1269,7 +1274,7 @@ export default function BlockDashboard() {
       {/* ═══════════════════════════════════════════════════════════
           TAB 3: QUESTION & LEARNING OUTCOME (LO) DIAGNOSTICS
           ═══════════════════════════════════════════════════════════ */}
-      {activeTab === 3 && (
+      {SHOW_QUESTION_DIAGNOSTICS && activeTab === 3 && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
           <Card
             elevation={0}

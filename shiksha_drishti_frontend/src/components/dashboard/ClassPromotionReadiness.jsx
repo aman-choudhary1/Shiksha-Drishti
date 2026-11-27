@@ -1,31 +1,45 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import {
-  Box, Typography, Card, Chip, Button, IconButton,
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, LinearProgress, Stack, Select, MenuItem, FormControl,
-  InputLabel, TextField, InputAdornment, alpha, CircularProgress,
-  Dialog, DialogTitle, DialogContent, DialogActions
-} from '@mui/material';
-import {
-  GraduationCap, AlertTriangle, CheckCircle2, HelpCircle,
-  Search, RefreshCw, Filter, BellRing, UserCheck, UserX,
-  FileText, ArrowUpRight, School, ChevronRight
+  GraduationCap, AlertTriangle, CheckCircle2, HelpCircle, Search, RefreshCw, BellRing, Users, MapPin, BarChart3, ClipboardList,
 } from 'lucide-react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
-  ResponsiveContainer, Legend
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer,
 } from 'recharts';
 import { stateApi } from '../../services/api';
+import { KpiGrid, KpiCard, PageHead, SectionCard, Pill, ChartTooltip, ChartEmpty, axisProps, gridProps, scoreColor } from './stateKit';
+
+const STATUS = {
+  READY:       { label: 'Promotion Ready', color: '#059669' },
+  CONDITIONAL: { label: 'Conditional',     color: '#d97706' },
+  AT_RISK:     { label: 'Critical At-Risk', color: '#e11d48' },
+};
+
+// "Hindi (22%), English (12%), Hindi (23%)" → one entry per subject, its lowest score.
+function failingList(text) {
+  if (!text) return [];
+  const best = new Map();
+  text.split(',').forEach((part) => {
+    const m = part.trim().match(/^(.*?)\s*\((\d+(?:\.\d+)?)%\)$/);
+    const name = m ? m[1].trim() : part.trim();
+    const pct = m ? Number(m[2]) : null;
+    if (!name) return;
+    const prev = best.get(name);
+    if (prev === undefined || (pct !== null && (prev === null || pct < prev))) best.set(name, pct);
+  });
+  return [...best.entries()].map(([name, pct]) => ({ name, pct })).sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0));
+}
+
+const classNum = (n) => Number(String(n).replace(/\D/g, '')) || 0;
 
 export default function ClassPromotionReadiness({ districtFilter = 'ALL', classFilter = 'ALL' }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedClass, setSelectedClass] = useState(classFilter || 'ALL');
-  const [selectedDistrict, setSelectedDistrict] = useState(districtFilter || 'ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL', 'AT_RISK', 'CONDITIONAL', 'READY'
+  const [selectedDistrict] = useState(districtFilter || 'ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedStudentForModal, setSelectedStudentForModal] = useState(null);
   const [alertSuccess, setAlertSuccess] = useState('');
 
   const fetchReadiness = async () => {
@@ -47,333 +61,207 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
 
   useEffect(() => {
     fetchReadiness();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedClass, selectedDistrict]);
 
   const kpis = data?.kpis || {};
-  const classBreakdown = data?.class_breakdown || [];
-  const students = data?.students || [];
+  const classBreakdown = useMemo(
+    () => [...(data?.class_breakdown || [])].sort((a, b) => classNum(a.class_name) - classNum(b.class_name)),
+    [data],
+  );
+  const hotspots = useMemo(
+    () => [...(data?.district_breakdown || [])].sort((a, b) => (b.at_risk_pct - a.at_risk_pct) || (b.at_risk_count - a.at_risk_count)).slice(0, 6),
+    [data],
+  );
+  const students = useMemo(() => data?.students || [], [data]);
 
   const filteredStudents = useMemo(() => {
-    return students.filter(s => {
+    const q = searchTerm.trim().toLowerCase();
+    return students.filter((s) => {
       const matchStatus = statusFilter === 'ALL' || s.promotion_status === statusFilter;
-      const matchSearch = !searchTerm.trim() ||
-        (s.student_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (s.school_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (s.roll_number || '').toLowerCase().includes(searchTerm.toLowerCase());
+      const matchSearch = !q
+        || (s.student_name || '').toLowerCase().includes(q)
+        || (s.school_name || '').toLowerCase().includes(q)
+        || String(s.roll_number || '').toLowerCase().includes(q);
       return matchStatus && matchSearch;
     });
   }, [students, statusFilter, searchTerm]);
 
   const handleSendNudge = (student) => {
-    setAlertSuccess(`Parent SMS notification & Teacher Remedial Directive queued for ${student.student_name}`);
+    setAlertSuccess(`Parent SMS notification & teacher remedial directive queued for ${student.student_name}`);
     setTimeout(() => setAlertSuccess(''), 4000);
   };
 
+  const maxRisk = Math.max(1, ...hotspots.map((d) => Number(d.at_risk_pct) || 0));
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* ── Top Header Bar ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{
-              width: 44, height: 44, borderRadius: 2.5,
-              background: 'linear-gradient(135deg, #059669, #4f46e5)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#ffffff', boxShadow: '0 4px 12px rgba(5, 150, 105, 0.25)'
-            }}>
-              <GraduationCap size={24} />
-            </Box>
-            <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: '#0f172a' }}>
-                Class Promotion & Academic Retention Readiness
-              </Typography>
-              <Typography sx={{ fontSize: '0.75rem', color: '#64748b' }}>
-                Early-warning identification of at-risk students based on teacher-submitted class report cards
-              </Typography>
-            </Box>
-          </Box>
+    <div className="sdx-page">
+      <PageHead
+        icon={<GraduationCap />}
+        title="Class Promotion & Retention Readiness"
+        subtitle="Early warning for students at risk, from teacher-submitted class report cards"
+        color="#059669"
+        color2="#4f46e5"
+        chips={<>
+          <Pill color="#059669">{kpis.ready_pct ?? 0}% ready</Pill>
+          <Pill color="#d97706">{(kpis.conditional_count || 0).toLocaleString('en-IN')} conditional</Pill>
+          <Pill color="#e11d48">{(kpis.at_risk_count || 0).toLocaleString('en-IN')} at risk</Pill>
+        </>}
+        actions={<>
+          <select className="sdx-select" value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} aria-label="Grade / Class">
+            <option value="ALL">All Grades (1–12)</option>
+            {[...Array(12)].map((_, i) => <option key={i + 1} value={`Class ${i + 1}`}>Class {i + 1}</option>)}
+          </select>
+          <button type="button" className="sdx-abtn" onClick={fetchReadiness} disabled={loading}>
+            <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh
+          </button>
+        </>}
+      />
 
-          <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
-            <FormControl size="small" sx={{ minWidth: 140 }}>
-              <InputLabel sx={{ fontSize: '0.78rem' }}>Grade / Class</InputLabel>
-              <Select
-                value={selectedClass}
-                label="Grade / Class"
-                onChange={(e) => setSelectedClass(e.target.value)}
-                sx={{ borderRadius: 2, fontSize: '0.78rem' }}
-              >
-                <MenuItem value="ALL">All Grades (1–12)</MenuItem>
-                {[...Array(12)].map((_, i) => (
-                  <MenuItem key={i + 1} value={`Class ${i + 1}`}>Class {i + 1}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={fetchReadiness}
-              startIcon={<RefreshCw size={13} />}
-              sx={{ borderRadius: 2, fontSize: '0.75rem', textTransform: 'none' }}
-            >
-              Refresh Audit
-            </Button>
-          </Stack>
-        </Box>
-      </Card>
-
-      {/* Alert toast notification */}
+      {error && <div className="sdx-section" style={{ padding: 16, color: '#be123c', fontWeight: 700 }}>{error}</div>}
       {alertSuccess && (
-        <Box sx={{
-          p: 1.5, borderRadius: 2, background: '#ecfdf5', border: '1px solid #a7f3d0',
-          color: '#065f46', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1
-        }}>
+        <div className="sdx-section" style={{ padding: '12px 16px', color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0', fontWeight: 700, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <CheckCircle2 size={16} color="#059669" /> {alertSuccess}
-        </Box>
+        </div>
       )}
 
-      {/* ── Macro Scorecards ── */}
-      <Box sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-        gap: 2
-      }}>
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #4f46e5' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Total Evaluated Cohort
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#0f172a', mt: 0.5 }}>
-            {(kpis.total_evaluated || 0).toLocaleString()}
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500, mt: 0.25 }}>
-            Enrolled with active report card marks
-          </Typography>
-        </Card>
+      <KpiGrid cols={4}>
+        <KpiCard label="Total Evaluated Cohort" value={(kpis.total_evaluated || 0).toLocaleString('en-IN')} icon={<Users size={20} />}
+          color="#4f46e5" gradientTo="#818cf8" badge="Report cards" waveTop="58%" sub="Students with report card marks" />
+        <KpiCard label="Ready for Promotion" value={(kpis.ready_count || 0).toLocaleString('en-IN')} icon={<CheckCircle2 size={20} />}
+          color="#059669" gradientTo="#34d399" badge={`${kpis.ready_pct ?? 0}%`} progress={Number(kpis.ready_pct) || 0}
+          sub="Score ≥40% & no failed subject" />
+        <KpiCard label="Conditional / Re-test" value={(kpis.conditional_count || 0).toLocaleString('en-IN')} icon={<HelpCircle size={20} />}
+          color="#ea7a1a" gradientTo="#fbbf24" badge={`${kpis.conditional_pct ?? 0}%`} progress={Number(kpis.conditional_pct) || 0}
+          sub="Borderline: one weak subject" />
+        <KpiCard label="Critical At-Risk" value={(kpis.at_risk_count || 0).toLocaleString('en-IN')} icon={<AlertTriangle size={20} />}
+          color="#e11d48" gradientTo="#fb7185" badge={`${kpis.at_risk_pct ?? 0}%`} progress={Number(kpis.at_risk_pct) || 0}
+          sub="Score <35% or ≥2 failing subjects" />
+      </KpiGrid>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #10b981' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Ready for Promotion
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#10b981', mt: 0.5 }}>
-            {(kpis.ready_count || 0).toLocaleString()} ({kpis.ready_pct}%)
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <CheckCircle2 size={13} /> Score ≥40% & 0 failed subjects
-          </Typography>
-        </Card>
+      <div className="sdx-split">
+        <SectionCard icon={<BarChart3 />} color="#059669" title="Grade-Wise Promotion Readiness"
+          subtitle="Share of each class that is ready, conditional or at risk">
+          {loading ? <ChartEmpty height={320}>Loading…</ChartEmpty> : classBreakdown.length === 0 ? <ChartEmpty height={320} /> : (
+            <>
+              <div className="sdx-chart-fill">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart key={classBreakdown.length} data={classBreakdown} margin={{ top: 8, right: 8, left: -14, bottom: 0 }} barCategoryGap="22%">
+                    <defs>
+                      <linearGradient id="prReady" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" /><stop offset="100%" stopColor="#059669" /></linearGradient>
+                    </defs>
+                    <CartesianGrid {...gridProps} />
+                    <XAxis dataKey="class_name" {...axisProps} tickFormatter={(v) => String(v).replace('Class ', 'Cl ')} interval={0} />
+                    <YAxis {...axisProps} unit="%" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} allowDataOverflow />
+                    <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(5,150,105,0.06)' }} />
+                    <Bar dataKey="ready_pct" name="Ready" stackId="p" fill="url(#prReady)" maxBarSize={44} />
+                    <Bar dataKey="conditional_pct" name="Conditional" stackId="p" fill="#fbbf24" maxBarSize={44} />
+                    <Bar dataKey="at_risk_pct" name="At risk" stackId="p" fill="#fb7185" radius={[8, 8, 0, 0]} maxBarSize={44} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="sdx-legend">
+                <span><i style={{ background: '#10b981' }} />Ready</span>
+                <span><i style={{ background: '#fbbf24' }} />Conditional</span>
+                <span><i style={{ background: '#fb7185' }} />At risk</span>
+              </div>
+            </>
+          )}
+        </SectionCard>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #f59e0b' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Conditional / Re-test
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#f59e0b', mt: 0.5 }}>
-            {(kpis.conditional_count || 0).toLocaleString()} ({kpis.conditional_pct}%)
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#d97706', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <HelpCircle size={13} /> Borderline (1 weak subject)
-          </Typography>
-        </Card>
+        <SectionCard icon={<MapPin />} color="#e11d48" title="At-Risk Hotspots" subtitle="Districts with the highest share of at-risk students">
+          {hotspots.length === 0 ? <ChartEmpty height={300} /> : (
+            <div className="sdx-rows">
+              {hotspots.map((d, i) => (
+                <div key={d.district_cd || d.district_name} className="sdx-row" style={{ '--c': '#e11d48' }}>
+                  <span className={`sdx-rank ${i === 0 ? 'g3' : ''}`}>{i + 1}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="sdx-row-name" title={d.district_name}>{d.district_name}</div>
+                    <div className="sdx-row-sub">{(d.at_risk_count || 0).toLocaleString('en-IN')} at risk · {(d.total || 0).toLocaleString('en-IN')} students</div>
+                    <div className="sdx-meter" style={{ '--c': '#e11d48' }}><span style={{ width: `${(Number(d.at_risk_pct) / maxRisk) * 100}%` }} /></div>
+                  </div>
+                  <div className="sdx-row-val">{d.at_risk_pct}%<small>at risk</small></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </SectionCard>
+      </div>
 
-        <Card elevation={0} sx={{ p: 2, borderRadius: 3, border: '1px solid #e2e8f0', background: '#f8fafc', borderLeft: '4px solid #ef4444' }}>
-          <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-            Critical At-Risk / Detain
-          </Typography>
-          <Typography sx={{ fontSize: '1.4rem', fontWeight: 900, color: '#ef4444', mt: 0.5 }}>
-            {(kpis.at_risk_count || 0).toLocaleString()} ({kpis.at_risk_pct}%)
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#dc2626', fontWeight: 600, mt: 0.25, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <AlertTriangle size={13} /> Score &lt;35% or ≥2 failing subjects
-          </Typography>
-        </Card>
-      </Box>
-
-      {/* ── Class-Wise Promotion Readiness Distribution Chart ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ mb: 2 }}>
-          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-            📊 Grade-Wise Promotion Readiness Rate
-          </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-            Proportion of students prepared for promotion vs requiring re-test or intensive remedial support
-          </Typography>
-        </Box>
-
-        {loading ? (
-          <Box sx={{ minHeight: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CircularProgress size={36} sx={{ color: '#4f46e5' }} />
-          </Box>
-        ) : classBreakdown.length > 0 ? (
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={classBreakdown} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="class_name" tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" />
-              <YAxis unit="%" domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} stroke="#cbd5e1" />
-              <RTooltip
-                contentStyle={{ background: '#ffffff', borderRadius: 8, border: '1px solid #e2e8f0', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
-                formatter={(val, name) => [`${val}%`, name]}
-              />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-              <Bar dataKey="ready_pct" name="Ready for Promotion" fill="#10b981" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="conditional_pct" name="Conditional (1 Sub)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="at_risk_pct" name="Critical At-Risk" fill="#ef4444" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        ) : (
-          <Box sx={{ minHeight: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Typography sx={{ color: '#94a3b8', fontSize: '0.85rem' }}>No class data available.</Typography>
-          </Box>
-        )}
-      </Card>
-
-      {/* ── Student Promotion Roster & Intervention Table ── */}
-      <Card elevation={0} className="glass-card-premium" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
-          <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>
-              🎯 Student Promotion Audit & Remedial Roster
-            </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: '#64748b' }}>
-              Detailed student scorecard showing weak subjects flagged for remediation
-            </Typography>
-          </Box>
-
-          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-            {/* Status pills */}
-            {[
-              { id: 'ALL', label: 'All Students' },
-              { id: 'AT_RISK', label: 'Critical At-Risk' },
-              { id: 'CONDITIONAL', label: 'Conditional' },
-              { id: 'READY', label: 'Promotion Ready' },
-            ].map(tab => (
-              <Chip
-                key={tab.id}
-                label={tab.label}
-                size="small"
-                onClick={() => setStatusFilter(tab.id)}
-                sx={{
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  background: statusFilter === tab.id ? '#312e81' : '#f1f5f9',
-                  color: statusFilter === tab.id ? '#ffffff' : '#475569',
-                }}
-              />
+      <SectionCard
+        icon={<ClipboardList />}
+        color="#4f46e5"
+        title="Student Promotion Audit & Remedial Roster"
+        subtitle="Weakest students first, with every subject below the pass mark"
+        action={<>
+          <div className="sdx-seg" style={{ '--c': '#4f46e5' }}>
+            {[['ALL', 'All'], ['AT_RISK', 'At risk'], ['CONDITIONAL', 'Conditional'], ['READY', 'Ready']].map(([id, label]) => (
+              <button key={id} type="button" className={statusFilter === id ? 'on' : ''} onClick={() => setStatusFilter(id)}>{label}</button>
             ))}
-
-            <TextField
-              size="small"
-              placeholder="Search student, school..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search size={14} color="#94a3b8" />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{ width: 200, '& .MuiOutlinedInput-root': { borderRadius: 2, fontSize: '0.75rem', py: 0.1 } }}
-            />
-          </Stack>
-        </Box>
-
-        <TableContainer sx={{ border: '1px solid #e2e8f0', borderRadius: 2.5, overflow: 'hidden' }}>
-          <Table size="small">
+          </div>
+          <label className="sdx-search">
+            <Search size={14} />
+            <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search student, school…" aria-label="Search student or school" />
+          </label>
+        </>}
+      >
+        <TableContainer className="sdx-table" sx={{ maxHeight: 620 }}>
+          <Table size="small" stickyHeader>
             <TableHead>
-              <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', py: 1.2 } }}>
-                <TableCell>Roll / Student</TableCell>
+              <TableRow>
+                <TableCell>Student</TableCell>
                 <TableCell>Class</TableCell>
-                <TableCell>School & District</TableCell>
-                <TableCell align="right">Overall %</TableCell>
+                <TableCell>School &amp; District</TableCell>
+                <TableCell sx={{ minWidth: 130 }}>Overall</TableCell>
                 <TableCell>Failing Subjects (&lt;33%)</TableCell>
-                <TableCell align="center">Promotion Status</TableCell>
+                <TableCell align="center">Status</TableCell>
                 <TableCell align="center">Action</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
+              {filteredStudents.length === 0 && (
+                <TableRow><TableCell colSpan={7}><ChartEmpty height={120}>No students match this filter.</ChartEmpty></TableCell></TableRow>
+              )}
               {filteredStudents.map((st, idx) => {
-                const isAtRisk = st.promotion_status === 'AT_RISK';
-                const isCond = st.promotion_status === 'CONDITIONAL';
+                const status = STATUS[st.promotion_status] || STATUS.READY;
+                const fails = failingList(st.failing_subjects);
+                const pct = Number(st.overall_pct) || 0;
                 return (
-                  <TableRow
-                    key={st.student_id || idx}
-                    sx={{
-                      '& td': { py: 1, fontSize: '0.76rem', borderBottom: '1px solid #f1f5f9' },
-                      background: isAtRisk ? 'rgba(254, 242, 242, 0.4)' : 'transparent',
-                      '&:hover': { background: '#f8fafc' }
-                    }}
-                  >
+                  <TableRow key={st.student_id || idx}>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.78rem', color: '#0f172a' }}>
-                        {st.student_name}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.68rem', color: '#64748b' }}>
-                        Roll #{st.roll_number || 'N/A'} · {st.gender || 'Coh'}
-                      </Typography>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span className="sdx-dot-icon" style={{ '--c': status.color, fontWeight: 800, fontSize: '0.8rem' }}>
+                          {(st.student_name || '?').charAt(0)}
+                        </span>
+                        <div>
+                          <div style={{ fontWeight: 800, color: '#0f172a' }}>{st.student_name}</div>
+                          <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Roll #{st.roll_number || '—'} · {st.gender || '—'}</div>
+                        </div>
+                      </div>
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: '#4f46e5' }}>
-                      {st.class_name}
+                    <TableCell><Pill color="#4f46e5">{st.class_name}</Pill></TableCell>
+                    <TableCell sx={{ maxWidth: 260 }}>
+                      <div style={{ fontWeight: 700, color: '#334155', fontSize: '0.74rem' }}>{st.school_name}</div>
+                      <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>{st.district_name} · {st.block_name}</div>
                     </TableCell>
                     <TableCell>
-                      <Typography sx={{ fontSize: '0.74rem', fontWeight: 600, color: '#334155' }}>
-                        {st.school_name}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8' }}>
-                        {st.district_name} · {st.block_name}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 800, color: st.overall_pct >= 70 ? '#059669' : st.overall_pct >= 50 ? '#4f46e5' : '#dc2626' }}>
-                      {st.overall_pct}%
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="sdx-meter" style={{ '--c': scoreColor(pct), flex: 1 }}><span style={{ width: `${pct}%` }} /></div>
+                        <b style={{ color: scoreColor(pct), fontSize: '0.78rem' }}>{pct}%</b>
+                      </div>
                     </TableCell>
                     <TableCell>
-                      {st.failing_subjects ? (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                          {st.failing_subjects.split(', ').map((fs, i) => (
-                            <Chip
-                              key={i}
-                              label={fs}
-                              size="small"
-                              sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700, background: '#fee2e2', color: '#dc2626' }}
-                            />
-                          ))}
-                        </Box>
-                      ) : (
-                        <Typography sx={{ fontSize: '0.72rem', color: '#059669', fontWeight: 600 }}>
-                          ✓ None (All Cleared)
-                        </Typography>
-                      )}
+                      {fails.length ? (
+                        <div className="sdx-pills">
+                          {fails.map((f) => <Pill key={f.name} color="#e11d48">{f.name}{f.pct !== null ? ` · ${f.pct}%` : ''}</Pill>)}
+                        </div>
+                      ) : <span style={{ color: '#059669', fontWeight: 700, fontSize: '0.74rem' }}>All subjects cleared</span>}
                     </TableCell>
+                    <TableCell align="center"><Pill color={status.color}>{status.label}</Pill></TableCell>
                     <TableCell align="center">
-                      <Chip
-                        label={st.status_label}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.68rem',
-                          fontWeight: 800,
-                          background: isAtRisk ? '#fee2e2' : isCond ? '#fef3c7' : '#ecfdf5',
-                          color: isAtRisk ? '#dc2626' : isCond ? '#d97706' : '#059669',
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => handleSendNudge(st)}
-                        startIcon={<BellRing size={12} />}
-                        sx={{
-                          fontSize: '0.68rem',
-                          borderRadius: 1.5,
-                          textTransform: 'none',
-                          py: 0.2,
-                          px: 1,
-                          borderColor: isAtRisk ? '#dc2626' : '#4f46e5',
-                          color: isAtRisk ? '#dc2626' : '#4f46e5',
-                        }}
-                      >
-                        Nudge
-                      </Button>
+                      <button type="button" className="sdx-abtn" style={{ height: 30, color: status.color }} onClick={() => handleSendNudge(st)}>
+                        <BellRing size={13} /> Nudge
+                      </button>
                     </TableCell>
                   </TableRow>
                 );
@@ -381,7 +269,7 @@ export default function ClassPromotionReadiness({ districtFilter = 'ALL', classF
             </TableBody>
           </Table>
         </TableContainer>
-      </Card>
-    </Box>
+      </SectionCard>
+    </div>
   );
 }

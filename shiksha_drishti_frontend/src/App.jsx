@@ -12,12 +12,12 @@ import BlockDashboard from './components/dashboard/BlockDashboard';
 import DistrictDashboard from './components/dashboard/DistrictDashboard';
 import StateDashboard from './components/dashboard/StateDashboard';
 import ClassReportCard from './components/marks/ClassReportCard';
-import QuestionMarksEntry from './components/marks/QuestionMarksEntry';
+// import QuestionMarksEntry from './components/marks/QuestionMarksEntry'; // hidden: question-wise entry
 import NewAssessment from './components/marks/NewAssessment';
 import AssessmentsList from './components/marks/AssessmentsList';
 import StudentsList from './components/marks/StudentsList';
-import AnalyticsOverview from './components/dashboard/AnalyticsOverview';
-import AcademicOverview from './components/dashboard/AcademicOverview';
+// import AnalyticsOverview from './components/dashboard/AnalyticsOverview'; // hidden: LO & Question Marks
+// import AcademicOverview from './components/dashboard/AcademicOverview'; // hidden: Academic Analytics
 import SchoolProfile from './components/school/SchoolProfile';
 import QuestionBankAdmin from './components/admin/QuestionBankAdmin';
 import { CircularProgress, Box } from '@mui/material';
@@ -76,13 +76,13 @@ function AppRoutes() {
         <Route path="assessments" element={<AssessmentsList />} />
         <Route path="assessments/new" element={<NewAssessment />} />
         <Route path="assessments/:assessmentId/report-card" element={<ClassReportCard />} />
-        <Route path="assessments/:assessmentId/question-marks" element={<QuestionMarksEntry />} />
+        {/* <Route path="assessments/:assessmentId/question-marks" element={<QuestionMarksEntry />} /> */}
         <Route path="students" element={<StudentsList />} />
-        <Route path="academic-analytics" element={<AcademicOverview />} />
-        <Route path="academic" element={<Navigate to="/academic-analytics" replace />} />
+        {/* <Route path="academic-analytics" element={<AcademicOverview />} /> */}
+        {/* <Route path="academic" element={<Navigate to="/academic-analytics" replace />} /> */}
         <Route path="question-bank" element={<QuestionBankAdmin />} />
         <Route path="question-authoring" element={<Navigate to="/question-bank" replace />} />
-        <Route path="analytics" element={<AnalyticsOverview />} />
+        {/* <Route path="analytics" element={<AnalyticsOverview />} /> */}
         <Route path="schools" element={<SchoolProfile />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

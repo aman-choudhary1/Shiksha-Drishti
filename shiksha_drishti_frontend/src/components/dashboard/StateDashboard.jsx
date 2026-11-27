@@ -26,10 +26,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BarChart as ReBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
   ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, AreaChart, Area,
+  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, AreaChart, Area, ReferenceLine,
 } from 'recharts';
 import { stateApi } from '../../services/api';
 import { StateHero, CountUpValue, HomeToolbar } from './stateUi';
+import { PageHead, Pill, KpiGrid, KpiCard, ChartTooltip, scoreColor, axisProps, gridProps } from './stateKit';
 import AdminStudentPerformance from './AdminStudentPerformance';
 import StateHeatmapMap, { DistrictRankingsCard } from './StateHeatmapMap';
 import SubjectTrendAnalysis from './SubjectTrendAnalysis';
@@ -179,52 +180,38 @@ function StateKpiCard({
   );
 }
 
-// ── Light Section Header ───────────────────────────────────────────────────────
+// ── Light Section Header (same look as the section cards in stateKit) ──────
 function LightSectionHeader({ icon, title, subtitle, action, accentColor = '#4f46e5' }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-        <Box sx={{
-          width: 36, height: 36, borderRadius: 2,
-          background: `linear-gradient(135deg, ${accentColor}22, ${accentColor}33)`,
-          border: `1px solid ${accentColor}22`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: accentColor,
-        }}>
-          {icon}
-        </Box>
-        <Box>
-          <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.95rem', fontFamily: '"Plus Jakarta Sans", sans-serif', lineHeight: 1.2 }}>
-            {title}
-          </Typography>
-          {subtitle && (
-            <Typography sx={{ color: '#94a3b8', fontSize: '0.7rem', fontWeight: 500, mt: 0.2 }}>
-              {subtitle}
-            </Typography>
-          )}
-        </Box>
-      </Box>
-      {action}
-    </Box>
+    <div className="sdx-section-head" style={{ padding: 0, marginBottom: 16, '--c': accentColor }}>
+      <div className="sdx-section-title">
+        <span className="sdx-section-icon" aria-hidden="true">{icon}</span>
+        <div>
+          <h3>{title}</h3>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+      </div>
+      {action && <div className="sdx-section-action">{action}</div>}
+    </div>
   );
 }
 
-// ── Premium White Card Container ──────────────────────────────────────────────
+// ── White section card (StateSections.css .sdx-section) ─────────────────────
 function LightCard({ children, sx = {}, delay = 0 }) {
   return (
-    <motion.div {...stagger(delay)} style={{ height: '100%', width: '100%' }}>
+    <motion.div {...stagger(delay)} style={{ height: '100%', width: '100%', minWidth: 0 }}>
       <Card
         elevation={0}
+        className="sdx-section"
         sx={{
           background: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: 1.5,
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px -2px rgba(15, 23, 42, 0.03)',
+          borderRadius: '20px',
           height: '100%',
           width: '100%',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
+          overflow: 'visible',
           ...sx,
         }}
       >
@@ -974,19 +961,22 @@ function OfficialDossierModal({ open, onClose, overview, districts, onDownloadHt
 }
 
 // ── Main StateDashboard Component ──────────────────────────────────────────────
+// State GIS Heatmap tab is hidden for now; set to true to show it again.
+const SHOW_STATE_GIS_TAB = false;
+
 export default function StateDashboard() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = parseInt(searchParams.get('tab'), 10);
-  const initialTab = !isNaN(tabParam) && tabParam >= 0 && tabParam <= 11 ? tabParam : 0;
+  const initialTab = !isNaN(tabParam) && tabParam >= 0 && tabParam <= 11 && tabParam !== 9 && tabParam !== 1 ? tabParam : 0;
   const [activeTab, setActiveTabState] = useState(initialTab);
 
   // Sync activeTab when URL search query changes (e.g. from sidebar clicks)
   useEffect(() => {
     const t = parseInt(searchParams.get('tab'), 10);
-    if (!isNaN(t) && t >= 0 && t <= 11) {
+    if (!isNaN(t) && t >= 0 && t <= 11 && t !== 9 && t !== 1) {
       setActiveTabState(t);
-    } else if (!searchParams.get('tab')) {
+    } else {
       setActiveTabState(0);
     }
   }, [searchParams]);
@@ -1096,7 +1086,7 @@ export default function StateDashboard() {
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchAll();
-      if (activeTab === 9 || activeTab === 11) fetchQuestions();
+      if (activeTab === 11) fetchQuestions();
       if (activeTab === 10 || activeTab === 11) fetchTeachers();
     }, 200);
     return () => clearTimeout(timer);
@@ -1106,7 +1096,7 @@ export default function StateDashboard() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = parseInt(params.get('tab') || '0');
-    if (!isNaN(tab) && tab >= 0 && tab <= 11) setActiveTab(tab);
+    if (!isNaN(tab) && tab >= 0 && tab <= 11 && tab !== 9 && tab !== 1) setActiveTab(tab);
   }, []);
 
   // Count of active filters
@@ -1835,7 +1825,7 @@ export default function StateDashboard() {
     { label: 'District League',        icon: <Layers sx={{ fontSize: 18 }} /> },
     { label: 'District Benchmarking',  icon: <CompareArrows sx={{ fontSize: 18 }} />, badge: 'Radar' },
     { label: 'Subject Diagnostics',    icon: <BarChart sx={{ fontSize: 18 }} /> },
-    { label: 'Question Analytics',     icon: <Insights sx={{ fontSize: 18 }} />, badge: 'LO' },
+    null, // 9: Question Analytics removed; slot kept so the other tab numbers stay the same
     { label: 'Teacher Matrix',         icon: <Groups sx={{ fontSize: 18 }} /> },
     { label: 'Report Download Center', icon: <Download sx={{ fontSize: 18 }} />, badge: 'Reports' },
   ];
@@ -1852,7 +1842,7 @@ export default function StateDashboard() {
       boxSizing: 'border-box',
     }}>
       {/* ── State Overview: one slim toolbar while the filters are closed ── */}
-      {activeTab === 0 && !isFilterExpanded && (() => {
+      {!isFilterExpanded && (() => {
         const toolbar = (
           <HomeToolbar
             inHeader={Boolean(headerSlot)}
@@ -1868,7 +1858,7 @@ export default function StateDashboard() {
       })()}
 
       {/* ── State System Multi-Dimension Filter Bar (Top Position with Collapse/Expand) ─── */}
-      {(activeTab !== 0 || isFilterExpanded) && (
+      {isFilterExpanded && (
       <motion.div {...fadeUp}>
         <Card
           elevation={0}
@@ -2529,7 +2519,7 @@ export default function StateDashboard() {
                 />
                 <Box sx={{ height: 260, position: 'relative' }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
+                    <PieChart key={pieData.map((p) => p.value).join('-')}>
                       <Pie
                         data={pieData}
                         cx="50%"
@@ -2597,7 +2587,7 @@ export default function StateDashboard() {
                 />
                 <Box sx={{ height: 325 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <ReBarChart data={filteredDistPerf} margin={{ top: 10, right: 15, left: -20, bottom: 45 }}>
+                    <ReBarChart key={filteredDistPerf.length} data={filteredDistPerf} margin={{ top: 10, right: 15, left: -20, bottom: 45 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                       <XAxis
                         dataKey="district_name"
@@ -2647,7 +2637,7 @@ export default function StateDashboard() {
                   />
                   <Box sx={{ height: 250 }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={filteredMonthlyTrend} margin={{ top: 10, right: 15, left: -20, bottom: 5 }}>
+                      <AreaChart key={filteredMonthlyTrend.length} data={filteredMonthlyTrend} margin={{ top: 10, right: 15, left: -20, bottom: 5 }}>
                         <defs>
                           <linearGradient id="lightTrendGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.25} />
@@ -2691,7 +2681,7 @@ export default function StateDashboard() {
                   />
                   <Box sx={{ height: 250 }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <ReBarChart data={filteredClassPerf} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                      <ReBarChart key={filteredClassPerf.length} data={filteredClassPerf} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
                         <XAxis type="number" domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 10 }} />
                         <YAxis dataKey="class_name" type="category" tick={{ fill: '#0f172a', fontSize: 11, fontWeight: 700 }} width={60} />
@@ -2720,7 +2710,7 @@ export default function StateDashboard() {
               {/* Top Schools */}
               <LightCard delay={6}>
                 <LightSectionHeader
-                  icon={<EmojiEvents sx={{ fontSize: 20, color: '#f59e0b' }} />}
+                  icon={<EmojiEvents sx={{ fontSize: 20 }} />}
                   title="Top Performing Schools State-Wide"
                   subtitle="Institutions demonstrating highest academic benchmarks"
                 />
@@ -2765,7 +2755,7 @@ export default function StateDashboard() {
               {/* Critical Schools */}
               <LightCard delay={7}>
                 <LightSectionHeader
-                  icon={<Warning sx={{ fontSize: 20, color: '#ef4444' }} />}
+                  icon={<Warning sx={{ fontSize: 20 }} />}
                   title="Critical Intervention Focus Schools"
                   subtitle="Schools requiring urgent DEO & BEO academic support"
                 />
@@ -2821,7 +2811,7 @@ export default function StateDashboard() {
         {/* ════════════════════════════════════════════════════════════════════ */}
         {/* TAB 1: Dedicated State GIS Heatmap */}
         {/* ════════════════════════════════════════════════════════════════════ */}
-        {activeTab === 1 && (
+        {SHOW_STATE_GIS_TAB && activeTab === 1 && (
           <motion.div key="tab1-gis" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
             <StateHeatmapMap
               districtData={filteredDistricts || districts}
@@ -2878,26 +2868,84 @@ export default function StateDashboard() {
         {/* ════════════════════════════════════════════════════════════════════ */}
         {/* TAB 6: District League Table */}
         {/* ════════════════════════════════════════════════════════════════════ */}
-        {activeTab === 6 && (
-          <motion.div key="tab1" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
+        {activeTab === 6 && (() => {
+          const league = filteredDistricts || [];
+          const withData = league.filter((d) => Number(d.evaluated_students) > 0);
+          const leagueAvg = withData.length ? Math.round((withData.reduce((a, d) => a + Number(d.avg_score_pct || 0), 0) / withData.length) * 10) / 10 : 0;
+          const tierCount = (t) => league.filter((d) => d.performance_tier === t).length;
+          const chartRows = [...withData].sort((a, b) => Number(b.avg_score_pct) - Number(a.avg_score_pct));
+          const top = chartRows[0];
+          const bottom = chartRows[chartRows.length - 1];
+          return (
+          <motion.div key="tab1" {...fadeUp} className="sdx-page" style={{ width: '100%' }}>
+            <PageHead
+              icon={<Layers />}
+              title="District Performance League"
+              subtitle={`All ${league.length} districts ranked by average score, pass rate and participation`}
+              color="#059669"
+              color2="#0ea5e9"
+              chips={<>
+                <Pill color="#059669">{tierCount('Excellent')} excellent</Pill>
+                <Pill color="#4f46e5">{tierCount('Good')} good</Pill>
+                <Pill color="#d97706">{tierCount('Average')} average</Pill>
+                <Pill color="#e11d48">{tierCount('Needs Attention')} need attention</Pill>
+              </>}
+              actions={(
+                <button type="button" className="sdx-abtn primary" onClick={handleExportDistrictLeague}>
+                  <Download sx={{ fontSize: 16 }} /> Export CSV
+                </button>
+              )}
+            />
+
+            <KpiGrid cols={4}>
+              <KpiCard label="Top District" value={top ? top.district_name : '—'} icon={<EmojiEvents sx={{ fontSize: 20 }} />}
+                color="#d97706" gradientTo="#fbbf24" badge={top ? `${top.avg_score_pct}%` : undefined}
+                progress={top ? Number(top.avg_score_pct) : undefined} sub="Highest average score" />
+              <KpiCard label="District Average" value={`${leagueAvg}%`} icon={<BarChart sx={{ fontSize: 20 }} />}
+                color="#4f46e5" gradientTo="#818cf8" badge={`${withData.length} reporting`} progress={leagueAvg} sub="Mean of district averages" />
+              <KpiCard label="Excellent Tier" value={String(tierCount('Excellent'))} icon={<CheckCircle sx={{ fontSize: 20 }} />}
+                color="#059669" gradientTo="#34d399" badge={`of ${league.length}`} progress={league.length ? (tierCount('Excellent') / league.length) * 100 : 0}
+                sub="Districts in the top tier" />
+              <KpiCard label="Lowest District" value={bottom ? bottom.district_name : '—'} icon={<Warning sx={{ fontSize: 20 }} />}
+                color="#e11d48" gradientTo="#fb7185" badge={bottom ? `${bottom.avg_score_pct}%` : undefined}
+                progress={bottom ? Number(bottom.avg_score_pct) : undefined} sub="Priority for support" />
+            </KpiGrid>
+
+            {chartRows.length > 0 && (
+              <LightCard>
+                <LightSectionHeader
+                  icon={<BarChart sx={{ fontSize: 20 }} />}
+                  accentColor="#059669"
+                  title="Average Score by District"
+                  subtitle="Every reporting district, highest to lowest · dashed line = district average"
+                />
+                <Box sx={{ height: 300 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ReBarChart key={chartRows.length} data={chartRows} margin={{ top: 10, right: 8, left: -14, bottom: 34 }} barCategoryGap="18%">
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="district_name" {...axisProps} interval={0} angle={-50} textAnchor="end" height={50}
+                        tick={{ fontSize: 9.5, fill: '#64748b', fontWeight: 600 }}
+                        tickFormatter={(v) => { const w = String(v).split(/[-\s]/)[0]; return w.length > 9 ? `${w.slice(0, 8)}…` : w; }} />
+                      <YAxis {...axisProps} unit="%" domain={[0, 100]} />
+                      <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(5,150,105,0.06)' }} />
+                      <ReferenceLine y={leagueAvg} stroke="#4f46e5" strokeDasharray="5 4" strokeWidth={1.5} />
+                      <Bar dataKey="avg_score_pct" name="Average score" radius={[6, 6, 0, 0]} maxBarSize={22}>
+                        {chartRows.map((d) => <Cell key={d.district_cd || d.district_name} fill={scoreColor(d.avg_score_pct)} />)}
+                      </Bar>
+                    </ReBarChart>
+                  </ResponsiveContainer>
+                </Box>
+              </LightCard>
+            )}
+
             <LightCard>
               <LightSectionHeader
                 icon={<MapOutlined sx={{ fontSize: 20 }} />}
+                accentColor="#0ea5e9"
                 title="District Performance League Table"
                 subtitle={`Ranking of all ${districts.length} districts by academic outcomes & participation metrics`}
-                action={
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    startIcon={<Download sx={{ fontSize: 16 }} />}
-                    onClick={handleExportDistrictLeague}
-                    sx={{ borderRadius: 2, fontWeight: 700, fontSize: '0.75rem' }}
-                  >
-                    Export District League CSV
-                  </Button>
-                }
               />
-              <TableContainer sx={{ maxHeight: 600, border: '1px solid #f1f5f9', borderRadius: 2.5 }}>
+              <TableContainer className="sdx-table" sx={{ maxHeight: 600 }}>
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', py: 1.5, borderBottom: '2px solid #e2e8f0' } }}>
@@ -2919,16 +2967,7 @@ export default function StateDashboard() {
                           }}
                         >
                           <TableCell>
-                            <Box sx={{
-                              width: 28, height: 28, borderRadius: 1.5,
-                              background: isTop3 ? (i === 0 ? '#fef3c7' : i === 1 ? '#f1f5f9' : '#ffedd5') : '#f8fafc',
-                              color: isTop3 ? (i === 0 ? '#b45309' : i === 1 ? '#475569' : '#c2410c') : '#64748b',
-                              border: '1px solid #e2e8f0',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              fontWeight: 800, fontSize: '0.75rem',
-                            }}>
-                              #{d.rank}
-                            </Box>
+                            <span className={`sdx-rank ${isTop3 ? `g${i + 1}` : ''}`}>{d.rank}</span>
                           </TableCell>
                           <TableCell>
                             <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.84rem' }}>
@@ -2990,10 +3029,10 @@ export default function StateDashboard() {
                   title="Teacher Assessment Compliance by District"
                   subtitle="Evaluation submission rates across districts"
                 />
-                <TableContainer sx={{ border: '1px solid #f1f5f9', borderRadius: 2.5 }}>
-                  <Table size="small">
+                <TableContainer className="sdx-table" sx={{ maxHeight: 520 }}>
+                  <Table size="small" stickyHeader>
                     <TableHead>
-                      <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', py: 1.5 } }}>
+                      <TableRow>
                         {['District', 'Total Teachers', 'Total Assessments', 'Submitted Evaluations', 'Compliance Rate'].map(h => (
                           <TableCell key={h}>{h}</TableCell>
                         ))}
@@ -3030,7 +3069,8 @@ export default function StateDashboard() {
               </LightCard>
             )}
           </motion.div>
-        )}
+          );
+        })()}
 
         {/* ════════════════════════════════════════════════════════════════════ */}
         {/* TAB 7: Head-to-Head District Comparative Benchmark (Radar Matrix) */}
@@ -3043,16 +3083,16 @@ export default function StateDashboard() {
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Box sx={{
-                    width: 40, height: 40, borderRadius: 2.5,
-                    background: 'linear-gradient(135deg, #4f46e5, #10b981)',
+                    width: 48, height: 48, borderRadius: '16px',
+                    background: 'linear-gradient(135deg, #0d9488, #4f46e5)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#ffffff', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
+                    color: '#ffffff', boxShadow: '0 12px 24px -10px rgba(13, 148, 136, 0.7)',
                   }}>
                     <CompareArrows sx={{ fontSize: 24 }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '1.05rem', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
-        {/* TAB 3: Head-to-Head District Comparative Benchmark (Radar Matrix) */}
+                    <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '1.08rem', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                      District Head-to-Head Benchmarking
                     </Typography>
                     <Typography sx={{ color: '#64748b', fontSize: '0.74rem', fontWeight: 500 }}>
                       Multi-dimensional comparative intelligence across institutional scale, pedagogical outcomes, and faculty telemetry
@@ -3371,7 +3411,7 @@ export default function StateDashboard() {
 
                 <Box sx={{ height: 380, width: '100%', position: 'relative' }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
+                    <RadarChart key={`${distAData.district_name}-${distBData.district_name}-${radarData.length}`} cx="50%" cy="50%" outerRadius="75%" data={radarData}>
                       <PolarGrid stroke="#e2e8f0" />
                       <PolarAngleAxis
                         dataKey="metric"
@@ -3667,7 +3707,28 @@ export default function StateDashboard() {
         {/* TAB 8: Subject Diagnostics */}
         {/* ════════════════════════════════════════════════════════════════════ */}
         {activeTab === 8 && (
-          <motion.div key="tab3" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
+          <motion.div key="tab3" {...fadeUp} className="sdx-page" style={{ width: '100%' }}>
+            {(() => {
+              const subs = filteredSubjects || [];
+              const weakTotal = subs.reduce((a, x) => a + (Number(x.weak_students_count) || 0), 0);
+              const lowest = subs[0];
+              const highest = subs[subs.length - 1];
+              return (
+                <PageHead
+                  icon={<BarChart />}
+                  title="State Subject Diagnostics"
+                  subtitle="Which subjects pull the state average down, and how many students need remedial support in each"
+                  color="#db2777"
+                  color2="#7c3aed"
+                  chips={<>
+                    <Pill color="#db2777">{subs.length} subjects</Pill>
+                    {lowest && <Pill color="#e11d48">Weakest: {lowest.subject_name} · {lowest.avg_score_pct}%</Pill>}
+                    {highest && <Pill color="#059669">Strongest: {highest.subject_name} · {highest.avg_score_pct}%</Pill>}
+                    <Pill color="#d97706">{weakTotal.toLocaleString('en-IN')} remedial</Pill>
+                  </>}
+                />
+              );
+            })()}
             <Box sx={{
               display: 'grid',
               gridTemplateColumns: { xs: '1fr', lg: '7fr 5fr' },
@@ -3681,25 +3742,23 @@ export default function StateDashboard() {
                   title="State-Wide Subject Performance Ranking"
                   subtitle="Average score % sorted from lowest (priority) to highest"
                 />
-                <Box sx={{ height: 340 }}>
+                <Box sx={{ height: 452 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <ReBarChart data={filteredSubjects} margin={{ top: 10, right: 15, left: -20, bottom: 50 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis
-                        dataKey="subject_name"
-                        tick={{ fill: '#475569', fontSize: 10, fontWeight: 700 }}
-                        angle={-30}
-                        textAnchor="end"
-                        interval={0}
-                      />
-                      <YAxis tick={{ fill: '#64748b', fontSize: 11 }} domain={[0, 100]} />
-                      <RTooltip content={<CustomLightTooltip />} />
-                      <Bar dataKey="avg_score_pct" name="Average Score (%)" radius={[6, 6, 0, 0]}>
-                        {filteredSubjects.map((s, i) => (
-                          <Cell
-                            key={i}
-                            fill={Number(s.avg_score_pct) < 55 ? '#ef4444' : Number(s.avg_score_pct) < 70 ? '#f59e0b' : '#10b981'}
-                          />
+                    <ReBarChart key={filteredSubjects.length} data={filteredSubjects} margin={{ top: 24, right: 10, left: -14, bottom: 20 }} barCategoryGap="26%">
+                      <defs>
+                        <linearGradient id="sdSubj" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#818cf8" /><stop offset="100%" stopColor="#4f46e5" /></linearGradient>
+                        <linearGradient id="sdSubjLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fb7185" /><stop offset="100%" stopColor="#e11d48" /></linearGradient>
+                        <linearGradient id="sdSubjTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" /><stop offset="100%" stopColor="#059669" /></linearGradient>
+                      </defs>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="subject_name" {...axisProps} interval={0} />
+                      <YAxis {...axisProps} domain={[0, 100]} unit="%" />
+                      <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
+                      <Bar dataKey="avg_score_pct" name="Average score" radius={[10, 10, 0, 0]} maxBarSize={56}
+                        label={{ position: 'top', fill: '#334155', fontSize: 11, fontWeight: 800, formatter: (v) => `${v}%` }}>
+                        {filteredSubjects.map((x, i) => (
+                          <Cell key={x.subject_name || i}
+                            fill={i === 0 ? 'url(#sdSubjLow)' : i === filteredSubjects.length - 1 ? 'url(#sdSubjTop)' : 'url(#sdSubj)'} />
                         ))}
                       </Bar>
                     </ReBarChart>
@@ -3712,167 +3771,32 @@ export default function StateDashboard() {
                 <LightSectionHeader
                   icon={<AutoAwesome sx={{ fontSize: 20 }} />}
                   title="Remedial Student Volume by Subject"
-                  subtitle="Number of students scoring below 40% mastery"
+                  subtitle="Students below 40%, most affected subject first"
                 />
-                <Box sx={{ overflow: 'auto', maxHeight: 340, pr: 1 }}>
-                  {filteredSubjects.map((s, i) => {
-                    const weakPct = s.student_count > 0 ? Math.round((s.weak_students_count / s.student_count) * 100) : 0;
-                    const clr = weakPct > 30 ? '#dc2626' : weakPct > 15 ? '#d97706' : '#059669';
-                    const bg = weakPct > 30 ? '#fef2f2' : weakPct > 15 ? '#fffbeb' : '#ecfdf5';
-
-                    return (
-                      <Box key={i} sx={{ mb: 2, p: 1.5, borderRadius: 2, background: bg, border: '1px solid #f1f5f9' }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
-                          <Typography sx={{ color: '#0f172a', fontSize: '0.82rem', fontWeight: 800 }}>
-                            {s.subject_name}
-                          </Typography>
-                          <Box sx={{ display: 'flex', gap: 0.75 }}>
-                            <Chip label={`Avg: ${s.avg_score_pct}%`} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, background: '#ffffff' }} />
-                            <Chip label={`${s.weak_students_count} Remedial`} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800, background: clr, color: '#ffffff' }} />
-                          </Box>
-                        </Box>
-                        <LinearProgress
-                          variant="determinate"
-                          value={weakPct}
-                          sx={{ height: 6, borderRadius: 3, background: 'rgba(0,0,0,0.06)', '& .MuiLinearProgress-bar': { background: clr, borderRadius: 3 } }}
-                        />
-                        <Typography sx={{ color: '#64748b', fontSize: '0.68rem', mt: 0.5, fontWeight: 500 }}>
-                          {weakPct}% of {s.student_count} tested students require remedial intervention
-                        </Typography>
-                      </Box>
-                    );
-                  })}
-                </Box>
+                <div className="sdx-rows">
+                  {(() => {
+                    const rows = [...filteredSubjects].sort((x, y) => (Number(y.weak_students_count) || 0) - (Number(x.weak_students_count) || 0));
+                    const max = Math.max(1, ...rows.map((x) => Number(x.weak_students_count) || 0));
+                    return rows.map((x, i) => {
+                      const weak = Number(x.weak_students_count) || 0;
+                      const weakPct = x.student_count > 0 ? Math.round((weak / x.student_count) * 100) : 0;
+                      const c = i === 0 ? '#e11d48' : i < 3 ? '#f97316' : '#d97706';
+                      return (
+                        <div key={x.subject_name || i} className="sdx-row" style={{ '--c': c }}>
+                          <span className={`sdx-rank ${i === 0 ? 'g3' : ''}`}>{i + 1}</span>
+                          <div style={{ minWidth: 0 }}>
+                            <div className="sdx-row-name">{x.subject_name}</div>
+                            <div className="sdx-row-sub">{weakPct}% of {(Number(x.student_count) || 0).toLocaleString('en-IN')} tested · avg {x.avg_score_pct}%</div>
+                            <div className="sdx-meter" style={{ '--c': c }}><span style={{ width: `${(weak / max) * 100}%` }} /></div>
+                          </div>
+                          <div className="sdx-row-val">{weak.toLocaleString('en-IN')}<small>remedial</small></div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
               </LightCard>
             </Box>
-          </motion.div>
-        )}
-
-        {/* ════════════════════════════════════════════════════════════════════ */}
-        {/* TAB 9: Question-Level LO Analytics */}
-        {/* ════════════════════════════════════════════════════════════════════ */}
-        {activeTab === 9 && (
-          <motion.div key="tab4" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-            {!questions ? (
-              <Box sx={{ textAlign: 'center', py: 6, background: '#ffffff', borderRadius: 3, p: 4, border: '1px solid #e2e8f0', width: '100%' }}>
-                <CircularProgress sx={{ color: '#4f46e5' }} />
-                <Typography sx={{ mt: 2, color: '#64748b', fontWeight: 600 }}>Loading Question LO Analytics…</Typography>
-              </Box>
-            ) : (
-              <>
-                {/* Summary Filter Cards */}
-                <Box sx={{
-                  display: 'grid',
-                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' },
-                  gap: 2,
-                  width: '100%',
-                }}>
-                  {[
-                    { l: 'Total Questions Evaluated', v: questions.summary?.total_questions || 0, c: '#4f46e5', f: 'ALL' },
-                    { l: '🚨 State Intervention Urgent', v: questions.summary?.state_intervention_count || 0, c: '#ef4444', f: 'STATE_INTERVENTION_URGENT' },
-                    { l: '⚠️ DEO Workshop Needed', v: questions.summary?.district_workshop_count || 0, c: '#f59e0b', f: 'DISTRICT_WORKSHOP' },
-                    { l: '📝 Practice Needed', v: questions.summary?.moderate_practice_count || 0, c: '#8b5cf6', f: 'MODERATE_PRACTICE' },
-                    { l: '✅ On Track', v: questions.summary?.on_track_count || 0, c: '#10b981', f: 'ON_TRACK' },
-                  ].map((k, i) => (
-                    <Card
-                      key={i}
-                      elevation={0}
-                      onClick={() => setPriorityFilter(k.f)}
-                      sx={{
-                        p: 1.8,
-                        borderRadius: 2.5,
-                        border: priorityFilter === k.f ? `2px solid ${k.c}` : '1px solid #e2e8f0',
-                        background: priorityFilter === k.f ? alpha(k.c, 0.05) : '#ffffff',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                        width: '100%',
-                        boxSizing: 'border-box',
-                        '&:hover': { transform: 'translateY(-2px)', borderColor: k.c },
-                      }}
-                    >
-                      <Typography sx={{ color: '#64748b', fontSize: '0.68rem', fontWeight: 700 }}>{k.l}</Typography>
-                      <Typography sx={{ color: k.c, fontSize: '1.5rem', fontWeight: 900, mt: 0.5 }}>{k.v}</Typography>
-                    </Card>
-                  ))}
-                </Box>
-
-                {/* Question Diagnostic Table */}
-                <LightCard>
-                  <LightSectionHeader
-                    icon={<Insights sx={{ fontSize: 20 }} />}
-                    title="Question-Level Diagnostic Matrix & Pedagogical Directives"
-                    subtitle={`Showing ${filteredQuestions.length} learning outcomes requiring state attention`}
-                  />
-                  <TableContainer sx={{ maxHeight: 540, border: '1px solid #f1f5f9', borderRadius: 2.5 }}>
-                    <Table size="small" stickyHeader>
-                      <TableHead>
-                        <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase', py: 1.5 } }}>
-                          {['Class', 'Subject', 'Question', 'Avg Score %', 'Weak Students', 'Affected Districts', 'Affected Blocks', 'Schools', 'Action Priority', 'State Pedagogical Directive'].map(h => (
-                            <TableCell key={h} sx={{ whiteSpace: 'nowrap' }}>{h}</TableCell>
-                          ))}
-                        </TableRow>
-                      </TableHead>
-                      <TableBody>
-                        {filteredQuestions.map((q, i) => {
-                          const priorityConfigs = {
-                            STATE_INTERVENTION_URGENT: { color: '#dc2626', bg: '#fef2f2', label: '🚨 Urgent Action', border: '#fecaca' },
-                            DISTRICT_WORKSHOP:         { color: '#d97706', bg: '#fffbeb', label: '⚠️ DEO Workshop', border: '#fde68a' },
-                            MODERATE_PRACTICE:         { color: '#7c3aed', bg: '#f5f3ff', label: '📝 Practice Needed', border: '#ddd6fe' },
-                            ON_TRACK:                  { color: '#059669', bg: '#ecfdf5', label: '✅ On Track', border: '#a7f3d0' },
-                          };
-                          const pc = priorityConfigs[q.revision_priority] || priorityConfigs.ON_TRACK;
-
-                          return (
-                            <TableRow key={i} sx={{ '&:hover': { background: '#f8fafc' }, '& td': { py: 1.2, borderBottom: '1px solid #f1f5f9' } }}>
-                              <TableCell sx={{ color: '#0f172a', fontWeight: 700, fontSize: '0.78rem' }}>{q.class_name}</TableCell>
-                              <TableCell sx={{ color: '#4f46e5', fontWeight: 800, fontSize: '0.78rem' }}>{q.subject_name}</TableCell>
-                              <TableCell sx={{ color: '#64748b', fontWeight: 600, fontSize: '0.78rem' }}>{q.question_number} ({q.max_marks}M)</TableCell>
-                              <TableCell>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 80 }}>
-                                  <LinearProgress
-                                    variant="determinate"
-                                    value={q.avg_score_pct}
-                                    sx={{ flex: 1, height: 5, borderRadius: 3, background: '#e2e8f0', '& .MuiLinearProgress-bar': { background: pc.color, borderRadius: 3 } }}
-                                  />
-                                  <Typography sx={{ color: pc.color, fontSize: '0.78rem', fontWeight: 800 }}>
-                                    {q.avg_score_pct}%
-                                  </Typography>
-                                </Box>
-                              </TableCell>
-                              <TableCell sx={{ color: '#dc2626', fontWeight: 800, fontSize: '0.78rem' }}>{q.weak_students_count}</TableCell>
-                              <TableCell sx={{ color: '#4f46e5', fontWeight: 700, fontSize: '0.78rem' }}>{q.affected_districts_count}</TableCell>
-                              <TableCell sx={{ color: '#64748b', fontSize: '0.78rem' }}>{q.affected_blocks_count}</TableCell>
-                              <TableCell sx={{ color: '#64748b', fontSize: '0.78rem' }}>{q.evaluated_schools_count}</TableCell>
-                              <TableCell>
-                                <Chip
-                                  label={pc.label}
-                                  size="small"
-                                  sx={{
-                                    background: pc.bg,
-                                    color: pc.color,
-                                    border: `1px solid ${pc.border}`,
-                                    fontWeight: 800,
-                                    fontSize: '0.65rem',
-                                    height: 22,
-                                  }}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <Tooltip title={q.state_directive} arrow placement="left">
-                                  <Typography sx={{ color: '#475569', fontSize: '0.73rem', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'help' }}>
-                                    {q.state_directive}
-                                  </Typography>
-                                </Tooltip>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                </LightCard>
-              </>
-            )}
           </motion.div>
         )}
 
@@ -3880,7 +3804,39 @@ export default function StateDashboard() {
         {/* TAB 10: Teacher Matrix */}
         {/* ════════════════════════════════════════════════════════════════════ */}
         {activeTab === 10 && (
-          <motion.div key="tab5" {...fadeUp} style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
+          <motion.div key="tab5" {...fadeUp} className="sdx-page" style={{ width: '100%' }}>
+            {teachers.length > 0 && (() => {
+              const n = teachers.length;
+              const avg = (k) => Math.round((teachers.reduce((a, t) => a + (Number(t[k]) || 0), 0) / n) * 10) / 10;
+              const count = (r) => teachers.filter((t) => t.rating === r).length;
+              return (
+                <>
+                  <PageHead
+                    icon={<Groups />}
+                    title="Teacher Cadre & Faculty Matrix"
+                    subtitle="Report card submission and student outcomes for every teacher, ranked"
+                    color="#9333ea"
+                    color2="#4f46e5"
+                    chips={<>
+                      <Pill color="#9333ea">{n} teachers</Pill>
+                      <Pill color="#059669">{count('Outstanding')} outstanding</Pill>
+                      <Pill color="#e11d48">{count('Training Required')} need training</Pill>
+                    </>}
+                  />
+                  <KpiGrid cols={4}>
+                    <KpiCard label="Teachers Tracked" value={n.toLocaleString('en-IN')} icon={<Groups sx={{ fontSize: 20 }} />}
+                      color="#9333ea" gradientTo="#c084fc" badge="Faculty" waveTop="58%" sub="With assigned report cards" />
+                    <KpiCard label="Avg Compliance" value={`${avg('compliance_rate')}%`} icon={<AssignmentTurnedIn sx={{ fontSize: 20 }} />}
+                      color="#059669" gradientTo="#34d399" badge="Submitted" progress={avg('compliance_rate')} sub="Report cards submitted on time" />
+                    <KpiCard label="Avg Student Score" value={`${avg('avg_student_score')}%`} icon={<School sx={{ fontSize: 20 }} />}
+                      color="#4f46e5" gradientTo="#818cf8" badge="Outcome" progress={avg('avg_student_score')} sub="Across each teacher's students" />
+                    <KpiCard label="Outstanding Teachers" value={String(count('Outstanding'))} icon={<EmojiEvents sx={{ fontSize: 20 }} />}
+                      color="#d97706" gradientTo="#fbbf24" badge={`${Math.round((count('Outstanding') / n) * 100)}%`} progress={(count('Outstanding') / n) * 100}
+                      sub="Top-rated by student results" />
+                  </KpiGrid>
+                </>
+              );
+            })()}
             {teachers.length === 0 ? (
               <Box sx={{ textAlign: 'center', py: 6, background: '#ffffff', borderRadius: 3, p: 4, border: '1px solid #e2e8f0', width: '100%' }}>
                 <CircularProgress sx={{ color: '#4f46e5' }} />
@@ -3893,10 +3849,10 @@ export default function StateDashboard() {
                   title="State Faculty Outcome & Submission Matrix"
                   subtitle={`Performance telemetry across ${teachers.length} teachers ranked by student outcomes`}
                 />
-                <TableContainer sx={{ maxHeight: 580, border: '1px solid #f1f5f9', borderRadius: 2.5 }}>
+                <TableContainer className="sdx-table" sx={{ maxHeight: 620 }}>
                   <Table size="small" stickyHeader>
                     <TableHead>
-                      <TableRow sx={{ '& th': { background: '#f8fafc', color: '#475569', fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', py: 1.5 } }}>
+                      <TableRow>
                         {['Teacher Profile', 'School', 'Block', 'District', 'Total Assessments', 'Submitted', 'Compliance Rate', 'Avg Student Score', 'Performance Rating'].map(h => (
                           <TableCell key={h} sx={{ whiteSpace: 'nowrap' }}>{h}</TableCell>
                         ))}
@@ -4002,27 +3958,28 @@ export default function StateDashboard() {
               elevation={0}
               sx={{
                 p: { xs: 2.5, md: 3.5 },
-                borderRadius: 3.5,
-                background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #eef2ff 100%)',
-                border: '1px solid #e2e8f0',
-                boxShadow: '0 1px 3px rgba(15,23,42,0.03), 0 10px 25px -5px rgba(79,70,229,0.06)',
-                color: '#0f172a',
+                borderRadius: '24px',
+                background: 'linear-gradient(125deg, #1e1b4b 0%, #312e81 35%, #7c3aed 70%, #4338ca 100%)',
+                border: 'none',
+                boxShadow: '0 24px 50px -24px rgba(30, 27, 75, 0.55), 0 2px 6px rgba(15, 23, 42, 0.08)',
+                color: '#ffffff',
                 position: 'relative',
                 overflow: 'hidden',
               }}
             >
               {/* Decorative background glows */}
-              <Box sx={{ position: 'absolute', top: -50, right: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-              <Box sx={{ position: 'absolute', bottom: -30, left: '40%', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
+              <Box sx={{ position: 'absolute', top: -50, right: -50, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, rgba(167,139,250,0.55) 0%, transparent 70%)', filter: 'blur(20px)', pointerEvents: 'none' }} />
+              <Box sx={{ position: 'absolute', bottom: -30, left: '40%', width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.35) 0%, transparent 70%)', filter: 'blur(20px)', pointerEvents: 'none' }} />
 
               <Box sx={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Box sx={{
                       width: 56, height: 56, borderRadius: 2.5,
-                      background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
+                      background: 'rgba(255,255,255,0.14)',
+                      border: '1px solid rgba(255,255,255,0.25)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 4px 14px rgba(79,70,229,0.25)',
+                      boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)',
                     }}>
                       <Description sx={{ color: '#ffffff', fontSize: 32 }} />
                     </Box>
@@ -4031,7 +3988,7 @@ export default function StateDashboard() {
                         <Typography sx={{
                           fontSize: { xs: '1.25rem', sm: '1.5rem', md: '1.65rem' },
                           fontWeight: 900,
-                          color: '#0f172a',
+                          color: '#ffffff',
                           fontFamily: '"Plus Jakarta Sans", sans-serif',
                           letterSpacing: '-0.02em',
                         }}>
@@ -4040,10 +3997,10 @@ export default function StateDashboard() {
                         <Chip
                           label="OFFICIAL REPOSITORIES"
                           size="small"
-                          sx={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', fontWeight: 800, fontSize: '0.66rem', height: 22 }}
+                          sx={{ background: 'rgba(52,211,153,0.18)', color: '#a7f3d0', border: '1px solid rgba(167,243,208,0.45)', fontWeight: 800, fontSize: '0.66rem', height: 22 }}
                         />
                       </Box>
-                      <Typography sx={{ color: '#64748b', fontSize: { xs: '0.78rem', sm: '0.84rem' }, fontWeight: 500 }}>
+                      <Typography sx={{ color: 'rgba(255,255,255,0.82)', fontSize: { xs: '0.78rem', sm: '0.84rem' }, fontWeight: 500 }}>
                         Directorate of Public Instruction (DPI) & Samagra Shiksha · Vidya Samiksha Kendra (VSK)
                       </Typography>
                     </Box>
@@ -4056,15 +4013,15 @@ export default function StateDashboard() {
                       onClick={() => setIsDossierPreviewOpen(true)}
                       startIcon={<PictureAsPdf sx={{ fontSize: 18 }} />}
                       sx={{
-                        background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
-                        color: '#ffffff',
+                        background: '#ffffff',
+                        color: '#1e1b4b',
                         fontWeight: 800,
                         fontSize: '0.82rem',
-                        borderRadius: 2.2,
+                        borderRadius: '12px',
                         px: 2.5,
                         py: 1,
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-                        '&:hover': { background: '#f8fafc', transform: 'translateY(-1px)' },
+                        boxShadow: '0 8px 20px -8px rgba(0,0,0,0.45)',
+                        '&:hover': { background: '#f1f5f9', transform: 'translateY(-1px)' },
                       }}
                     >
                       Preview & Print Official Dossier
@@ -4110,15 +4067,15 @@ export default function StateDashboard() {
                     { label: 'Active Scope', val: districtFilter !== 'ALL' ? districtFilter : 'State-Wide' },
                   ].map((stat, i) => (
                     <Box key={i} sx={{
-                      px: 1.6, py: 0.6, borderRadius: 1.8,
+                      px: 1.8, py: 0.9, borderRadius: '14px', minWidth: 120,
                       background: 'rgba(255,255,255,0.1)',
-                      border: '1px solid rgba(255,255,255,0.16)',
+                      border: '1px solid rgba(255,255,255,0.2)',
                       backdropFilter: 'blur(6px)',
                     }}>
                       <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.64rem', fontWeight: 700, textTransform: 'uppercase' }}>
                         {stat.label}
                       </Typography>
-                      <Typography sx={{ color: '#ffffff', fontSize: '0.92rem', fontWeight: 800 }}>
+                      <Typography sx={{ color: '#ffffff', fontSize: '1.05rem', fontWeight: 800, fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
                         {stat.val}
                       </Typography>
                     </Box>
@@ -4130,7 +4087,7 @@ export default function StateDashboard() {
             {/* Custom Report Builder Card */}
             <LightCard>
               <LightSectionHeader
-                icon={<Summarize sx={{ fontSize: 22, color: '#4f46e5' }} />}
+                icon={<Summarize sx={{ fontSize: 22 }} />}
                 title="State Academic & Administrative Report Builder Studio"
                 subtitle="Configure custom parameters, choose output format (Official PDF Dossier, Excel CSV, Standalone HTML, JSON Feed), and export instant datasets"
               />

@@ -1,0 +1,186 @@
+/* ==========================================================================
+   State section pages (Subject Trends, Promotion, Student Performance,
+   Subject Diagnostics, League, Benchmarking, Submission Tracker, Teacher
+   Matrix, Reports). Same language as State Overview (StateDashboardV2.css):
+   gradient icons, soft white cards, KPI tiles with the liquid wave.
+   ========================================================================== */
+
+/* KPI row */
+.sdx-kpi-grid { display: grid; gap: 14px; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+.sdx-kpi-grid .sdx-kpi { min-height: 150px; }
+@media (max-width: 1100px) { .sdx-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .sdx-kpi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Page banner */
+.sdx-page-head {
+  --c: #4f46e5; --c2: #8b5cf6;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 18px 22px; border-radius: 22px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c) 9%, #fff) 0%, #ffffff 45%, color-mix(in srgb, var(--c2) 8%, #fff) 100%);
+  border: 1px solid color-mix(in srgb, var(--c) 16%, #e8edf4);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 14px 34px -22px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.sdx-page-head-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sdx-page-head-bg span { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .35; }
+.sdx-page-head-bg span:first-child { width: 260px; height: 260px; right: 6%; top: -170px; background: var(--c2); }
+.sdx-page-head-bg span:last-child  { width: 220px; height: 220px; right: -80px; bottom: -170px; background: var(--c); opacity: .22; }
+.sdx-page-head-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 420px; }
+.sdx-page-head-icon {
+  width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; color: #fff;
+  background: linear-gradient(135deg, var(--c), var(--c2));
+  box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--c) 75%, transparent);
+}
+.sdx-page-head-icon svg { width: 24px; height: 24px; font-size: 24px !important; }
+.sdx-page-head-text { min-width: 0; }
+.sdx-page-head h2 {
+  margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(1.08rem, 1.5vw, 1.32rem);
+  font-weight: 800; letter-spacing: -0.02em; color: #0f172a; line-height: 1.25;
+}
+.sdx-page-head p { margin: 3px 0 0; font-size: 0.8rem; color: #64748b; font-weight: 500; }
+.sdx-page-head-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sdx-page-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+
+/* Buttons and select used in page banners / card headers */
+.sdx-abtn {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 11px; cursor: pointer;
+  font: inherit; font-size: 0.8rem; font-weight: 700; color: #334155; background: #fff; border: 1px solid #e2e8f0;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease; white-space: nowrap;
+}
+.sdx-abtn:hover { background: #f8fafc; border-color: #cbd5e1; transform: translateY(-1px); }
+.sdx-abtn:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+.sdx-abtn:disabled { opacity: .6; cursor: default; transform: none; }
+.sdx-abtn.primary { color: #fff; border-color: transparent; background: linear-gradient(120deg, #312e81, #7c3aed 55%, #4f46e5); box-shadow: 0 8px 18px -10px rgba(124,58,237,.7); }
+.sdx-abtn.primary:hover { box-shadow: 0 10px 22px -10px rgba(79,70,229,.75); }
+.sdx-abtn .spin { animation: sdx-spin 1s linear infinite; }
+@keyframes sdx-spin { to { transform: rotate(360deg); } }
+.sdx-select {
+  height: 36px; padding: 0 30px 0 12px; border-radius: 11px; border: 1px solid #e2e8f0; background-color: #fff; color: #0f172a;
+  font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #64748b 50%), linear-gradient(135deg, #64748b 50%, transparent 50%);
+  background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.sdx-select:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+/* Section card */
+.sdx-section {
+  --c: #4f46e5;
+  background: #fff; border-radius: 20px; border: 1px solid #e8edf4; min-width: 0;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 30px -18px rgba(15,23,42,.18);
+  transition: box-shadow .25s ease;
+  display: flex; flex-direction: column;
+}
+.sdx-section:hover { box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 18px 40px -20px rgba(15,23,42,.24); }
+.sdx-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 20px 0; }
+.sdx-section-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sdx-section-title h3 { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1rem; font-weight: 800; color: #0f172a; letter-spacing: -0.01em; line-height: 1.25; }
+.sdx-section-title p { margin: 2px 0 0; font-size: 0.74rem; color: #64748b; font-weight: 500; }
+.sdx-section-action { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sdx-section-body { padding: 16px 20px 20px; min-width: 0; flex: 1; display: flex; flex-direction: column; }
+/* A chart that grows to the card's height (when the card beside it is taller). */
+.sdx-chart-fill { flex: 1; min-height: 320px; position: relative; }
+.sdx-chart-fill > * { position: absolute !important; inset: 0; }
+.sdx-section-icon svg { width: 20px; height: 20px; }
+
+/* Two-column layouts inside a page */
+.sdx-split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; }
+.sdx-split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .sdx-split, .sdx-split.even { grid-template-columns: minmax(0, 1fr); } }
+
+/* Pills */
+.sdx-pill {
+  --c: #4f46e5;
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.68rem; font-weight: 800; letter-spacing: .01em;
+  color: color-mix(in srgb, var(--c) 82%, #0f172a); background: color-mix(in srgb, var(--c) 11%, #fff);
+  border: 1px solid color-mix(in srgb, var(--c) 24%, #fff);
+}
+.sdx-pill.solid { color: #fff; background: var(--c); border-color: var(--c); }
+.sdx-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Segmented filter (All / Critical / ...) */
+.sdx-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f1f5f9; border: 1px solid #e8edf4; flex-wrap: wrap; }
+.sdx-seg button {
+  height: 28px; padding: 0 11px; border-radius: 9px; border: 0; cursor: pointer; background: transparent;
+  font: inherit; font-size: 0.74rem; font-weight: 700; color: #475569; transition: background .15s ease, color .15s ease;
+}
+.sdx-seg button:hover { color: #0f172a; }
+.sdx-seg button.on { background: #fff; color: var(--c, #4f46e5); box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 4px 10px -6px rgba(15,23,42,.25); }
+
+/* Search box */
+.sdx-search { position: relative; display: inline-flex; align-items: center; }
+.sdx-search svg { position: absolute; left: 11px; color: #94a3b8; pointer-events: none; }
+.sdx-search input {
+  height: 36px; width: 230px; max-width: 100%; padding: 0 12px 0 33px; border-radius: 11px; border: 1px solid #e2e8f0; background: #f8fafc;
+  font: inherit; font-size: 0.8rem; color: #0f172a; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.sdx-search input:focus { outline: none; background: #fff; border-color: #a5b4fc; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+/* Tables (put className="sdx-table" on an MUI TableContainer) */
+.sdx-table { border: 1px solid #edf1f6 !important; border-radius: 14px !important; overflow: auto; }
+.sdx-table table { border-collapse: separate; border-spacing: 0; }
+.sdx-table thead th {
+  background: linear-gradient(180deg, #f8faff, #f3f6fc) !important; color: #475569 !important;
+  font-size: 0.68rem !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .05em;
+  border-bottom: 1px solid #e8edf4 !important; padding-top: 11px !important; padding-bottom: 11px !important; white-space: nowrap;
+}
+.sdx-table tbody td { border-bottom: 1px solid #f1f4f9 !important; font-size: 0.78rem; }
+.sdx-table tbody tr { transition: background .15s ease; }
+.sdx-table tbody tr:hover { background: #f8faff !important; }
+.sdx-table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* Mini progress bar used in tables / lists */
+.sdx-meter { position: relative; height: 7px; border-radius: 999px; background: #eef2f7; overflow: hidden; min-width: 60px; }
+.sdx-meter > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, var(--c, #4f46e5), color-mix(in srgb, var(--c, #4f46e5) 55%, #fff)); }
+
+/* Rank badge */
+.sdx-rank {
+  width: 30px; height: 30px; border-radius: 10px; display: inline-grid; place-items: center; flex-shrink: 0;
+  font-size: 0.74rem; font-weight: 800; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0;
+}
+.sdx-rank.g1 { color: #fff; background: linear-gradient(135deg, #f59e0b, #fbbf24); border-color: transparent; box-shadow: 0 6px 14px -6px rgba(245,158,11,.7); }
+.sdx-rank.g2 { color: #fff; background: linear-gradient(135deg, #64748b, #94a3b8); border-color: transparent; }
+.sdx-rank.g3 { color: #fff; background: linear-gradient(135deg, #c2410c, #fb923c); border-color: transparent; }
+
+/* Chart tooltip */
+.sdx-tip {
+  min-width: 170px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.97); border: 1px solid #e2e8f0;
+  box-shadow: 0 14px 30px -10px rgba(15,23,42,.25);
+}
+.sdx-tip-title { font-size: 0.76rem; font-weight: 800; color: #0f172a; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid #f1f5f9; }
+.sdx-tip-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 0.74rem; }
+.sdx-tip-dot { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
+.sdx-tip-name { color: #64748b; font-weight: 600; flex: 1; }
+.sdx-tip b { color: #0f172a; font-weight: 800; }
+
+/* Custom chart legend */
+.sdx-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 8px; }
+.sdx-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; color: #475569; }
+.sdx-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.sdx-empty { display: grid; place-items: center; color: #94a3b8; font-size: 0.84rem; font-weight: 600; text-align: center; padding: 16px; }
+
+/* Ranked list rows (subjects, districts) */
+.sdx-rows { display: flex; flex-direction: column; gap: 8px; }
+.sdx-row {
+  --c: #4f46e5;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 9px 12px; border-radius: 14px; background: #fbfcfe; border: 1px solid #eef2f7;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.sdx-row:hover { background: #fff; border-color: color-mix(in srgb, var(--c) 30%, #eef2f7); transform: translateX(2px); }
+.sdx-row-name { font-size: 0.84rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdx-row-sub { font-size: 0.7rem; color: #64748b; font-weight: 600; margin-top: 2px; }
+.sdx-row .sdx-meter { margin-top: 6px; height: 6px; }
+.sdx-row-val { text-align: right; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1rem; font-weight: 800; color: color-mix(in srgb, var(--c) 70%, #0f172a); }
+.sdx-row-val small { display: block; font-size: 0.66rem; font-weight: 700; color: #94a3b8; font-family: 'Inter', sans-serif; }
+.sdx-dot-icon {
+  --c: #4f46e5;
+  width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0;
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff);
+}
+.sdx-dot-icon svg { width: 18px; height: 18px; }
+
+/* Page stack */
+.sdx-page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

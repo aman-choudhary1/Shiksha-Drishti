@@ -477,6 +477,7 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                 >
                   Enter Marks
                 </Button>
+                {/* LO question-wise marks button (hidden)
                 <Tooltip title="LO Question Marks">
                   <IconButton
                     size="small"
@@ -490,6 +491,7 @@ function ClassAssignmentCard({ assignment, assessments, onNewAssessment, onOpenE
                     <ArrowForward fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                */}
                 <Tooltip title="Bulk Excel Marks Upload">
                   <IconButton
                     size="small"
@@ -1152,6 +1154,7 @@ export default function TeacherDashboard() {
                           >
                             Marks
                           </Button>
+                          {/* LO question-wise marks button (hidden)
                           <Button
                             size="small" variant="outlined"
                             startIcon={<FactCheck sx={{ fontSize: 13 }} />}
@@ -1164,6 +1167,7 @@ export default function TeacherDashboard() {
                           >
                             LO
                           </Button>
+                          */}
                           <Tooltip title="Bulk Excel Marks Upload">
                             <IconButton
                               size="small"
@@ -1467,6 +1471,7 @@ export default function TeacherDashboard() {
                             >
                               Marks
                             </Button>
+                            {/* LO question-wise marks button (hidden)
                             <Button
                               size="small" variant="outlined"
                               startIcon={<FactCheck sx={{ fontSize: 13 }} />}
@@ -1479,6 +1484,7 @@ export default function TeacherDashboard() {
                             >
                               LO
                             </Button>
+                            */}
                             <Tooltip title="Bulk Excel Marks Upload">
                               <IconButton
                                 size="small"

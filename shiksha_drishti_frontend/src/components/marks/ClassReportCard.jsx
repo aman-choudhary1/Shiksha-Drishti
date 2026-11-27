@@ -541,6 +541,7 @@ export default function ClassReportCard() {
                 </>
               )}
 
+              {/* LO question-wise marks button (hidden)
               <Button
                 variant="outlined"
                 size="small"
@@ -559,6 +560,7 @@ export default function ClassReportCard() {
               >
                 LO Question-wise Mode →
               </Button>
+              */}
             </Stack>
           </Box>
         </Paper>

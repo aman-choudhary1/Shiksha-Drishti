@@ -197,6 +197,9 @@ function DistrictKpiCard({ label, value, sub, color, gradientTo, icon, badge, wa
   );
 }
 
+// Question Diagnostics tab is hidden; set to true to show it again.
+const SHOW_QUESTION_DIAGNOSTICS = false;
+
 export default function DistrictDashboard() {
   const { user } = useAuth();
   const theme = useTheme();
@@ -585,10 +588,11 @@ export default function DistrictDashboard() {
             }
           }}
         >
-          <Tab icon={<Dashboard sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="जिला विहंगावलोकन (Overview)" />
-          <Tab icon={<BarChart sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="विकासखंड रैंकिंग (Block Benchmarks)" />
-          <Tab icon={<School sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="शाला तालिका (School League Table)" />
-          <Tab
+          <Tab value={0} icon={<Dashboard sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="जिला विहंगावलोकन (Overview)" />
+          <Tab value={1} icon={<BarChart sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="विकासखंड रैंकिंग (Block Benchmarks)" />
+          <Tab value={2} icon={<School sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="शाला तालिका (School League Table)" />
+          {/* Question Diagnostics tab (hidden)
+          <Tab value={3}
             icon={<AutoAwesome sx={{ fontSize: 18, mr: 0.8 }} />}
             iconPosition="start"
             label={
@@ -604,7 +608,8 @@ export default function DistrictDashboard() {
               </Stack>
             }
           />
-          <Tab icon={<People sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="शिक्षक क्षमता मैट्रिक्स (Faculty Matrix)" />
+          */}
+          <Tab value={4} icon={<People sx={{ fontSize: 18, mr: 0.8 }} />} iconPosition="start" label="शिक्षक क्षमता मैट्रिक्स (Faculty Matrix)" />
         </Tabs>
       </Paper>
 
@@ -1276,7 +1281,7 @@ export default function DistrictDashboard() {
       {/* ═══════════════════════════════════════════════════════════
           TAB 3: QUESTION-WISE DIAGNOSTICS & TEACHER WORKSHOPS
           ═══════════════════════════════════════════════════════════ */}
-      {activeTab === 3 && (
+      {SHOW_QUESTION_DIAGNOSTICS && activeTab === 3 && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
           <Card
             elevation={0}

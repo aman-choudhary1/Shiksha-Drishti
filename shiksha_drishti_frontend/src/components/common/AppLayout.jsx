@@ -36,8 +36,8 @@ const teacherNavSections = [
     items: [
       { label: 'Student Directory',   icon: <People />,             path: '/students',           color: '#f59e0b', badge: 'Roster' },
       { label: 'Class Diagnostics',   icon: <BarChart />,           path: '/dashboard?tab=3',    tabIndex: 3, color: '#06b6d4', badge: 'Analytics' },
-      { label: 'LO & Question Marks', icon: <AutoAwesome />,        path: '/analytics',          color: '#ec4899', badge: 'LO' },
-      { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#8b5cf6', badge: 'UDISE' },
+      // { label: 'LO & Question Marks', icon: <AutoAwesome />,        path: '/analytics',          color: '#ec4899', badge: 'LO' },  // hidden
+      // { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#8b5cf6', badge: 'UDISE' },  // hidden
     ]
   },
   {
@@ -52,7 +52,7 @@ const teacherNavSections = [
 
 const principalNavItems = [
   { label: 'School Overview',     icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
-  { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
+  // { label: 'Academic Analytics',  icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },  // hidden
   { label: 'Question Bank',       icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Faculty Performance', icon: <AssignmentTurnedIn />, path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'Student Analytics',   icon: <People />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
@@ -63,7 +63,7 @@ const principalNavItems = [
 
 const cacNavItems = [
   { label: 'Cluster Overview',   icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
-  { label: 'Academic Analytics', icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
+  // { label: 'Academic Analytics', icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },  // hidden
   { label: 'Question Bank',      icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'School Matrix',      icon: <AssignmentTurnedIn />, path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'LO Diagnostics',     icon: <AutoAwesome />,        path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b', badge: 'LO' },
@@ -72,21 +72,21 @@ const cacNavItems = [
 
 const blockNavItems = [
   { label: 'Block Overview',       icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
-  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
+  // { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },  // hidden
   { label: 'Question Bank',        icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Cluster Benchmarks',   icon: <BarChart />,           path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'School League Table',  icon: <School />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
-  { label: 'Question Diagnostics', icon: <AutoAwesome />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#06b6d4', badge: 'BEO' },
+  // { label: 'Question Diagnostics', icon: <AutoAwesome />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#06b6d4', badge: 'BEO' },  // hidden
   { label: 'Faculty Matrix',       icon: <People />,             path: '/dashboard?tab=4',    tabIndex: 4, color: '#ec4899' },
 ];
 
 const districtNavItems = [
   { label: 'District Overview',    icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
-  { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },
+  // { label: 'Academic Analytics',   icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE' },  // hidden
   { label: 'Question Bank',        icon: <Layers />,             path: '/question-bank',      color: '#8b5cf6', badge: 'Admin' },
   { label: 'Block Benchmarks',     icon: <BarChart />,           path: '/dashboard?tab=1',    tabIndex: 1, color: '#10b981' },
   { label: 'School League Table',  icon: <School />,             path: '/dashboard?tab=2',    tabIndex: 2, color: '#f59e0b' },
-  { label: 'Question Diagnostics', icon: <AutoAwesome />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#06b6d4', badge: 'DEO' },
+  // { label: 'Question Diagnostics', icon: <AutoAwesome />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#06b6d4', badge: 'DEO' },  // hidden
   { label: 'Faculty Matrix',       icon: <People />,             path: '/dashboard?tab=4',    tabIndex: 4, color: '#ec4899' },
 ];
 
@@ -96,8 +96,8 @@ const stateNavSections = [
     title: 'Command & GIS',
     items: [
       { label: 'State Overview',         icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
-      { label: 'State GIS Heatmap',      icon: <MapOutlined />,        path: '/dashboard?tab=1',    tabIndex: 1, color: '#059669', badge: 'GIS' },
-      { label: 'Academic Analytics',     icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE+' },
+      // { label: 'State GIS Heatmap',      icon: <MapOutlined />,        path: '/dashboard?tab=1',    tabIndex: 1, color: '#059669', badge: 'GIS' },  // hidden
+      // { label: 'Academic Analytics',     icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE+' },  // hidden
     ]
   },
   {
@@ -107,7 +107,6 @@ const stateNavSections = [
       { label: 'Promotion Readiness',    icon: <EmojiEvents />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#f59e0b', badge: 'Retention' },
       { label: 'Student Performance',    icon: <People />,             path: '/dashboard?tab=5',    tabIndex: 5, color: '#06b6d4', badge: 'Cohort' },
       { label: 'Subject Diagnostics',    icon: <BarChart />,           path: '/dashboard?tab=8',    tabIndex: 8, color: '#ec4899' },
-      { label: 'Question Analytics',     icon: <AutoAwesome />,        path: '/dashboard?tab=9',    tabIndex: 9, color: '#f97316', badge: 'LO' },
     ]
   },
   {
@@ -195,17 +194,21 @@ export default function AppLayout() {
     if (p.includes('/analytics'))      return 'Analytics & LO';
     if (p.includes('/schools'))        return 'School Profile';
     if (isState) {
-      if (s.includes('tab=1')) return 'Chhattisgarh State GIS Cartography & Heatmap';
-      if (s.includes('tab=2')) return 'Subject Trend & Learning Growth Diagnostics';
-      if (s.includes('tab=3')) return 'Class Promotion & Retention Readiness';
-      if (s.includes('tab=4')) return 'Teacher Assessment Submission & Compliance Tracker';
-      if (s.includes('tab=5')) return 'Student Performance & Cohort Analytics';
-      if (s.includes('tab=6')) return 'District Performance League & Rankings';
-      if (s.includes('tab=7')) return 'District Academic Score Benchmarking';
-      if (s.includes('tab=8')) return 'State Subject Diagnostic Analysis';
-      if (s.includes('tab=9')) return 'Question & Learning Outcome (LO) Analytics';
-      if (s.includes('tab=10')) return 'Teacher Cadre & Faculty Matrix';
-      if (s.includes('tab=11')) return 'State Reports & Data Download Center';
+      const STATE_TITLES = {
+        1: 'Chhattisgarh State GIS Cartography & Heatmap',
+        2: 'Subject Trend & Learning Growth Diagnostics',
+        3: 'Class Promotion & Retention Readiness',
+        4: 'Teacher Assessment Submission & Compliance Tracker',
+        5: 'Student Performance & Cohort Analytics',
+        6: 'District Performance League & Rankings',
+        7: 'District Academic Score Benchmarking',
+        8: 'State Subject Diagnostic Analysis',
+        10: 'Teacher Cadre & Faculty Matrix',
+        11: 'State Reports & Data Download Center',
+      };
+      // Exact tab number: 'tab=1' must not match 'tab=10' / 'tab=11'.
+      const tabNo = Number(new URLSearchParams(s).get('tab'));
+      if (STATE_TITLES[tabNo]) return STATE_TITLES[tabNo];
       return 'Chhattisgarh Education Intelligence Command Centre';
     }
     if (isDistrict) return 'District Education Command Center (DEO)';
