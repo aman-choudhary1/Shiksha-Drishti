@@ -232,19 +232,20 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // District values sit close together (e.g. 62–80%), so a fixed 0–100 scale
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
-// Light → dark in the "Total Schools" KPI card's indigo (#4f46e5 / #818cf8).
-const INDIGO = ['#dfe4ff', '#b8c1fd', '#8e97f9', '#5f5cec', '#3b30b8'];
+// The KPI cards' own colour pairs: [color, gradientTo].
+const CARD = {
+  rose: ['#e11d48', '#fb7185'],
+  orange: ['#ea7a1a', '#fbbf24'],
+  sky: ['#0284c7', '#38bdf8'],
+  indigo: ['#4f46e5', '#818cf8'],
+  emerald: ['#059669', '#34d399'],
+};
+const LOW_TO_HIGH = [CARD.rose, CARD.orange, CARD.sky, CARD.indigo, CARD.emerald];
 
 export const PALETTES = {
-  good: INDIGO, // low → high score / pass rate
-  achievers: INDIGO, // few → many
-  remedial: INDIGO, // few → many
-};
-
-// True when a fill is dark enough to need white text.
-export const isDarkFill = (c) => {
-  const [r, g, b] = hex(c);
-  return 0.299 * r + 0.587 * g + 0.114 * b < 150;
+  good: LOW_TO_HIGH, // low → high score / pass rate
+  achievers: LOW_TO_HIGH, // few → many
+  remedial: [...LOW_TO_HIGH].reverse(), // many remedial students = rose
 };
 
 // Four cut points splitting the values into five equal-count groups.

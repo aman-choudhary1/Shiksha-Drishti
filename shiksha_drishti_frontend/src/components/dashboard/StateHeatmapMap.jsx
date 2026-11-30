@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useId } from 'react';
 import {
   Box, Typography, Card, CardContent, Chip, Button, IconButton,
   Tooltip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -13,7 +13,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 import {
-  buildShapes, placeLabels, labelFontSize, mix, PALETTES, quintileBreaks, classOf, isDarkFill,
+  buildShapes, placeLabels, labelFontSize, mix, PALETTES, quintileBreaks, classOf,
 } from './cgMapLayout';
 
 // Which field and palette each metric button uses.
@@ -214,7 +214,8 @@ export default function StateHeatmapMap({
   const breaks = useMemo(() => quintileBreaks(
     districtData.filter((d) => Number(d.evaluated_students) > 0).map((d) => Number(d[metric.field]) || 0),
   ), [districtData, metric.field]);
-  const fillFor = (value) => palette[classOf(value, breaks)];
+  // Solid colour of the class; the polygon itself is painted with its gradient.
+  const fillFor = (value) => palette[classOf(value, breaks)][0];
 
   const getDistrictColor = (stats) => {
     if (!stats || !stats.evaluated_students || Number(stats.evaluated_students) === 0) {
@@ -276,6 +277,8 @@ export default function StateHeatmapMap({
 
   const mapWidth = 560;
   const mapHeight = 650;
+  // two maps can be on one page, so gradient ids must be unique per map
+  const gradientId = `cg-class-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   // Paths and label anchors: pure geometry, computed once per file load.
   const shapes = useMemo(() => buildShapes(geoFeatures, mapWidth, mapHeight), [geoFeatures]);
@@ -606,6 +609,14 @@ export default function StateHeatmapMap({
                 <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f172a" floodOpacity="0.1" />
               </filter>
 
+              {/* One gradient per class, light to deep like the KPI cards */}
+              {palette.map(([deep, light], i) => (
+                <linearGradient key={deep} id={`${gradientId}-${i}`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor={light} />
+                  <stop offset="100%" stopColor={deep} />
+                </linearGradient>
+              ))}
+
               {/* Hover Glow Filter */}
               <filter id="cg-hover-glow" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#4f46e5" floodOpacity="0.3" />
@@ -630,8 +641,8 @@ export default function StateHeatmapMap({
                       key={`shadow-${idx}`}
                       d={sh.d}
                       fill="#ffffff"
-                      stroke="#4f46e5"
-                      strokeWidth="2.6"
+                      stroke="#c7d2fe"
+                      strokeWidth="3.4"
                       strokeLinejoin="round"
                     />
                   );
@@ -642,13 +653,14 @@ export default function StateHeatmapMap({
               {districts.map((d) => {
                 const isSelected = isSelectedDist(d);
                 const isHovered = hoveredDist && hoveredDist.rawName === d.rawName;
-                let fillVal = d.colorInfo.fill;
+                const classIdx = palette.findIndex(([deep]) => deep === d.colorInfo.fill);
+                let fillVal = classIdx >= 0 ? `url(#${gradientId}-${classIdx})` : d.colorInfo.fill;
                 let strokeVal = 'rgba(255,255,255,0.95)';
                 let strokeW = 1.1;
                 let filterVal = 'none';
                 if (isSelected) {
-                  fillVal = '#f59e0b';
-                  strokeVal = '#b45309';
+                  fillVal = '#1e1b4b';
+                  strokeVal = '#ffffff';
                   strokeW = 2.6;
                 } else if (isHovered) {
                   fillVal = d.colorInfo.hoverFill;
@@ -687,8 +699,8 @@ export default function StateHeatmapMap({
                     <g key={l.idx}>
                       {l.moved && (
                         <>
-                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#f59e0b" strokeWidth={0.9} />
-                          <circle cx={l.ax} cy={l.ay} r={1.8} fill="#f59e0b" />
+                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#0f172a" strokeWidth={0.8} strokeOpacity={0.55} />
+                          <circle cx={l.ax} cy={l.ay} r={1.7} fill="#0f172a" fillOpacity={0.65} />
                         </>
                       )}
                       {isSelected && (
@@ -702,13 +714,13 @@ export default function StateHeatmapMap({
                         y={l.y}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={isSelected || isDarkFill(d.colorInfo.fill) ? '#ffffff' : '#1e1b4b'}
+                        fill={isSelected || d.colorInfo.tier !== 'Unreported' ? '#ffffff' : '#1e1b4b'}
                         fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
                         fontWeight={isHovered || isSelected ? 800 : 700}
                         style={{
                           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
                           paintOrder: 'stroke fill',
-                          stroke: isSelected ? '#b45309' : isDarkFill(d.colorInfo.fill) ? 'rgba(30,27,75,0.65)' : 'rgba(255,255,255,0.85)',
+                          stroke: isSelected ? '#0f172a' : d.colorInfo.tier !== 'Unreported' ? 'rgba(15,23,42,0.5)' : 'rgba(255,255,255,0.85)',
                           strokeWidth: isSelected ? '3.2px' : '2.6px',
                           strokeLinejoin: 'round',
                         }}
@@ -766,9 +778,9 @@ export default function StateHeatmapMap({
                   {metric.title}
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
-                  {palette.map((c, i) => (
-                    <Box key={c} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.35, minWidth: 44 }}>
-                      <Box sx={{ width: '100%', height: 10, borderRadius: '4px', background: c, border: '1px solid rgba(15,23,42,0.06)' }} />
+                  {palette.map(([deep, light], i) => (
+                    <Box key={deep} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.35, minWidth: 44 }}>
+                      <Box sx={{ width: '100%', height: 10, borderRadius: '4px', background: `linear-gradient(135deg, ${light}, ${deep})`, border: '1px solid rgba(15,23,42,0.06)' }} />
                       <Typography sx={{ fontSize: '0.58rem', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>{ranges[i]}</Typography>
                     </Box>
                   ))}
