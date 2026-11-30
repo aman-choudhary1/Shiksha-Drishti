@@ -206,7 +206,7 @@ export default function StateHeatmapMap({
   const tierInfo = (key, valText, valNum, tier, fill) => {
     const t = TIER[key];
     const f = fill || t.fill;
-    return { ...t, fill: f, hoverFill: mix(f, '#1e1b4b', 0.22), rawFill: t.stroke, valText, valNum, tier };
+    return { ...t, fill: f, hoverFill: mix(f, '#4338ca', 0.18), rawFill: t.stroke, valText, valNum, tier };
   };
   const metric = METRICS[metricMode];
   const palette = PALETTES[metric.palette];
@@ -630,7 +630,7 @@ export default function StateHeatmapMap({
                       key={`shadow-${idx}`}
                       d={sh.d}
                       fill="#ffffff"
-                      stroke="#5b5f97"
+                      stroke="#a5b4fc"
                       strokeWidth="2.6"
                       strokeLinejoin="round"
                     />
@@ -647,8 +647,8 @@ export default function StateHeatmapMap({
                 let strokeW = 1.1;
                 let filterVal = 'none';
                 if (isSelected) {
-                  fillVal = '#312e81';
-                  strokeVal = '#ffffff';
+                  fillVal = '#6366f1';
+                  strokeVal = '#4338ca';
                   strokeW = 2.6;
                 } else if (isHovered) {
                   fillVal = d.colorInfo.hoverFill;
@@ -687,8 +687,8 @@ export default function StateHeatmapMap({
                     <g key={l.idx}>
                       {l.moved && (
                         <>
-                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#ffffff" strokeWidth={0.8} strokeOpacity={0.8} />
-                          <circle cx={l.ax} cy={l.ay} r={1.7} fill="#ffffff" stroke="#0f172a" strokeWidth={0.5} strokeOpacity={0.5} />
+                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#4338ca" strokeWidth={0.7} strokeOpacity={0.45} />
+                          <circle cx={l.ax} cy={l.ay} r={1.6} fill="#4338ca" fillOpacity={0.6} />
                         </>
                       )}
                       {isSelected && (
@@ -702,13 +702,13 @@ export default function StateHeatmapMap({
                         y={l.y}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill="#ffffff"
+                        fill={isSelected ? '#ffffff' : '#1e1b4b'}
                         fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
                         fontWeight={isHovered || isSelected ? 800 : 700}
                         style={{
                           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
                           paintOrder: 'stroke fill',
-                          stroke: isSelected ? '#312e81' : 'rgba(15,23,42,0.6)',
+                          stroke: isSelected ? '#4338ca' : 'rgba(255,255,255,0.85)',
                           strokeWidth: isSelected ? '3.2px' : '2.6px',
                           strokeLinejoin: 'round',
                         }}
