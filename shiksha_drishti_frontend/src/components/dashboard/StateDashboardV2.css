@@ -112,9 +112,9 @@
 .sdx-kpi .liquid-wave-container { z-index: 0; }
 .sdx-kpi .liquid-wave {
   background: linear-gradient(180deg, var(--c2) 0%, color-mix(in srgb, var(--c) 55%, transparent) 100%) !important;
-  opacity: 0.13;
+  opacity: 0.26;
 }
-.sdx-kpi:hover .liquid-wave { opacity: 0.22; animation-duration: 2.2s; }
+.sdx-kpi:hover .liquid-wave { opacity: 0.36; animation-duration: 2.2s; }
 .sdx-kpi > :not(.liquid-wave-container) { z-index: 1; }
 .sdx-kpi-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sdx-kpi-icon {
@@ -198,7 +198,7 @@
   .sdx-home-kpis .sdx-kpi-bar { grid-area: bar; height: 3px; margin-top: 2px; }
   .sdx-home-kpis .sdx-kpi-sub { grid-area: sub; align-self: start; font-size: 0.66rem; line-height: 1.3; }
   .sdx-home-kpis .sdx-kpi::before { width: 110px; height: 110px; right: -40px; top: -50px; }
-  .sdx-home-kpis .liquid-wave { opacity: 0.11; }
+  .sdx-home-kpis .liquid-wave { opacity: 0.24; }
   .sdx-home-kpis .sdx-kpi:hover { transform: translateX(3px); }
 }
 
