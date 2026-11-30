@@ -233,8 +233,8 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
 export const PALETTES = {
-  // low → high, in the KPI cards' colours: rose, amber, sky, indigo, emerald
-  good: ['#fb7185', '#fbbf24', '#38bdf8', '#818cf8', '#34d399'],
+  // low → high: red, orange, amber, lime, green
+  good: ['#f87171', '#fb923c', '#fbbf24', '#a3e635', '#34d399'],
   // few → many high achievers (the purple "High Achievers" card)
   achievers: ['#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc', '#a855f7'],
   // few → many remedial students (the rose "Remedial Needs" card)
