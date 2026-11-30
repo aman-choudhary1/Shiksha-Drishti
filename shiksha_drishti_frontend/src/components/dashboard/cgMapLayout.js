@@ -227,3 +227,29 @@ export const PASS_STOPS = [
 // relative scales (0..1 of the state maximum)
 export const ACHIEVER_STOPS = [[0, '#e0e7ff'], [0.35, '#a5b4fc'], [0.7, '#818cf8'], [1, '#a78bfa']];
 export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74'], [1, '#fb7185']];
+
+// ── Class-based palettes (5 classes) ───────────────────────────────────────
+// District values sit close together (e.g. 62–80%), so a fixed 0–100 scale
+// paints most districts one colour. Quintile classes spread the 33 districts
+// evenly over the palette. Muted, harmonised hues keep the map calm.
+export const PALETTES = {
+  // low → high, warm (needs support) to cool (doing well)
+  good: ['#ef8e7d', '#f4b47f', '#efdf9a', '#a7d39a', '#4fb7a0'],
+  // few → many high achievers
+  achievers: ['#ece8fd', '#d2c8f8', '#b6a4f1', '#9a83e6', '#7d66d6'],
+  // few → many remedial students (more = warmer)
+  remedial: ['#fbefc6', '#f8d48f', '#f2b07a', '#e98b72', '#d8686f'],
+};
+
+// Four cut points splitting the values into five equal-count groups.
+export function quintileBreaks(values) {
+  const v = values.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return [];
+  return [0.2, 0.4, 0.6, 0.8].map((q) => v[Math.min(v.length - 1, Math.floor(q * v.length))]);
+}
+
+export const classOf = (value, breaks) => {
+  let i = 0;
+  while (i < breaks.length && value >= breaks[i]) i++;
+  return i;
+};

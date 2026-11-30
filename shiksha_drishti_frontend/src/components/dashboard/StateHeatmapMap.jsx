@@ -13,9 +13,16 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 import {
-  buildShapes, placeLabels, labelFontSize, scaleColor, mix,
-  SCORE_STOPS, PASS_STOPS, ACHIEVER_STOPS, REMEDIAL_STOPS,
+  buildShapes, placeLabels, labelFontSize, mix, PALETTES, quintileBreaks, classOf,
 } from './cgMapLayout';
+
+// Which field and palette each metric button uses.
+const METRICS = {
+  avg_score: { field: 'avg_score_pct', palette: 'good', title: 'Average score', pct: true },
+  pass_rate: { field: 'pass_rate_pct', palette: 'good', title: 'Pass rate', pct: true },
+  high_achievers: { field: 'high_achievers', palette: 'achievers', title: 'High achievers', pct: false },
+  remedial: { field: 'remedial_students', palette: 'remedial', title: 'Remedial students', pct: false },
+};
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
@@ -199,9 +206,15 @@ export default function StateHeatmapMap({
   const tierInfo = (key, valText, valNum, tier, fill) => {
     const t = TIER[key];
     const f = fill || t.fill;
-    return { ...t, fill: f, hoverFill: mix(f, '#0f172a', 0.16), rawFill: t.stroke, valText, valNum, tier };
+    return { ...t, fill: f, hoverFill: mix(f, '#1e1b4b', 0.22), rawFill: t.stroke, valText, valNum, tier };
   };
-  const maxOf = (k) => Math.max(1, ...districtData.map((d) => Number(d[k]) || 0));
+  const metric = METRICS[metricMode];
+  const palette = PALETTES[metric.palette];
+  // Five equal-sized groups of reporting districts for the active metric.
+  const breaks = useMemo(() => quintileBreaks(
+    districtData.filter((d) => Number(d.evaluated_students) > 0).map((d) => Number(d[metric.field]) || 0),
+  ), [districtData, metric.field]);
+  const fillFor = (value) => palette[classOf(value, breaks)];
 
   const getDistrictColor = (stats) => {
     if (!stats || !stats.evaluated_students || Number(stats.evaluated_students) === 0) {
@@ -211,7 +224,7 @@ export default function StateHeatmapMap({
     if (metricMode === 'avg_score') {
       const score = Number(stats.avg_score_pct || 0);
       const v = `${score}%`;
-      const f = scaleColor(SCORE_STOPS, score);
+      const f = fillFor(score);
       if (score >= 70) return tierInfo('excellent', v, score, 'Excellent', f);
       if (score >= 60) return tierInfo('good', v, score, 'Good', f);
       if (score >= 50) return tierInfo('average', v, score, 'Average', f);
@@ -221,7 +234,7 @@ export default function StateHeatmapMap({
     if (metricMode === 'pass_rate') {
       const pass = Number(stats.pass_rate_pct || 0);
       const v = `${pass}%`;
-      const f = scaleColor(PASS_STOPS, pass);
+      const f = fillFor(pass);
       if (pass >= 85) return tierInfo('excellent', v, pass, 'High Pass', f);
       if (pass >= 70) return tierInfo('good', v, pass, 'Moderate Pass', f);
       return tierInfo('low', v, pass, 'Low Pass', f);
@@ -229,11 +242,11 @@ export default function StateHeatmapMap({
 
     if (metricMode === 'high_achievers') {
       const ha = Number(stats.high_achievers || 0);
-      return tierInfo('indigo', ha.toLocaleString(), ha, 'High Achievers', scaleColor(ACHIEVER_STOPS, ha / maxOf('high_achievers')));
+      return tierInfo('indigo', ha.toLocaleString(), ha, 'High Achievers', fillFor(ha));
     }
 
     const rem = Number(stats.remedial_students || 0);
-    return tierInfo(rem > 50 ? 'low' : 'average', rem.toLocaleString(), rem, 'Remedial Cohort', scaleColor(REMEDIAL_STOPS, rem / maxOf('remedial_students')));
+    return tierInfo(rem > 50 ? 'low' : 'average', rem.toLocaleString(), rem, 'Remedial Cohort', fillFor(rem));
   };
 
   const selectedDistObj = useMemo(() => {
@@ -291,7 +304,7 @@ export default function StateHeatmapMap({
       || String(stats?.district_name || rawName).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
     return { idx, geoCd, rawName, stats, cKey, shortName, colorInfo: getDistrictColor(stats), ...shapes[idx] };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [geoFeatures, shapes, statsMap, metricMode]);
+  }), [geoFeatures, shapes, statsMap, metricMode, breaks]);
 
   // Names placed so that no two overlap.
   const labels = useMemo(() => placeLabels(
@@ -484,7 +497,7 @@ export default function StateHeatmapMap({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+            background: 'radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #f6f7ff 55%, #eceffd 100%)',
             border: '1px solid #e2e8f0',
             boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.02)',
             minHeight: compact ? { xs: 420, lg: 0 } : { xs: 480, md: 580, lg: 640 },
@@ -589,8 +602,8 @@ export default function StateHeatmapMap({
 
               {/* 3D Relief Elevation Shadow for the Entire State */}
               <filter id="cg-relief-shadow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="10" stdDeviation="14" floodColor="#0f172a" floodOpacity="0.1" />
-                <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#4f46e5" floodOpacity="0.08" />
+                <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#312e81" floodOpacity="0.16" />
+                <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f172a" floodOpacity="0.1" />
               </filter>
 
               {/* Hover Glow Filter */}
@@ -600,8 +613,6 @@ export default function StateHeatmapMap({
 
             </defs>
 
-            {/* Cartographic Blueprint Background Layer */}
-            <rect width={mapWidth} height={mapHeight} fill="url(#gis-grid-pattern)" rx="8" />
 
             {/* Inner Map Group (Scalable with Zoom) */}
             <g
@@ -612,15 +623,16 @@ export default function StateHeatmapMap({
               }}
             >
               {/* Layer 0: State Outline Ambient Silhouette Underlay (Creates Floating 3D Relief) */}
-              <g filter="url(#cg-relief-shadow)" opacity={0.9}>
+              <g filter="url(#cg-relief-shadow)">
                 {shapes.map((sh, idx) => {
                   return (
                     <path
                       key={`shadow-${idx}`}
                       d={sh.d}
-                      fill="#e2e8f0"
-                      stroke="#cbd5e1"
-                      strokeWidth="3"
+                      fill="#ffffff"
+                      stroke="#5b5f97"
+                      strokeWidth="2.6"
+                      strokeLinejoin="round"
                     />
                   );
                 })}
@@ -631,8 +643,8 @@ export default function StateHeatmapMap({
                 const isSelected = isSelectedDist(d);
                 const isHovered = hoveredDist && hoveredDist.rawName === d.rawName;
                 let fillVal = d.colorInfo.fill;
-                let strokeVal = '#ffffff';
-                let strokeW = 1.3;
+                let strokeVal = 'rgba(255,255,255,0.95)';
+                let strokeW = 1.1;
                 let filterVal = 'none';
                 if (isSelected) {
                   fillVal = '#4f46e5';
@@ -640,8 +652,8 @@ export default function StateHeatmapMap({
                   strokeW = 2.6;
                 } else if (isHovered) {
                   fillVal = d.colorInfo.hoverFill;
-                  strokeVal = d.colorInfo.stroke;
-                  strokeW = 2.2;
+                  strokeVal = '#ffffff';
+                  strokeW = 2;
                   filterVal = 'url(#cg-hover-glow)';
                 }
                 return (
@@ -675,8 +687,8 @@ export default function StateHeatmapMap({
                     <g key={l.idx}>
                       {l.moved && (
                         <>
-                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#334155" strokeWidth={0.8} strokeOpacity={0.55} />
-                          <circle cx={l.ax} cy={l.ay} r={1.8} fill="#334155" fillOpacity={0.7} />
+                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#475569" strokeWidth={0.7} strokeOpacity={0.45} />
+                          <circle cx={l.ax} cy={l.ay} r={1.6} fill="#475569" fillOpacity={0.6} />
                         </>
                       )}
                       {isSelected && (
@@ -690,14 +702,14 @@ export default function StateHeatmapMap({
                         y={l.y}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={isSelected ? '#ffffff' : '#0f172a'}
+                        fill={isSelected ? '#ffffff' : '#1e293b'}
                         fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
-                        fontWeight={isHovered || isSelected ? 900 : 800}
+                        fontWeight={isHovered || isSelected ? 800 : 700}
                         style={{
                           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
                           paintOrder: 'stroke fill',
-                          stroke: isSelected ? '#312e81' : 'rgba(255,255,255,0.92)',
-                          strokeWidth: isSelected ? '3.2px' : '3px',
+                          stroke: isSelected ? '#312e81' : 'rgba(255,255,255,0.8)',
+                          strokeWidth: isSelected ? '3.2px' : '2.4px',
                           strokeLinejoin: 'round',
                         }}
                       >
@@ -733,39 +745,33 @@ export default function StateHeatmapMap({
             </Typography>
           </Box>
 
-          {/* Bottom-Right: colour scale legend for the active metric */}
-          {(() => {
-            const cfg = {
-              avg_score: { stops: SCORE_STOPS, lo: '<35%', hi: '85%+', title: 'Avg score' },
-              pass_rate: { stops: PASS_STOPS, lo: '<55%', hi: '97%+', title: 'Pass rate' },
-              high_achievers: { stops: ACHIEVER_STOPS, lo: 'Fewer', hi: 'Most', title: 'High achievers' },
-              remedial: { stops: REMEDIAL_STOPS, lo: 'Fewer', hi: 'Most', title: 'Remedial' },
-            }[metricMode];
-            const v0 = cfg.stops[0][0];
-            const v1 = cfg.stops[cfg.stops.length - 1][0];
-            const grad = cfg.stops.map(([v, c]) => `${c} ${((v - v0) / (v1 - v0)) * 100}%`).join(', ');
+          {/* Bottom-Right: legend, one swatch per class with its value range */}
+          {breaks.length > 0 && (() => {
+            const fmt = (v) => (metric.pct ? `${Math.round(v)}%` : Math.round(v).toLocaleString('en-IN'));
+            const ranges = palette.map((_, i) => (
+              i === 0 ? `< ${fmt(breaks[0])}` : i === palette.length - 1 ? `${fmt(breaks[i - 1])}+` : `${fmt(breaks[i - 1])}–${fmt(breaks[i])}`
+            ));
             return (
               <Box sx={{
                 position: 'absolute', bottom: 14, right: 16, zIndex: 5,
-                background: 'rgba(255, 255, 255, 0.94)',
+                background: 'rgba(255, 255, 255, 0.95)',
                 backdropFilter: 'blur(8px)',
-                px: 1.4, py: 0.7, borderRadius: 1.5,
+                px: 1.4, py: 0.9, borderRadius: '14px',
                 border: '1px solid #e2e8f0',
                 display: { xs: 'none', sm: 'flex' },
-                flexDirection: 'column', gap: 0.4, minWidth: 190,
-                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)'
+                flexDirection: 'column', gap: 0.6,
+                boxShadow: '0 8px 20px -12px rgba(30, 27, 75, 0.35)'
               }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                  <Typography sx={{ fontSize: '0.64rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{cfg.title}</Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Box sx={{ width: 9, height: 9, borderRadius: '3px', background: TIER.none.fill, border: '1px solid #cbd5e1' }} />
-                    <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>No data</Typography>
-                  </Box>
-                </Box>
-                <Box sx={{ height: 8, borderRadius: 99, background: `linear-gradient(90deg, ${grad})` }} />
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>{cfg.lo}</Typography>
-                  <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>{cfg.hi}</Typography>
+                <Typography sx={{ fontSize: '0.62rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  {metric.title}
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  {palette.map((c, i) => (
+                    <Box key={c} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.35, minWidth: 44 }}>
+                      <Box sx={{ width: '100%', height: 10, borderRadius: '4px', background: c, border: '1px solid rgba(15,23,42,0.06)' }} />
+                      <Typography sx={{ fontSize: '0.58rem', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>{ranges[i]}</Typography>
+                    </Box>
+                  ))}
                 </Box>
               </Box>
             );
