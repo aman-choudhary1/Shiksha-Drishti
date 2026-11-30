@@ -231,14 +231,14 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // ── Class-based palettes (5 classes) ───────────────────────────────────────
 // District values sit close together (e.g. 62–80%), so a fixed 0–100 scale
 // paints most districts one colour. Quintile classes spread the 33 districts
-// evenly over the palette. Muted, harmonised hues keep the map calm.
+// evenly over the palette.
 export const PALETTES = {
-  // low → high, warm (needs support) to cool (doing well)
-  good: ['#ef8e7d', '#f4b47f', '#efdf9a', '#a7d39a', '#4fb7a0'],
-  // few → many high achievers
-  achievers: ['#ece8fd', '#d2c8f8', '#b6a4f1', '#9a83e6', '#7d66d6'],
-  // few → many remedial students (more = warmer)
-  remedial: ['#fbefc6', '#f8d48f', '#f2b07a', '#e98b72', '#d8686f'],
+  // low → high, in the KPI cards' colours: rose, amber, sky, indigo, emerald
+  good: ['#fb7185', '#fbbf24', '#38bdf8', '#818cf8', '#34d399'],
+  // few → many high achievers (the purple "High Achievers" card)
+  achievers: ['#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc', '#a855f7'],
+  // few → many remedial students (the rose "Remedial Needs" card)
+  remedial: ['#ffe4e6', '#fecdd3', '#fda4af', '#fb7185', '#f43f5e'],
 };
 
 // Four cut points splitting the values into five equal-count groups.
