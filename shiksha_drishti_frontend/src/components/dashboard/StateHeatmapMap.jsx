@@ -12,58 +12,10 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Bounding box for Chhattisgarh state geometry projection
-const MIN_LON = 80.0;
-const MAX_LON = 84.8;
-const MIN_LAT = 17.7;
-const MAX_LAT = 24.2;
-
-function projectCoord([lon, lat], width = 560, height = 650, padding = 12) {
-  const x = padding + ((lon - MIN_LON) / (MAX_LON - MIN_LON)) * (width - 2 * padding);
-  const y = height - padding - ((lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * (height - 2 * padding);
-  return [x, y];
-}
-
-function ringToPathD(ring, width, height) {
-  if (!ring || ring.length === 0) return '';
-  return ring
-    .map((pt, i) => {
-      const [x, y] = projectCoord(pt, width, height);
-      return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(' ') + ' Z';
-}
-
-function geometryToD(geometry, width, height) {
-  if (!geometry) return '';
-  if (geometry.type === 'Polygon') {
-    return geometry.coordinates.map(ring => ringToPathD(ring, width, height)).join(' ');
-  }
-  if (geometry.type === 'MultiPolygon') {
-    return geometry.coordinates
-      .flatMap(polygon => polygon.map(ring => ringToPathD(ring, width, height)))
-      .join(' ');
-  }
-  return '';
-}
-
-function getCentroid(geometry, width, height) {
-  let pts = [];
-  if (geometry.type === 'Polygon') {
-    pts = geometry.coordinates[0] || [];
-  } else if (geometry.type === 'MultiPolygon') {
-    pts = (geometry.coordinates[0] && geometry.coordinates[0][0]) || [];
-  }
-  if (pts.length === 0) return [width / 2, height / 2];
-
-  let sumX = 0, sumY = 0;
-  pts.forEach(pt => {
-    const [x, y] = projectCoord(pt, width, height);
-    sumX += x;
-    sumY += y;
-  });
-  return [sumX / pts.length, sumY / pts.length];
-}
+import {
+  buildShapes, placeLabels, labelFontSize, scaleColor, mix,
+  SCORE_STOPS, PASS_STOPS, ACHIEVER_STOPS, REMEDIAL_STOPS,
+} from './cgMapLayout';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
@@ -176,40 +128,6 @@ const DISTRICT_DISPLAY_NAMES = {
   [norm('dakshinbastardantewada')]: 'Dantewada',
 };
 
-// Micro-offsets for preventing text collisions in dense district clusters
-const LABEL_OFFSETS = {
-  [norm('raipur')]: { dx: 10, dy: 10 },
-  [norm('durg')]: { dx: -10, dy: 8 },
-  [norm('bemetara')]: { dx: 0, dy: -6 },
-  [norm('balodabazar')]: { dx: 14, dy: -2 },
-  [norm('balodabzar')]: { dx: 14, dy: -2 },
-  [norm('balodabazarbhatapara')]: { dx: 14, dy: -2 },
-  [norm('bilaspur')]: { dx: -5, dy: -8 },
-  [norm('mungeli')]: { dx: -12, dy: 1 },
-  [norm('janjgir')]: { dx: 10, dy: 6 },
-  [norm('sakti')]: { dx: 8, dy: -2 },
-  [norm('balod')]: { dx: -8, dy: 8 },
-  [norm('dhamtari')]: { dx: 10, dy: 10 },
-  [norm('koriya')]: { dx: -5, dy: -5 },
-  [norm('surajpur')]: { dx: 6, dy: 4 },
-  [norm('surguja')]: { dx: 0, dy: 3 },
-  [norm('manendragarh')]: { dx: -10, dy: -6 },
-  [norm('gourela pendra marvahi')]: { dx: -12, dy: -3 },
-  [norm('gaurelapendramarwahi')]: { dx: -12, dy: -3 },
-  [norm('korba')]: { dx: 0, dy: 2 },
-  [norm('raigarh')]: { dx: 4, dy: 0 },
-  [norm('mahasamund')]: { dx: 8, dy: 4 },
-  [norm('gariaband')]: { dx: 4, dy: 6 },
-  [norm('kanker')]: { dx: -4, dy: 0 },
-  [norm('kondagaon')]: { dx: 4, dy: 0 },
-  [norm('narayanpur')]: { dx: -6, dy: 0 },
-  [norm('bastar')]: { dx: 4, dy: 4 },
-  [norm('baster')]: { dx: 4, dy: 4 },
-  [norm('dantewada')]: { dx: -4, dy: 0 },
-  [norm('bijapur')]: { dx: -6, dy: 0 },
-  [norm('sukma')]: { dx: 4, dy: 4 },
-};
-
 export default function StateHeatmapMap({
   districtData = [],
   selectedDistrict = 'ALL',
@@ -278,10 +196,12 @@ export default function StateHeatmapMap({
     indigo:    { fill: '#E0E7FF', stroke: '#4F46E5', hoverFill: '#818CF8', textFill: '#312E81', chipBg: '#EEF2FF', chipText: '#4F46E5' },
     none:      { fill: '#E2E8F0', stroke: '#94A3B8', hoverFill: '#CBD5E1', textFill: '#475569', chipBg: '#F1F5F9', chipText: '#64748B' },
   };
-  const tierInfo = (key, valText, valNum, tier) => {
+  const tierInfo = (key, valText, valNum, tier, fill) => {
     const t = TIER[key];
-    return { ...t, rawFill: t.stroke, valText, valNum, tier };
+    const f = fill || t.fill;
+    return { ...t, fill: f, hoverFill: mix(f, '#0f172a', 0.16), rawFill: t.stroke, valText, valNum, tier };
   };
+  const maxOf = (k) => Math.max(1, ...districtData.map((d) => Number(d[k]) || 0));
 
   const getDistrictColor = (stats) => {
     if (!stats || !stats.evaluated_students || Number(stats.evaluated_students) === 0) {
@@ -291,27 +211,29 @@ export default function StateHeatmapMap({
     if (metricMode === 'avg_score') {
       const score = Number(stats.avg_score_pct || 0);
       const v = `${score}%`;
-      if (score >= 70) return tierInfo('excellent', v, score, 'Excellent');
-      if (score >= 60) return tierInfo('good', v, score, 'Good');
-      if (score >= 50) return tierInfo('average', v, score, 'Average');
-      return tierInfo('low', v, score, 'Priority Support');
+      const f = scaleColor(SCORE_STOPS, score);
+      if (score >= 70) return tierInfo('excellent', v, score, 'Excellent', f);
+      if (score >= 60) return tierInfo('good', v, score, 'Good', f);
+      if (score >= 50) return tierInfo('average', v, score, 'Average', f);
+      return tierInfo('low', v, score, 'Priority Support', f);
     }
 
     if (metricMode === 'pass_rate') {
       const pass = Number(stats.pass_rate_pct || 0);
       const v = `${pass}%`;
-      if (pass >= 85) return tierInfo('excellent', v, pass, 'High Pass');
-      if (pass >= 70) return tierInfo('good', v, pass, 'Moderate Pass');
-      return tierInfo('low', v, pass, 'Low Pass');
+      const f = scaleColor(PASS_STOPS, pass);
+      if (pass >= 85) return tierInfo('excellent', v, pass, 'High Pass', f);
+      if (pass >= 70) return tierInfo('good', v, pass, 'Moderate Pass', f);
+      return tierInfo('low', v, pass, 'Low Pass', f);
     }
 
     if (metricMode === 'high_achievers') {
       const ha = Number(stats.high_achievers || 0);
-      return tierInfo(ha > 500 ? 'indigo' : 'none', ha.toLocaleString(), ha, 'High Achievers');
+      return tierInfo('indigo', ha.toLocaleString(), ha, 'High Achievers', scaleColor(ACHIEVER_STOPS, ha / maxOf('high_achievers')));
     }
 
     const rem = Number(stats.remedial_students || 0);
-    return tierInfo(rem > 50 ? 'low' : 'average', rem.toLocaleString(), rem, 'Remedial Cohort');
+    return tierInfo(rem > 50 ? 'low' : 'average', rem.toLocaleString(), rem, 'Remedial Cohort', scaleColor(REMEDIAL_STOPS, rem / maxOf('remedial_students')));
   };
 
   const selectedDistObj = useMemo(() => {
@@ -341,6 +263,47 @@ export default function StateHeatmapMap({
 
   const mapWidth = 560;
   const mapHeight = 650;
+
+  // Paths and label anchors: pure geometry, computed once per file load.
+  const shapes = useMemo(() => buildShapes(geoFeatures, mapWidth, mapHeight), [geoFeatures]);
+
+  // One row per district: its stats and colour.
+  const districts = useMemo(() => geoFeatures.map((feat, idx) => {
+    const geoCd = String(feat.properties?.dist_id || feat.properties?.udise_code || feat.properties?.dt_code || '');
+    const rawName = feat.properties?.District_N || feat.properties?.name || feat.properties?.PMP || `District ${idx}`;
+    const distId = feat.properties?.dist_id || idx;
+    const candidates = [
+      geoCd ? `cd_${geoCd}` : null,
+      norm(feat.properties?.PMP),
+      norm(feat.properties?.name),
+      norm(feat.properties?.District_N),
+      norm(rawName),
+    ];
+    let stats = null;
+    for (const c of candidates) {
+      if (!c) continue;
+      stats = statsMap[c] || statsMap[ALIAS_MAP[c]];
+      if (stats) break;
+    }
+    if (!stats) stats = statsMap[`id_${distId}`];
+    const cKey = norm(stats?.district_name || rawName);
+    const shortName = DISTRICT_DISPLAY_NAMES[norm(rawName)] || DISTRICT_DISPLAY_NAMES[cKey]
+      || String(stats?.district_name || rawName).toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+    return { idx, geoCd, rawName, stats, cKey, shortName, colorInfo: getDistrictColor(stats), ...shapes[idx] };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [geoFeatures, shapes, statsMap, metricMode]);
+
+  // Names placed so that no two overlap.
+  const labels = useMemo(() => placeLabels(
+    districts.map((d) => ({ idx: d.idx, name: d.shortName, ax: d.ax, ay: d.ay, fs: labelFontSize(d.room) })),
+    mapWidth, mapHeight,
+  ), [districts]);
+
+  const isSelectedDist = (d) => !!selectedDistObj && (
+    String(selectedDistObj.district_cd) === String(d.geoCd) ||
+    norm(selectedDistObj.district_name) === d.cKey ||
+    norm(selectedDistObj.district_name) === norm(geoFeatures[d.idx]?.properties?.name)
+  );
 
   return (
     <Card
@@ -650,12 +613,11 @@ export default function StateHeatmapMap({
             >
               {/* Layer 0: State Outline Ambient Silhouette Underlay (Creates Floating 3D Relief) */}
               <g filter="url(#cg-relief-shadow)" opacity={0.9}>
-                {geoFeatures.map((feat, idx) => {
-                  const pathD = geometryToD(feat.geometry, mapWidth, mapHeight);
+                {shapes.map((sh, idx) => {
                   return (
                     <path
                       key={`shadow-${idx}`}
-                      d={pathD}
+                      d={sh.d}
                       fill="#e2e8f0"
                       stroke="#cbd5e1"
                       strokeWidth="3"
@@ -664,136 +626,87 @@ export default function StateHeatmapMap({
                 })}
               </g>
 
-              {/* Layer 1: Render 33 District Polygons */}
-              {geoFeatures.map((feat, idx) => {
-                const geoCd = String(feat.properties?.dist_id || feat.properties?.udise_code || feat.properties?.dt_code || '');
-                const rawName = feat.properties?.District_N || feat.properties?.name || feat.properties?.PMP || `District ${idx}`;
-                const distId = feat.properties?.dist_id || idx;
-
-                const candidates = [
-                  geoCd ? `cd_${geoCd}` : null,
-                  norm(feat.properties?.PMP),
-                  norm(feat.properties?.name),
-                  norm(feat.properties?.District_N),
-                  norm(rawName),
-                ];
-
-                let stats = null;
-                for (const c of candidates) {
-                  if (!c) continue;
-                  stats = statsMap[c] || statsMap[ALIAS_MAP[c]];
-                  if (stats) break;
-                }
-                if (!stats) stats = statsMap[`id_${distId}`];
-
-                const colorInfo = getDistrictColor(stats);
-                const pathD = geometryToD(feat.geometry, mapWidth, mapHeight);
-                const [cx, cy] = getCentroid(feat.geometry, mapWidth, mapHeight);
-
-                const cKey = norm(stats?.district_name || rawName);
-                const isSelected = selectedDistObj && (
-                  String(selectedDistObj.district_cd) === String(geoCd) ||
-                  norm(selectedDistObj.district_name) === cKey ||
-                  norm(selectedDistObj.district_name) === norm(feat.properties?.name)
-                );
-
-                const isHovered = hoveredDist && hoveredDist.rawName === rawName;
-
-                let fillVal = colorInfo.fill;
-                let strokeVal = colorInfo.stroke;
-                let strokeW = 1.4;
+              {/* Layer 1: district polygons. No text here, so a polygon drawn later can never cover a name. */}
+              {districts.map((d) => {
+                const isSelected = isSelectedDist(d);
+                const isHovered = hoveredDist && hoveredDist.rawName === d.rawName;
+                let fillVal = d.colorInfo.fill;
+                let strokeVal = '#ffffff';
+                let strokeW = 1.3;
                 let filterVal = 'none';
-
                 if (isSelected) {
                   fillVal = '#4f46e5';
                   strokeVal = '#312e81';
-                  strokeW = 3.0;
+                  strokeW = 2.6;
                 } else if (isHovered) {
-                  fillVal = colorInfo.hoverFill;
-                  strokeVal = colorInfo.stroke;
-                  strokeW = 2.5;
+                  fillVal = d.colorInfo.hoverFill;
+                  strokeVal = d.colorInfo.stroke;
+                  strokeW = 2.2;
                   filterVal = 'url(#cg-hover-glow)';
                 }
-
-                const offset = LABEL_OFFSETS[cKey] || { dx: 0, dy: 0 };
-                const displayNameClean = DISTRICT_DISPLAY_NAMES[cKey] || stats?.district_name || rawName;
-
                 return (
-                  <g
-                    key={idx}
-                    style={{ cursor: 'pointer', transition: 'all 0.18s ease' }}
-                    onClick={() => onSelectDistrict(stats?.district_name || rawName)}
+                  <path
+                    key={d.idx}
+                    d={d.d}
+                    fill={fillVal}
+                    stroke={strokeVal}
+                    strokeWidth={strokeW}
+                    strokeLinejoin="round"
+                    filter={filterVal}
+                    style={{ cursor: 'pointer', transition: 'fill 0.18s ease' }}
+                    onClick={() => onSelectDistrict(d.stats?.district_name || d.rawName)}
                     onMouseEnter={(e) => {
-                      setHoveredDist({ rawName, stats, colorInfo });
+                      setHoveredDist({ rawName: d.rawName, stats: d.stats, colorInfo: d.colorInfo });
                       updateTooltipPos(e);
                     }}
                     onMouseMove={updateTooltipPos}
                     onMouseLeave={() => setHoveredDist(null)}
-                  >
-                    <path
-                      d={pathD}
-                      fill={fillVal}
-                      stroke={strokeVal}
-                      strokeWidth={strokeW}
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                      filter={filterVal}
-                    />
-
-                    {/* Centroid Marker Pin */}
-                    <circle
-                      cx={cx}
-                      cy={cy - 4}
-                      r={isHovered ? 5.5 : isSelected ? 4.5 : 3.5}
-                      fill={isSelected ? '#ffffff' : colorInfo.rawFill}
-                      stroke={isSelected ? '#312e81' : '#ffffff'}
-                      strokeWidth={isHovered || isSelected ? 2 : 1.4}
-                      style={{
-                        pointerEvents: 'none',
-                        filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.22))'
-                      }}
-                    />
-
-                    {/* Pulsing Concentric Beacon for Selected District */}
-                    {isSelected && (
-                      <circle
-                        cx={cx}
-                        cy={cy - 4}
-                        r={8}
-                        fill="none"
-                        stroke="#4f46e5"
-                        strokeWidth={1.8}
-                        style={{ pointerEvents: 'none' }}
-                      >
-                        <animate attributeName="r" values="5;14;5" dur="2s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" values="0.8;0.1;0.8" dur="2s" repeatCount="indefinite" />
-                      </circle>
-                    )}
-
-                    {/* Clean Anti-Aliased Cartographic Typography with Dual Halo */}
-                    <text
-                      x={cx + offset.dx}
-                      y={cy + 8 + offset.dy}
-                      textAnchor="middle"
-                      fill={isSelected ? '#ffffff' : '#0f172a'}
-                      fontSize={isSelected ? '10px' : isHovered ? '9.5px' : '9px'}
-                      fontWeight={isSelected || isHovered ? '900' : '800'}
-                      style={{
-                        pointerEvents: 'none',
-                        fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
-                        letterSpacing: '0.02em',
-                        paintOrder: 'stroke fill',
-                        stroke: isSelected ? '#312e81' : '#ffffff',
-                        strokeWidth: isSelected ? '3.5px' : '2.6px',
-                        strokeLinejoin: 'round',
-                        strokeLinecap: 'round',
-                      }}
-                    >
-                      {displayNameClean}
-                    </text>
-                  </g>
+                  />
                 );
               })}
+
+              {/* Layer 2: names, drawn after every polygon and nudged apart */}
+              <g style={{ pointerEvents: 'none' }}>
+                {labels.map((l) => {
+                  const d = districts[l.idx];
+                  const isSelected = isSelectedDist(d);
+                  const isHovered = hoveredDist && hoveredDist.rawName === d.rawName;
+                  return (
+                    <g key={l.idx}>
+                      {l.moved && (
+                        <>
+                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#334155" strokeWidth={0.8} strokeOpacity={0.55} />
+                          <circle cx={l.ax} cy={l.ay} r={1.8} fill="#334155" fillOpacity={0.7} />
+                        </>
+                      )}
+                      {isSelected && (
+                        <circle cx={l.ax} cy={l.ay} r={8} fill="none" stroke="#ffffff" strokeWidth={1.8}>
+                          <animate attributeName="r" values="5;14;5" dur="2s" repeatCount="indefinite" />
+                          <animate attributeName="opacity" values="0.9;0.1;0.9" dur="2s" repeatCount="indefinite" />
+                        </circle>
+                      )}
+                      <text
+                        x={l.x}
+                        y={l.y}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={isSelected ? '#ffffff' : '#0f172a'}
+                        fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
+                        fontWeight={isHovered || isSelected ? 900 : 800}
+                        style={{
+                          fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+                          paintOrder: 'stroke fill',
+                          stroke: isSelected ? '#312e81' : 'rgba(255,255,255,0.92)',
+                          strokeWidth: isSelected ? '3.2px' : '3px',
+                          strokeLinejoin: 'round',
+                        }}
+                      >
+                        {l.name}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
             </g>
           </svg>
 
@@ -820,34 +733,43 @@ export default function StateHeatmapMap({
             </Typography>
           </Box>
 
-          {/* Bottom-Right: Gradient Heat Scale Legend */}
-          <Box sx={{
-            position: 'absolute', bottom: 14, right: 16, zIndex: 5,
-            background: 'rgba(255, 255, 255, 0.94)',
-            backdropFilter: 'blur(8px)',
-            px: 1.4, py: 0.6, borderRadius: 1.5,
-            border: '1px solid #e2e8f0',
-            display: { xs: 'none', sm: 'flex' },
-            alignItems: 'center', gap: 1.5,
-            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)'
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#14B8A6' }} />
-              <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>≥70% High</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#84CC16' }} />
-              <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>60–70% Good</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#FB923C' }} />
-              <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>50–60% Avg</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: '#F43F5E' }} />
-              <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>&lt;50% Urgent</Typography>
-            </Box>
-          </Box>
+          {/* Bottom-Right: colour scale legend for the active metric */}
+          {(() => {
+            const cfg = {
+              avg_score: { stops: SCORE_STOPS, lo: '<35%', hi: '85%+', title: 'Avg score' },
+              pass_rate: { stops: PASS_STOPS, lo: '<55%', hi: '97%+', title: 'Pass rate' },
+              high_achievers: { stops: ACHIEVER_STOPS, lo: 'Fewer', hi: 'Most', title: 'High achievers' },
+              remedial: { stops: REMEDIAL_STOPS, lo: 'Fewer', hi: 'Most', title: 'Remedial' },
+            }[metricMode];
+            const v0 = cfg.stops[0][0];
+            const v1 = cfg.stops[cfg.stops.length - 1][0];
+            const grad = cfg.stops.map(([v, c]) => `${c} ${((v - v0) / (v1 - v0)) * 100}%`).join(', ');
+            return (
+              <Box sx={{
+                position: 'absolute', bottom: 14, right: 16, zIndex: 5,
+                background: 'rgba(255, 255, 255, 0.94)',
+                backdropFilter: 'blur(8px)',
+                px: 1.4, py: 0.7, borderRadius: 1.5,
+                border: '1px solid #e2e8f0',
+                display: { xs: 'none', sm: 'flex' },
+                flexDirection: 'column', gap: 0.4, minWidth: 190,
+                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)'
+              }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                  <Typography sx={{ fontSize: '0.64rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{cfg.title}</Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Box sx={{ width: 9, height: 9, borderRadius: '3px', background: TIER.none.fill, border: '1px solid #cbd5e1' }} />
+                    <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>No data</Typography>
+                  </Box>
+                </Box>
+                <Box sx={{ height: 8, borderRadius: 99, background: `linear-gradient(90deg, ${grad})` }} />
+                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>{cfg.lo}</Typography>
+                  <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#64748b' }}>{cfg.hi}</Typography>
+                </Box>
+              </Box>
+            );
+          })()}
 
           {/* ── Interactive Cursor Hover Tooltip HUD ── */}
           {hoveredDist && (
