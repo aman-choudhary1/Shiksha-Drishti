@@ -647,8 +647,8 @@ export default function StateHeatmapMap({
                 let strokeW = 1.1;
                 let filterVal = 'none';
                 if (isSelected) {
-                  fillVal = '#4f46e5';
-                  strokeVal = '#312e81';
+                  fillVal = '#312e81';
+                  strokeVal = '#ffffff';
                   strokeW = 2.6;
                 } else if (isHovered) {
                   fillVal = d.colorInfo.hoverFill;
@@ -687,8 +687,8 @@ export default function StateHeatmapMap({
                     <g key={l.idx}>
                       {l.moved && (
                         <>
-                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#475569" strokeWidth={0.7} strokeOpacity={0.45} />
-                          <circle cx={l.ax} cy={l.ay} r={1.6} fill="#475569" fillOpacity={0.6} />
+                          <line x1={l.ax} y1={l.ay} x2={l.x} y2={l.y} stroke="#ffffff" strokeWidth={0.8} strokeOpacity={0.8} />
+                          <circle cx={l.ax} cy={l.ay} r={1.7} fill="#ffffff" stroke="#0f172a" strokeWidth={0.5} strokeOpacity={0.5} />
                         </>
                       )}
                       {isSelected && (
@@ -702,14 +702,14 @@ export default function StateHeatmapMap({
                         y={l.y}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={isSelected ? '#ffffff' : '#1e293b'}
+                        fill="#ffffff"
                         fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
                         fontWeight={isHovered || isSelected ? 800 : 700}
                         style={{
                           fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
                           paintOrder: 'stroke fill',
-                          stroke: isSelected ? '#312e81' : 'rgba(255,255,255,0.8)',
-                          strokeWidth: isSelected ? '3.2px' : '2.4px',
+                          stroke: isSelected ? '#312e81' : 'rgba(15,23,42,0.6)',
+                          strokeWidth: isSelected ? '3.2px' : '2.6px',
                           strokeLinejoin: 'round',
                         }}
                       >

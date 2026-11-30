@@ -233,12 +233,12 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
 export const PALETTES = {
-  // low → high: red, orange, amber, lime, green
-  good: ['#f87171', '#fb923c', '#fbbf24', '#a3e635', '#34d399'],
-  // few → many high achievers (the purple "High Achievers" card)
-  achievers: ['#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc', '#a855f7'],
-  // few → many remedial students (the rose "Remedial Needs" card)
-  remedial: ['#ffe4e6', '#fecdd3', '#fda4af', '#fb7185', '#f43f5e'],
+  // low → high: deep red, orange, amber, lime, emerald
+  good: ['#e11d48', '#ea580c', '#f59e0b', '#65a30d', '#059669'],
+  // few → many high achievers (violet)
+  achievers: ['#a78bfa', '#8b5cf6', '#7c3aed', '#6d28d9', '#5b21b6'],
+  // few → many remedial students (rose → crimson)
+  remedial: ['#fb7185', '#f43f5e', '#e11d48', '#be123c', '#9f1239'],
 };
 
 // Four cut points splitting the values into five equal-count groups.
