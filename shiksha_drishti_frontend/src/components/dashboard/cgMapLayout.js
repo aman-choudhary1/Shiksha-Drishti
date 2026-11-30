@@ -232,13 +232,19 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // District values sit close together (e.g. 62–80%), so a fixed 0–100 scale
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
+// Light → dark in the "Total Schools" KPI card's indigo (#4f46e5 / #818cf8).
+const INDIGO = ['#dfe4ff', '#b8c1fd', '#8e97f9', '#5f5cec', '#3b30b8'];
+
 export const PALETTES = {
-  // low → high, in the dashboard colours: rose, orange, amber, lime, emerald
-  good: ['#fb7d8f', '#fda35a', '#fccb3f', '#ace04c', '#45d3a0'],
-  // few → many high achievers (indigo → violet, the site's primary)
-  achievers: ['#e0e7ff', '#c7d2fe', '#a5b4fc', '#a78bfa', '#9061f9'],
-  // few → many remedial students (rose)
-  remedial: ['#ffe4e6', '#fecdd3', '#fda4af', '#fb7d8f', '#f4516c'],
+  good: INDIGO, // low → high score / pass rate
+  achievers: INDIGO, // few → many
+  remedial: INDIGO, // few → many
+};
+
+// True when a fill is dark enough to need white text.
+export const isDarkFill = (c) => {
+  const [r, g, b] = hex(c);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 150;
 };
 
 // Four cut points splitting the values into five equal-count groups.
