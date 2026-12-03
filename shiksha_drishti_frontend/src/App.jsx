@@ -20,6 +20,7 @@ import StudentsList from './components/marks/StudentsList';
 // import AcademicOverview from './components/dashboard/AcademicOverview'; // hidden: Academic Analytics
 import SchoolProfile from './components/school/SchoolProfile';
 import QuestionBankAdmin from './components/admin/QuestionBankAdmin';
+import StudentInsights from './components/dashboard/StudentInsights';
 import { CircularProgress, Box } from '@mui/material';
 
 function ProtectedRoute({ children }) {
@@ -66,6 +67,13 @@ function DynamicDashboard() {
   return <TeacherDashboard />;
 }
 
+// State-level pages: other roles go back to their dashboard.
+function StateOnly({ children }) {
+  const { user } = useAuth();
+  if (user?.role !== 'STATE_ADMIN' && user?.role !== 'SUPER_ADMIN') return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -78,6 +86,7 @@ function AppRoutes() {
         <Route path="assessments/:assessmentId/report-card" element={<ClassReportCard />} />
         {/* <Route path="assessments/:assessmentId/question-marks" element={<QuestionMarksEntry />} /> */}
         <Route path="students" element={<StudentsList />} />
+        <Route path="student-insights" element={<StateOnly><StudentInsights /></StateOnly>} />
         {/* <Route path="academic-analytics" element={<AcademicOverview />} /> */}
         {/* <Route path="academic" element={<Navigate to="/academic-analytics" replace />} /> */}
         <Route path="question-bank" element={<QuestionBankAdmin />} />

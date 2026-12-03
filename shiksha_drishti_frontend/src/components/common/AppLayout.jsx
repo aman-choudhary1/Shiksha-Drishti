@@ -96,6 +96,7 @@ const stateNavSections = [
     title: 'Command & GIS',
     items: [
       { label: 'State Overview',         icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
+      { label: 'Student Insights',       icon: <Insights />,           path: '/student-insights',   color: '#0ea5e9', badge: 'UDISE+' },
       // { label: 'State GIS Heatmap',      icon: <MapOutlined />,        path: '/dashboard?tab=1',    tabIndex: 1, color: '#059669', badge: 'GIS' },  // hidden
       // { label: 'Academic Analytics',     icon: <Insights />,           path: '/academic-analytics', color: '#0ea5e9', badge: 'UDISE+' },  // hidden
     ]
@@ -184,6 +185,7 @@ export default function AppLayout() {
   const getPageTitle = () => {
     const p = location.pathname;
     const s = location.search;
+    if (p.includes('/student-insights')) return 'Student Insights · UDISE+ 2025-26 vs 2026-27';
     if (p.includes('/academic-analytics') || p.includes('/academic')) return 'Overall Academic Analytics (UDISE+ 5.75M Active Students)';
     if (p.includes('/question-bank'))  return 'Assessment Question Bank & Paper Authoring';
     if (p.includes('/report-card'))    return 'Class Report Card';

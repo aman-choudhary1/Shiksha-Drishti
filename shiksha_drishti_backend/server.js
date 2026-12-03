@@ -12,6 +12,9 @@ async function startServer() {
     console.warn('⚠️ [Startup] Auto-migration note:', err.message);
   }
 
+  // Student Insights: build the UDISE snapshot if missing, then nightly
+  require('./src/services/studentInsights.service').startScheduler();
+
   app.listen(PORT, () => {
     console.log(`\n🎓 SHIKSHA DRISHTI API`);
     console.log(`   Chhattisgarh Student Performance Monitoring Platform`);

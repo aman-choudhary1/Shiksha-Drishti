@@ -1,0 +1,65 @@
+/* Student Insights page: extras on top of the State kit (StateSections.css). */
+.si-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.si-tabs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.si-tabs .sdx-seg button { font-size: 0.84rem; padding: 9px 16px; }
+
+.si-delta { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; }
+.si-delta.sm { padding: 2px 7px; font-size: 0.7rem; }
+.si-delta.good { color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
+.si-delta.bad { color: #be123c; background: #fff1f2; border: 1px solid #fecdd3; }
+.si-delta.flat { color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.si-sub { font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+
+.si-swatch { width: 12px; height: 36px; border-radius: 6px; flex-shrink: 0; }
+
+.si-donut { position: relative; }
+.si-donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.si-donut-center b { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+.si-donut-center span { font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+
+.si-meters { display: flex; flex-direction: column; gap: 14px; padding: 4px 2px; }
+.si-meter-row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) 58px; gap: 12px; align-items: center; }
+.si-meter-row > span { font-size: 0.8rem; font-weight: 700; color: #334155; }
+.si-meter-row .sdx-meter { height: 10px; }
+.si-meter-row b { text-align: right; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 0.95rem; font-weight: 800; }
+
+.si-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.si-stat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.si-stat { padding: 12px 14px; border-radius: 14px; background: #fbfcfe; border: 1px solid #eef2f7; min-width: 0; }
+.si-stat-label { font-size: 0.68rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-stat-value { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1.3rem; font-weight: 800; margin-top: 4px; line-height: 1.15; }
+.si-stat-sub { font-size: 0.7rem; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+
+.si-note { margin-top: 10px; font-size: 0.74rem; color: #64748b; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px dashed #e2e8f0; }
+.si-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+
+.si-flowbar { display: flex; height: 28px; border-radius: 10px; overflow: hidden; gap: 2px; background: #f1f5f9; }
+.si-flowbar span { min-width: 4px; transition: filter .15s ease; }
+.si-flowbar span:hover { filter: brightness(1.08); }
+
+.si-status { display: flex; flex-wrap: wrap; gap: 10px; }
+.si-status-item { flex: 1 1 150px; padding: 12px 14px; border-radius: 14px; background: #fbfcfe; border: 1px solid #eef2f7; }
+.si-status-item b { display: block; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1.1rem; font-weight: 800; color: #0f172a; }
+.si-status-item span { font-size: 0.72rem; color: #64748b; font-weight: 700; }
+
+.si-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.si-cat { --c: #4f46e5; position: relative; padding: 14px 16px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, #fff), #fff 70%); border: 1px solid color-mix(in srgb, var(--c) 22%, #eef2f7); }
+.si-cat span { display: block; font-size: 0.74rem; font-weight: 800; color: var(--c); text-transform: uppercase; letter-spacing: .05em; }
+.si-cat b { display: block; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 4px 0 2px; }
+.si-cat small { display: block; font-size: 0.72rem; color: #64748b; font-weight: 600; margin-bottom: 6px; }
+
+.si-banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #eef2ff; border: 1px solid #c7d2fe; color: #312e81; font-size: 0.84rem; }
+.si-banner b { font-size: 0.9rem; }
+.si-banner.bad { background: #fff1f2; border-color: #fecdd3; color: #9f1239; align-items: center; }
+.si-banner .spin { animation: sdx-spin 1s linear infinite; flex-shrink: 0; margin-top: 2px; }
+.si-err { margin-top: 6px; color: #be123c; font-weight: 700; }
+
+.si-foot { font-size: 0.72rem; color: #94a3b8; font-weight: 600; padding: 4px 4px 12px; line-height: 1.6; }
+.si-foot svg { vertical-align: -2px; margin-right: 4px; }
+
+@media (max-width: 700px) {
+  .si-stat-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .si-meter-row { grid-template-columns: minmax(0, 1fr) 54px; }
+  .si-meter-row .sdx-meter { grid-column: 1 / -1; grid-row: 2; }
+}

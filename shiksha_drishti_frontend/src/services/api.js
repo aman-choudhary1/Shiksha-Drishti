@@ -122,6 +122,12 @@ export const stateApi = {
   getSubjectTrends:       (params) => api.get('/state/subject-trends',      { params }),
   getPromotionReadiness:  (params) => api.get('/state/promotion-readiness', { params }),
   getSubmissionTracker:   (params) => api.get('/state/submission-tracker',  { params }),
+  // Student Insights (UDISE+ student registers, 2025-26 vs 2026-27)
+  getStudentInsightsStatus:  ()       => api.get('/state/student-insights/status'),
+  getStudentInsightsFilters: ()       => api.get('/state/student-insights/filters'),
+  getStudentInsightsYear:    (params) => api.get('/state/student-insights/year',    { params }),
+  getStudentInsightsCompare: (params) => api.get('/state/student-insights/compare', { params }),
+  refreshStudentInsights:    ()       => api.post('/state/student-insights/refresh'),
 };
 
 // Academic (UDISE) Data APIs – read-only analytics on 6.9M student records
