@@ -24,6 +24,9 @@ const METRICS = {
   remedial: { field: 'remedial_students', palette: 'remedial', title: 'Remedial students', pct: false },
 };
 
+// 'JANJGIR - CHAMPA' -> 'Janjgir - Champa'
+const titleCase = (v) => String(v || '').toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
 const ALIAS_MAP = {
@@ -206,7 +209,7 @@ export default function StateHeatmapMap({
   const tierInfo = (key, valText, valNum, tier, fill) => {
     const t = TIER[key];
     const f = fill || t.fill;
-    return { ...t, fill: f, hoverFill: mix(f, '#1e1b4b', 0.18), rawFill: t.stroke, valText, valNum, tier };
+    return { ...t, fill: f, hoverFill: mix(f, '#0b3b3c', 0.18), rawFill: t.stroke, valText, valNum, tier };
   };
   const metric = METRICS[metricMode];
   const palette = PALETTES[metric.palette];
@@ -352,9 +355,9 @@ export default function StateHeatmapMap({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{
             width: compact ? 34 : 44, height: compact ? 34 : 44, borderRadius: 1.5, flexShrink: 0,
-            background: 'linear-gradient(135deg, #0f172a 0%, #4f46e5 100%)',
+            background: 'linear-gradient(135deg, #0b3b3c 0%, #138a7e 100%)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#ffffff', boxShadow: '0 4px 14px rgba(79, 70, 229, 0.28)'
+            color: '#ffffff', boxShadow: '0 4px 14px rgba(13, 95, 88, 0.28)'
           }}>
             <Compass size={compact ? 19 : 24} />
           </Box>
@@ -366,40 +369,37 @@ export default function StateHeatmapMap({
                   fontWeight: 900,
                   fontSize: compact ? { xs: '0.95rem', sm: '1rem' } : { xs: '1.05rem', sm: '1.2rem' },
                   lineHeight: 1.25,
-                  color: selectedDistObj ? '#4f46e5' : '#0f172a',
+                  color: selectedDistObj ? '#0d5f58' : '#0f172a',
                   cursor: 'pointer',
                   fontFamily: '"Plus Jakarta Sans", sans-serif',
                   letterSpacing: '-0.02em',
-                  '&:hover': { color: '#4338ca' }
+                  '&:hover': { color: '#0a4f49' }
                 }}
               >
-                Chhattisgarh State GIS Cartography
+                District performance map
               </Typography>
               {selectedDistObj && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <ChevronRight size={16} color="#94a3b8" />
                   <Chip
-                    label={selectedDistObj.district_name}
+                    label={titleCase(selectedDistObj.district_name)}
                     size="small"
                     onDelete={() => onSelectDistrict('ALL')}
                     sx={{
-                      background: '#e0e7ff',
-                      color: '#4f46e5',
+                      background: '#e3f3f0',
+                      color: '#0d5f58',
                       fontWeight: 800,
                       fontSize: '0.74rem',
                       height: 24,
-                      border: '1px solid #c7d2fe',
+                      border: '1px solid #bfe0d9',
                     }}
                   />
                 </Box>
               )}
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.2 }}>
-              <Box sx={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />
-              <Typography sx={{ fontSize: compact ? '0.68rem' : '0.74rem', color: '#64748b', fontWeight: 600, lineHeight: 1.3 }}>
-                Live district-level telemetry · {geoFeatures.length || 33} administrative districts monitored
-              </Typography>
-            </Box>
+            <Typography sx={{ fontSize: compact ? '0.72rem' : '0.78rem', color: '#5b6b69', fontWeight: 500, lineHeight: 1.35, mt: 0.2 }}>
+              Click a district to filter the whole dashboard.
+            </Typography>
           </Box>
         </Box>
 
@@ -435,7 +435,7 @@ export default function StateHeatmapMap({
                   py: compact ? 0.4 : 0.6,
                   px: compact ? 1.1 : 1.3,
                   background: active ? '#ffffff' : 'transparent',
-                  color: active ? '#4f46e5' : '#64748b',
+                  color: active ? '#0d5f58' : '#64748b',
                   boxShadow: active ? '0 2px 6px rgba(15, 23, 42, 0.08)' : 'none',
                   border: active ? '1px solid #e2e8f0' : '1px solid transparent',
                   '&:hover': {
@@ -462,10 +462,10 @@ export default function StateHeatmapMap({
                 fontWeight: 700,
                 py: 0.6,
                 px: 1.2,
-                color: '#4f46e5',
-                background: '#e0e7ff',
-                border: '1px solid #c7d2fe',
-                '&:hover': { background: '#c7d2fe' }
+                color: '#0d5f58',
+                background: '#e3f3f0',
+                border: '1px solid #bfe0d9',
+                '&:hover': { background: '#bfe0d9' }
               }}
             >
               Reset to State
@@ -500,7 +500,7 @@ export default function StateHeatmapMap({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #f6f7ff 55%, #eceffd 100%)',
+            background: 'radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #f5f9f8 55%, #e7f0ee 100%)',
             border: '1px solid #e2e8f0',
             boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.02)',
             minHeight: compact ? { xs: 420, lg: 0 } : { xs: 480, md: 580, lg: 640 },
@@ -510,25 +510,6 @@ export default function StateHeatmapMap({
             boxSizing: 'border-box',
           }}
         >
-          {/* Top-Left: GIS Coordinate & Status HUD */}
-          <Box sx={{
-            position: 'absolute', top: 14, left: 16, zIndex: 5,
-            display: 'flex', flexDirection: 'column', gap: 0.3,
-            pointerEvents: 'none',
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Box sx={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />
-              <Typography sx={{ fontSize: '0.66rem', fontWeight: 800, color: '#334155', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                CHHATTISGARH STATE GIS • 33 DISTRICTS
-              </Typography>
-            </Box>
-            {!compact && (
-            <Typography sx={{ fontSize: '0.62rem', fontWeight: 600, color: '#94a3b8', fontFamily: 'monospace' }}>
-              LAT 17.7°–24.2° N | LON 80.0°–84.8° E • DATUM WGS-84
-            </Typography>
-            )}
-          </Box>
-
           {/* Top-Right: Zoom & Pan HUD Controls */}
           <Box sx={{
             position: 'absolute', top: 14, right: 16, zIndex: 10,
@@ -563,7 +544,7 @@ export default function StateHeatmapMap({
                 <IconButton
                   size="small"
                   onClick={() => setZoomLevel(1)}
-                  sx={{ p: 0.5, color: '#4f46e5', '&:hover': { background: '#f1f5f9' } }}
+                  sx={{ p: 0.5, color: '#0d5f58', '&:hover': { background: '#f1f5f9' } }}
                 >
                   <RotateCcw size={14} />
                 </IconButton>
@@ -576,9 +557,9 @@ export default function StateHeatmapMap({
             <Box sx={{
               position: 'absolute', top: 54, right: 16, zIndex: 10,
               background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(8px)',
-              px: 1.5, py: 0.5, borderRadius: 1.5, border: '1px solid #c7d2fe',
-              display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.72rem', fontWeight: 800, color: '#4f46e5',
-              boxShadow: '0 2px 8px rgba(79, 70, 229, 0.15)'
+              px: 1.5, py: 0.5, borderRadius: 1.5, border: '1px solid #bfe0d9',
+              display: 'flex', alignItems: 'center', gap: 1, fontSize: '0.72rem', fontWeight: 800, color: '#0d5f58',
+              boxShadow: '0 2px 8px rgba(13, 95, 88, 0.15)'
             }}>
               <Activity size={14} className="spin" /> Syncing GIS Telemetry...
             </Box>
@@ -619,7 +600,7 @@ export default function StateHeatmapMap({
 
               {/* Hover Glow Filter */}
               <filter id="cg-hover-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#4f46e5" floodOpacity="0.3" />
+                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#0d5f58" floodOpacity="0.3" />
               </filter>
 
             </defs>
@@ -641,7 +622,7 @@ export default function StateHeatmapMap({
                       key={`shadow-${idx}`}
                       d={sh.d}
                       fill="#ffffff"
-                      stroke="#c7d2fe"
+                      stroke="#9fc7bf"
                       strokeWidth="3.4"
                       strokeLinejoin="round"
                     />
@@ -659,7 +640,7 @@ export default function StateHeatmapMap({
                 let strokeW = 1.1;
                 let filterVal = 'none';
                 if (isSelected) {
-                  fillVal = '#1e1b4b';
+                  fillVal = '#0b3b3c';
                   strokeVal = '#ffffff';
                   strokeW = 2.6;
                 } else if (isHovered) {
@@ -714,7 +695,7 @@ export default function StateHeatmapMap({
                         y={l.y}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={isSelected || d.colorInfo.tier !== 'Unreported' ? '#ffffff' : '#1e1b4b'}
+                        fill={isSelected || d.colorInfo.tier !== 'Unreported' ? '#ffffff' : '#0b3b3c'}
                         fontSize={`${l.fs + (isHovered || isSelected ? 0.8 : 0)}px`}
                         fontWeight={isHovered || isSelected ? 800 : 700}
                         style={{
@@ -733,29 +714,6 @@ export default function StateHeatmapMap({
               </g>
             </g>
           </svg>
-
-          {/* Bottom-Left: North Arrow Compass Rose */}
-          <Box sx={{
-            position: 'absolute', bottom: 14, left: 16, zIndex: 5,
-            display: 'flex', alignItems: 'center', gap: 1,
-            background: 'rgba(255, 255, 255, 0.92)',
-            backdropFilter: 'blur(8px)',
-            px: 1.1, py: 0.5, borderRadius: 1.5,
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 2px 6px rgba(15, 23, 42, 0.04)'
-          }}>
-            <Box sx={{
-              width: 22, height: 22, borderRadius: '50%',
-              background: '#4f46e5', color: '#ffffff',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 900, fontSize: '0.66rem'
-            }}>
-              N↑
-            </Box>
-            <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#334155' }}>
-              33 Districts Monitored
-            </Typography>
-          </Box>
 
           {/* Bottom-Right: legend, one swatch per class with its value range */}
           {breaks.length > 0 && (() => {
@@ -809,7 +767,7 @@ export default function StateHeatmapMap({
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
                 <Typography sx={{ fontWeight: 900, fontSize: '0.88rem', color: '#0f172a' }}>
-                  📍 {hoveredDist.stats?.district_name || hoveredDist.rawName}
+                  {titleCase(hoveredDist.stats?.district_name || hoveredDist.rawName)}
                 </Typography>
                 <Chip
                   label={hoveredDist.colorInfo.tier}
@@ -850,9 +808,9 @@ export default function StateHeatmapMap({
               </Box>
 
               <Box sx={{ mt: 1, pt: 0.75, borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <Target size={11} color="#4f46e5" />
-                <Typography sx={{ fontSize: '0.64rem', color: '#4f46e5', fontWeight: 700 }}>
-                  Click to lock district filter
+                <Target size={11} color="#0d5f58" />
+                <Typography sx={{ fontSize: '0.64rem', color: '#0d5f58', fontWeight: 700 }}>
+                  Click to filter the dashboard
                 </Typography>
               </Box>
             </Box>
@@ -880,7 +838,7 @@ export default function StateHeatmapMap({
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
                   <Chip
-                    label={DISTRICT_DIVISIONS[norm(activeInspectorData.district_name)] || 'CHHATTISGARH STATE'}
+                    label={DISTRICT_DIVISIONS[norm(activeInspectorData.district_name)] || 'Chhattisgarh'}
                     size="small"
                     sx={{
                       height: 22,
@@ -911,10 +869,10 @@ export default function StateHeatmapMap({
                   lineHeight: 1.2,
                   fontFamily: '"Plus Jakarta Sans", sans-serif'
                 }}>
-                  {activeInspectorData.district_name}
+                  {titleCase(activeInspectorData.district_name)}
                 </Typography>
                 <Typography sx={{ color: '#64748b', fontSize: '0.74rem', mt: 0.3 }}>
-                  District Code: {activeInspectorData.district_cd || '—'} · Active Cohort Telemetry
+                  District code {activeInspectorData.district_cd || '—'}
                 </Typography>
               </Box>
 
@@ -922,14 +880,14 @@ export default function StateHeatmapMap({
               <Box sx={{
                 p: 2,
                 borderRadius: 1.5,
-                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.08) 0%, rgba(79, 70, 229, 0.02) 100%)',
-                border: '1px solid rgba(79, 70, 229, 0.18)',
+                background: 'linear-gradient(135deg, rgba(13, 95, 88, 0.08) 0%, rgba(13, 95, 88, 0.02) 100%)',
+                border: '1px solid rgba(13, 95, 88, 0.18)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}>
                 <Box>
-                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#0d5f58', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Average Academic Score
                   </Typography>
                   <Typography sx={{ fontSize: '2rem', fontWeight: 900, color: '#0f172a', lineHeight: 1.1 }}>
@@ -941,10 +899,10 @@ export default function StateHeatmapMap({
                 </Box>
                 <Box sx={{
                   width: 52, height: 52, borderRadius: 1.5,
-                  background: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#ecfdf5' : '#eef2ff',
-                  border: `1.5px solid ${Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#a7f3d0' : '#c7d2fe'}`,
+                  background: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#ecfdf5' : '#eef7f5',
+                  border: `1.5px solid ${Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#a7f3d0' : '#bfe0d9'}`,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#059669' : '#4f46e5'
+                  color: Number(activeInspectorData.avg_score_pct || 0) >= 70 ? '#059669' : '#0d5f58'
                 }}>
                   <Award size={28} />
                 </Box>
@@ -968,7 +926,7 @@ export default function StateHeatmapMap({
 
                 <Box sx={{ p: 1.4, borderRadius: 1.5, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                   <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: '#64748b' }}>High Achievers (≥70%)</Typography>
-                  <Typography sx={{ fontSize: '1.05rem', fontWeight: 900, color: '#4f46e5' }}>
+                  <Typography sx={{ fontSize: '1.05rem', fontWeight: 900, color: '#0d5f58' }}>
                     {(activeInspectorData.high_achievers || 0).toLocaleString()}
                   </Typography>
                 </Box>
@@ -999,7 +957,7 @@ export default function StateHeatmapMap({
                       borderColor: '#cbd5e1',
                     }}
                   >
-                    Clear Filter (Return to Statewide View)
+                    Clear the district filter
                   </Button>
                 ) : (
                   <Button
@@ -1013,14 +971,14 @@ export default function StateHeatmapMap({
                       fontWeight: 800,
                       fontSize: '0.78rem',
                       py: 0.85,
-                      background: 'linear-gradient(135deg, #0f172a 0%, #4f46e5 100%)',
-                      boxShadow: '0 4px 12px rgba(79, 70, 229, 0.28)',
+                      background: 'linear-gradient(135deg, #0f172a 0%, #0d5f58 100%)',
+                      boxShadow: '0 4px 12px rgba(13, 95, 88, 0.28)',
                       '&:hover': {
-                        background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
+                        background: 'linear-gradient(135deg, #0d5f58 0%, #0a4f49 100%)',
                       }
                     }}
                   >
-                    Filter Entire Dashboard to {activeInspectorData.district_name}
+                    Filter the dashboard to {titleCase(activeInspectorData.district_name)}
                   </Button>
                 )}
               </Box>
@@ -1028,43 +986,20 @@ export default function StateHeatmapMap({
           ) : (
             /* Mode B: Statewide Executive Intelligence Overview */
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {/* Header */}
               <Box>
-                <Chip
-                  label="STATEWIDE GIS OVERVIEW"
-                  size="small"
-                  sx={{
-                    height: 22,
-                    fontSize: '0.64rem',
-                    fontWeight: 800,
-                    background: '#e0e7ff',
-                    color: '#4f46e5',
-                    letterSpacing: '0.04em',
-                    mb: 0.75
-                  }}
-                />
-                <Typography sx={{
-                  fontWeight: 900,
-                  fontSize: '1.25rem',
-                  color: '#0f172a',
-                  fontFamily: '"Plus Jakarta Sans", sans-serif',
-                  lineHeight: 1.2
-                }}>
-                  Chhattisgarh State GIS Command
+                <Typography sx={{ fontWeight: 800, fontSize: '1.08rem', color: '#0d1f1e', lineHeight: 1.25 }}>
+                  Districts at a glance
                 </Typography>
-                <Typography sx={{ color: '#64748b', fontSize: '0.74rem', mt: 0.3 }}>
-                  Hover or tap any polygon on the map to inspect district telemetry
+                <Typography sx={{ color: '#5b6b69', fontSize: '0.76rem', mt: 0.3 }}>
+                  Point at a district on the map to see its numbers here.
                 </Typography>
               </Box>
 
               {/* 🥇 Top 3 Performing Districts */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    🏆 Top Academic Performers
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.68rem', color: '#64748b' }}>
-                    By Average Score
+                  <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#0d1f1e' }}>
+                    Highest average score
                   </Typography>
                 </Box>
 
@@ -1083,8 +1018,8 @@ export default function StateHeatmapMap({
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       '&:hover': {
-                        background: '#eef2ff',
-                        borderColor: '#c7d2fe',
+                        background: '#eef7f5',
+                        borderColor: '#bfe0d9',
                         transform: 'translateX(2px)'
                       }
                     }}
@@ -1101,7 +1036,7 @@ export default function StateHeatmapMap({
                       </Box>
                       <Box>
                         <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a' }}>
-                          {d.district_name}
+                          {titleCase(d.district_name)}
                         </Typography>
                         <Typography sx={{ fontSize: '0.66rem', color: '#64748b' }}>
                           Pass: {d.pass_rate_pct || 0}% · Cohort: {(d.evaluated_students || 0).toLocaleString()}
@@ -1127,11 +1062,8 @@ export default function StateHeatmapMap({
               {/* ⚠️ Priority Support Districts */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    ⚠️ Priority Support Watchlist
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.68rem', color: '#64748b' }}>
-                    Remedial Needs
+                  <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#9f1239' }}>
+                    Need the most support
                   </Typography>
                 </Box>
 
@@ -1157,7 +1089,7 @@ export default function StateHeatmapMap({
                   >
                     <Box>
                       <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: '#9f1239' }}>
-                        {d.district_name}
+                        {titleCase(d.district_name)}
                       </Typography>
                       <Typography sx={{ fontSize: '0.66rem', color: '#be123c' }}>
                         {(d.remedial_students || 0).toLocaleString()} remedial students
@@ -1184,7 +1116,7 @@ export default function StateHeatmapMap({
                 <TextField
                   fullWidth
                   size="small"
-                  placeholder="Type district name to jump & filter..."
+                  placeholder="Find a district"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   InputProps={{
@@ -1206,15 +1138,6 @@ export default function StateHeatmapMap({
             </Box>
           )}
 
-          {/* Footer Telemetry Note */}
-          <Box sx={{ pt: 1.5, borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Typography sx={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 600 }}>
-              Updated dynamically from class evaluations
-            </Typography>
-            <Typography sx={{ fontSize: '0.68rem', color: '#4f46e5', fontWeight: 800 }}>
-              UDISE+ Standard
-            </Typography>
-          </Box>
         </Box>
       </Box>
 
@@ -1318,9 +1241,9 @@ export function DistrictRankingsCard({
                     height: 22,
                     fontSize: '0.68rem',
                     fontWeight: 800,
-                    background: '#e0e7ff',
-                    color: '#4f46e5',
-                    border: '1px solid #c7d2fe',
+                    background: '#e3f3f0',
+                    color: '#0d5f58',
+                    border: '1px solid #bfe0d9',
                   }}
                 />
               )}
@@ -1391,7 +1314,7 @@ export function DistrictRankingsCard({
               const rankNum = d.rank || idx + 1;
               const isTop3 = rankNum <= 3;
               const avgScore = Number(d.avg_score_pct || 0);
-              const scoreColor = avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#4f46e5' : avgScore >= 50 ? '#d97706' : '#dc2626';
+              const scoreColor = avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#0d5f58' : avgScore >= 50 ? '#d97706' : '#dc2626';
 
               return (
                 <TableRow
@@ -1399,8 +1322,8 @@ export function DistrictRankingsCard({
                   onClick={() => onSelectDistrict(d.district_name)}
                   sx={{
                     cursor: 'pointer',
-                    background: isSelected ? 'rgba(79, 70, 229, 0.08)' : (idx % 2 === 0 ? '#ffffff' : '#fafafa'),
-                    '&:hover': { background: 'rgba(79, 70, 229, 0.05)' },
+                    background: isSelected ? 'rgba(13, 95, 88, 0.08)' : (idx % 2 === 0 ? '#ffffff' : '#fafafa'),
+                    '&:hover': { background: 'rgba(13, 95, 88, 0.05)' },
                     '& td': { py: 1.1, fontSize: '0.78rem' },
                     transition: 'background 0.15s ease',
                   }}
@@ -1419,7 +1342,7 @@ export function DistrictRankingsCard({
                   </TableCell>
                   <TableCell>
                     <Typography sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.84rem' }}>
-                      {d.district_name}
+                      {titleCase(d.district_name)}
                     </Typography>
                     <Typography sx={{ color: '#94a3b8', fontSize: '0.68rem', fontWeight: 500 }}>
                       Code: {d.district_cd || '—'} · {d.block_count || 0} Blocks
@@ -1455,7 +1378,7 @@ export function DistrictRankingsCard({
                   <TableCell align="right" sx={{ fontWeight: 700, color: '#475569' }}>
                     {(d.evaluated_students || d.student_count || 0).toLocaleString()}
                   </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 800, color: '#4f46e5' }}>
+                  <TableCell align="right" sx={{ fontWeight: 800, color: '#0d5f58' }}>
                     {(d.high_achievers || 0).toLocaleString()}
                   </TableCell>
                   <TableCell align="right" sx={{ fontWeight: 800, color: '#ef4444' }}>
@@ -1467,9 +1390,9 @@ export function DistrictRankingsCard({
                       size="small"
                       sx={{
                         fontSize: '0.67rem', fontWeight: 800, height: 21,
-                        background: avgScore >= 70 ? '#ecfdf5' : avgScore >= 60 ? '#eef2ff' : avgScore >= 50 ? '#fffbeb' : '#fef2f2',
-                        color: avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#4f46e5' : avgScore >= 50 ? '#d97706' : '#dc2626',
-                        border: `1px solid ${avgScore >= 70 ? '#a7f3d0' : avgScore >= 60 ? '#c7d2fe' : avgScore >= 50 ? '#fde68a' : '#fecaca'}`,
+                        background: avgScore >= 70 ? '#ecfdf5' : avgScore >= 60 ? '#eef7f5' : avgScore >= 50 ? '#fffbeb' : '#fef2f2',
+                        color: avgScore >= 70 ? '#059669' : avgScore >= 60 ? '#0d5f58' : avgScore >= 50 ? '#d97706' : '#dc2626',
+                        border: `1px solid ${avgScore >= 70 ? '#a7f3d0' : avgScore >= 60 ? '#bfe0d9' : avgScore >= 50 ? '#fde68a' : '#fecaca'}`,
                       }}
                     />
                   </TableCell>
@@ -1489,13 +1412,13 @@ export function DistrictRankingsCard({
                         px: 1.1,
                         textTransform: 'none',
                         ...(isSelected ? {
-                          background: '#4f46e5',
+                          background: '#0d5f58',
                           color: '#ffffff',
                           boxShadow: '0 2px 6px rgba(79,70,229,0.3)',
                         } : {
                           borderColor: '#cbd5e1',
                           color: '#475569',
-                          '&:hover': { borderColor: '#4f46e5', color: '#4f46e5', background: '#eef2ff' }
+                          '&:hover': { borderColor: '#0d5f58', color: '#0d5f58', background: '#eef7f5' }
                         })
                       }}
                     >

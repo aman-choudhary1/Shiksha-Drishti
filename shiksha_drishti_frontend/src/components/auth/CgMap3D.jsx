@@ -92,9 +92,9 @@ function glowTexture() {
 }
 
 // Seconds each district stays up during the tour (slower while the person types)
-const TOUR_STEP = 3.2;
-const TOUR_STEP_TYPING = 7;
-const RESUME_AFTER = 2.2;
+const TOUR_STEP = 2;
+const TOUR_STEP_TYPING = 4.5;
+const RESUME_AFTER = 1.6;
 
 export default function CgMap3D({ onHover, onReady, onError, paused = false }) {
   const hostRef = useRef(null);
@@ -241,7 +241,7 @@ export default function CgMap3D({ onHover, onReady, onError, paused = false }) {
 
     // the tour: one district at a time; the pointer takes over, then it resumes
     function stepTour(t, since) {
-      if (reduce || !tourOrder.length || since < RISE + 0.8) return;
+      if (reduce || !tourOrder.length || since < RISE + 0.5) return;
       if (hovered) {
         resumeAt = t + RESUME_AFTER;
         touring = null;
@@ -269,10 +269,10 @@ export default function CgMap3D({ onHover, onReady, onError, paused = false }) {
         const p = Math.min(1, Math.max(0, (since - d.delay) / 0.7));
         const eased = 1 - (1 - p) ** 3;
         const lift = d === active ? 0.32 : 0;
-        d.lift += (lift - d.lift) * Math.min(1, dt * 6);
+        d.lift += (lift - d.lift) * Math.min(1, dt * 10);
         d.group.scale.y = Math.max(0.001, eased);
         d.group.position.y = d.lift;
-        d.mat.color.lerp(d === active ? COLORS.hover : d.base, Math.min(1, dt * 5));
+        d.mat.color.lerp(d === active ? COLORS.hover : d.base, Math.min(1, dt * 9));
         d.edgeMat.opacity = eased * 0.55 + (d === active ? 0.45 : 0);
       }
 

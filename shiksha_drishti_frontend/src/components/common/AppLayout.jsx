@@ -1,10 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Box, AppBar, Toolbar, Typography, IconButton, Avatar,
   Drawer, List, ListItem, ListItemIcon, ListItemText, ListItemButton,
-  Tooltip, Divider, Badge, useMediaQuery, useTheme, Chip, Button,
-  Menu, MenuItem, alpha
+  Tooltip, Divider, Badge, useMediaQuery, useTheme, Button,
+  Menu, MenuItem,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -13,11 +13,12 @@ import {
   NotificationsNone, Add, AutoAwesome,
   HelpOutlineOutlined, KeyboardArrowDown,
   Insights, Layers, FiberManualRecord,
-  MapOutlined, TrendingUp, EmojiEvents,
+  TrendingUp, EmojiEvents,
   CompareArrows, Groups, Download
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import cgLogo from '../../assets/cglogo.png';
 
 const DRAWER_WIDTH_OPEN   = 276;
 const DRAWER_WIDTH_CLOSED = 68;
@@ -93,7 +94,7 @@ const districtNavItems = [
 // ── State Level Nav Structure (Grouped into Executive Sections) ─────────────────
 const stateNavSections = [
   {
-    title: 'Command & GIS',
+    title: 'Overview',
     items: [
       { label: 'State Overview',         icon: <Dashboard />,          path: '/dashboard',          tabIndex: 0, color: '#4f46e5' },
       { label: 'Student Insights',       icon: <Insights />,           path: '/student-insights',   color: '#0ea5e9', badge: 'UDISE+' },
@@ -102,7 +103,7 @@ const stateNavSections = [
     ]
   },
   {
-    title: 'Academic Intelligence',
+    title: 'Learning',
     items: [
       { label: 'Subject Trends',         icon: <TrendingUp />,         path: '/dashboard?tab=2',    tabIndex: 2, color: '#8b5cf6', badge: 'Growth' },
       { label: 'Promotion Readiness',    icon: <EmojiEvents />,        path: '/dashboard?tab=3',    tabIndex: 3, color: '#f59e0b', badge: 'Retention' },
@@ -111,7 +112,7 @@ const stateNavSections = [
     ]
   },
   {
-    title: 'District Governance & Cadre',
+    title: 'Districts and teachers',
     items: [
       { label: 'District League Table',  icon: <Layers />,             path: '/dashboard?tab=6',    tabIndex: 6, color: '#10b981', badge: 'Rankings' },
       { label: 'District Benchmarking',  icon: <CompareArrows />,      path: '/dashboard?tab=7',    tabIndex: 7, color: '#14b8a6', badge: 'Radar' },
@@ -120,7 +121,7 @@ const stateNavSections = [
     ]
   },
   {
-    title: 'Curriculum & Reports',
+    title: 'Papers and reports',
     items: [
       { label: 'Question Bank Authoring',icon: <School />,             path: '/question-bank',      color: '#0ea5e9', badge: 'Admin' },
       { label: 'Report Download Center', icon: <Download />,           path: '/dashboard?tab=11',   tabIndex: 11, color: '#059669', badge: 'Excel' },
@@ -211,7 +212,7 @@ export default function AppLayout() {
       // Exact tab number: 'tab=1' must not match 'tab=10' / 'tab=11'.
       const tabNo = Number(new URLSearchParams(s).get('tab'));
       if (STATE_TITLES[tabNo]) return STATE_TITLES[tabNo];
-      return 'Chhattisgarh Education Intelligence Command Centre';
+      return 'State overview';
     }
     if (isDistrict) return 'District Education Command Center (DEO)';
     if (isBlock)    return 'Block Education Command Center (BEO)';
@@ -233,16 +234,6 @@ export default function AppLayout() {
     if (user?.role === 'CAC' || user?.role === 'CLUSTER_COORDINATOR') return 'Cluster Coordinator (CAC)';
     if (user?.role === 'SCHOOL_ADMIN') return 'School Principal';
     return 'Class Teacher';
-  };
-
-
-  const getRoleBg = () => {
-    if (isState) return 'linear-gradient(135deg, #4338ca, #4f46e5)';
-    if (isDistrict) return 'linear-gradient(135deg, #0284c7, #0ea5e9)';
-    if (isBlock) return 'linear-gradient(135deg, #059669, #10b981)';
-    if (isCac) return 'linear-gradient(135deg, #d97706, #f59e0b)';
-    if (isPrincipal) return 'linear-gradient(135deg, #ea580c, #f97316)';
-    return 'linear-gradient(135deg, #4338ca, #4f46e5)';
   };
 
 
@@ -269,260 +260,172 @@ export default function AppLayout() {
   };
 
   // ── Sidebar Content ──────────────────────────────────────────────────────────
+  // Deep sal-forest teal rail, the same identity as the sign-in page: brand at
+  // the top, plain section names, a gold marker on the current page.
+  const SB = {
+    bg: 'linear-gradient(180deg, #072f31 0%, #06292b 55%, #041f21 100%)',
+    text: 'rgba(233,247,244,0.74)',
+    textOn: '#ffffff',
+    icon: 'rgba(123,224,207,0.62)',
+    gold: '#e3a93a',
+    line: 'rgba(123,224,207,0.12)',
+    hover: 'rgba(255,255,255,0.06)',
+    on: 'rgba(123,224,207,0.13)',
+    muted: 'rgba(233,247,244,0.42)',
+  };
   const sidebarContent = (
     <Box sx={{
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
-      // Light rail: white fading to a faint lavender, soft saffron glow at the foot.
-      background: 'radial-gradient(circle at 0% 100%, rgba(251,191,36,0.10) 0%, transparent 40%), radial-gradient(circle at 100% 0%, rgba(99,102,241,0.08) 0%, transparent 45%), linear-gradient(180deg, #ffffff 0%, #fbfbff 50%, #f5f5ff 100%)',
+      background: SB.bg,
+      color: SB.text,
       overflowX: 'hidden',
-      borderRight: '1px solid #e7e8f3',
     }}>
-
-      {/* ── Brand Header ─────────────────────────────────────────────────────── */}
+      {/* Brand */}
       <Box sx={{
-        height: 64,
-        px: drawerOpen ? 2.5 : 1.25,
-        display: 'flex',
-        alignItems: 'center',
+        height: 64, flexShrink: 0,
+        px: drawerOpen ? 2 : 1,
+        display: 'flex', alignItems: 'center',
         justifyContent: drawerOpen ? 'space-between' : 'center',
-        background: 'transparent',
-        borderBottom: '1px solid #eef0f6',
-        flexShrink: 0,
+        borderBottom: `1px solid ${SB.line}`,
       }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden' }}>
+        <Box
+          onClick={() => navigate('/dashboard')}
+          sx={{ display: 'flex', alignItems: 'center', gap: 1.25, overflow: 'hidden', cursor: 'pointer' }}
+        >
           <Box sx={{
-            width: 36, height: 36,
-            borderRadius: 1.5,
-            background: 'linear-gradient(135deg, #fbbf24, #ea7a1a)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0,
-            boxShadow: '0 6px 16px rgba(234,122,26,0.45)',
+            width: 38, height: 38, borderRadius: '50%', flexShrink: 0, background: '#fff',
+            display: 'grid', placeItems: 'center', boxShadow: '0 0 0 3px rgba(123,224,207,0.16)',
           }}>
-            <School sx={{ color: '#ffffff', fontSize: 20 }} />
+            <Box component="img" src={cgLogo} alt="" sx={{ width: '86%', height: '86%', objectFit: 'contain' }} />
           </Box>
           {drawerOpen && (
             <Box sx={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
-              <Typography sx={{
-                color: '#1e1b4b', fontWeight: 900,
-                fontSize: '0.98rem', lineHeight: 1.15,
-                fontFamily: '"Plus Jakarta Sans", sans-serif',
-                letterSpacing: '-0.02em',
-              }}>
-                शिक्षा दृष्टि
+              <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '0.98rem', lineHeight: 1.15, letterSpacing: '-0.01em' }}>
+                Shiksha Drishti
               </Typography>
-              <Typography sx={{
-                color: '#c2600a',
-                fontWeight: 800, fontSize: '0.62rem',
-                letterSpacing: '0.06em', textTransform: 'uppercase', display: 'block',
-              }}>
-                Chhattisgarh VSK
+              <Typography lang="hi" sx={{ color: '#7be0cf', fontSize: '0.86rem', lineHeight: 1.2, fontFamily: '"Tiro Devanagari Hindi", "Noto Serif Devanagari", serif' }}>
+                शिक्षा दृष्टि
               </Typography>
             </Box>
           )}
         </Box>
         {drawerOpen && !isMobile && (
-          <IconButton
-            size="small"
-            onClick={() => setDrawerOpen(false)}
-            sx={{
-              color: '#94a3b8',
-              borderRadius: 1.5, p: 0.5,
-              '&:hover': { color: '#312e81', background: '#eef2ff' },
-            }}
-          >
-            <ChevronLeft fontSize="small" />
-          </IconButton>
+          <Tooltip title="Collapse menu">
+            <IconButton
+              size="small"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Collapse menu"
+              sx={{ color: SB.muted, borderRadius: 1.5, p: 0.5, '&:hover': { color: '#fff', background: SB.hover } }}
+            >
+              <ChevronLeft fontSize="small" />
+            </IconButton>
+          </Tooltip>
         )}
       </Box>
 
-      {/* ── User Profile Card ─────────────────────────────────────────────────── */}
-      {drawerOpen ? (
-        <Box sx={{
-          mx: 1.5, mt: 1.5, mb: 0.5,
-          p: 1.5,
-          borderRadius: 1.5,
-          background: 'radial-gradient(circle at 100% 0%, rgba(251,191,36,0.35) 0%, transparent 45%), linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
-          border: '1px solid rgba(79,70,229,0.25)',
-          boxShadow: '0 10px 24px -12px rgba(49,46,129,0.6)',
-        }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Avatar sx={{
-              width: 38, height: 38,
-              borderRadius: 1.5,
-              background: getRoleBg(),
-              fontSize: '0.9rem', fontWeight: 800,
-              boxShadow: '0 0 0 2px rgba(255,255,255,0.25), 0 6px 14px rgba(0,0,0,0.35)',
-            }}>
-              {user?.full_name?.[0]?.toUpperCase() || 'U'}
-            </Avatar>
-            <Box sx={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
-              <Typography sx={{
-                color: '#ffffff', fontWeight: 800, fontSize: '0.84rem',
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              }}>
-                {user?.full_name || 'Administrator'}
-              </Typography>
-              <Typography sx={{
-                color: '#fdba74',
-                fontWeight: 800, fontSize: '0.66rem', display: 'block', lineHeight: 1.2, mt: 0.2
-              }}>
-                {getRoleLabel()}
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
-      ) : (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1.5 }}>
-          <Tooltip title={`${user?.full_name} · ${getRoleLabel()}`} placement="right">
-            <Avatar sx={{
-              width: 36, height: 36, borderRadius: 1.5,
-              background: getRoleBg(),
-              fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer',
-            }}>
-              {user?.full_name?.[0]?.toUpperCase() || 'U'}
-            </Avatar>
-          </Tooltip>
+      {/* New assessment (teachers and principals) */}
+      {canCreateAssessment && (
+        <Box sx={{ px: drawerOpen ? 1.5 : 1, pt: 1.5 }}>
+          {drawerOpen ? (
+            <Button
+              fullWidth size="small"
+              onClick={() => { navigate('/assessments/new'); if (isMobile) setDrawerOpen(false); }}
+              startIcon={<Add sx={{ fontSize: 18 }} />}
+              sx={{
+                py: 0.9, borderRadius: '10px', textTransform: 'none',
+                background: SB.gold, color: '#1c1606', fontWeight: 800, fontSize: '0.82rem',
+                boxShadow: '0 8px 18px -10px rgba(227,169,58,0.8)',
+                '&:hover': { background: '#eab54d' },
+              }}
+            >
+              New assessment
+            </Button>
+          ) : (
+            <Tooltip title="New assessment" placement="right">
+              <IconButton
+                onClick={() => navigate('/assessments/new')}
+                aria-label="New assessment"
+                sx={{ mx: 'auto', display: 'flex', background: SB.gold, color: '#1c1606', '&:hover': { background: '#eab54d' } }}
+              >
+                <Add fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Box>
       )}
 
-      {/* ── Quick Create Assessment Button (Teachers / School Admins) ─────────── */}
-      {drawerOpen && canCreateAssessment && (
-        <Box sx={{ px: 1.5, mt: 1 }}>
-          <Button
-            fullWidth size="small"
-            onClick={() => { navigate('/assessments/new'); if (isMobile) setDrawerOpen(false); }}
-            startIcon={<Add sx={{ fontSize: 17 }} />}
-            sx={{
-              py: 0.85, borderRadius: 1.5,
-              background: 'linear-gradient(135deg, #f59e0b, #ea7a1a)',
-              color: '#ffffff',
-              fontWeight: 800, fontSize: '0.78rem',
-              boxShadow: '0 6px 16px rgba(234,122,26,0.4)',
-              border: 'none',
-              textTransform: 'none',
-              '&:hover': {
-                boxShadow: '0 8px 22px rgba(234,122,26,0.5)',
-                transform: 'translateY(-1px)',
-              },
-              transition: 'all 0.18s ease',
-            }}
-          >
-            + New Assessment
-          </Button>
-        </Box>
-      )}
-
-      {/* ── Categorized Navigation Sections List ──────────────────────────────── */}
-      <List sx={{
-        flex: 1,
-        px: 1,
-        pt: 0.5,
-        overflowY: 'auto',
-        '&::-webkit-scrollbar': { width: 4 },
-        '&::-webkit-scrollbar-thumb': { background: '#e2e8f0', borderRadius: 2 },
-      }}>
+      {/* Navigation */}
+      <List
+        component="nav"
+        aria-label="Main menu"
+        sx={{
+          flex: 1, px: 1, pt: 1, overflowY: 'auto',
+          '&::-webkit-scrollbar': { width: 4 },
+          '&::-webkit-scrollbar-thumb': { background: 'rgba(123,224,207,0.2)', borderRadius: 2 },
+        }}
+      >
         {navSections.map((section, sIdx) => (
-          <Box key={section.title || sIdx} sx={{ mb: 1 }}>
-            {/* Section Category Title */}
-            {drawerOpen && (
-              <Typography sx={{
-                px: 1.5,
-                pt: sIdx === 0 ? 0.75 : 1.5,
-                pb: 0.4,
-                fontSize: '0.62rem',
-                fontWeight: 800,
-                color: '#9aa3b8',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                fontFamily: '"Plus Jakarta Sans", sans-serif'
-              }}>
+          <Box key={section.title || sIdx} sx={{ mb: 1.25 }}>
+            {drawerOpen ? (
+              <Typography sx={{ px: 1.5, pt: sIdx === 0 ? 0.5 : 1, pb: 0.6, fontSize: '0.74rem', fontWeight: 700, color: SB.muted }}>
                 {section.title}
               </Typography>
-            )}
-            {!drawerOpen && sIdx > 0 && (
-              <Divider sx={{ my: 0.75, borderColor: '#eef0f6' }} />
+            ) : sIdx > 0 && (
+              <Divider sx={{ my: 1, mx: 1, borderColor: SB.line }} />
             )}
 
-            {/* Section Items */}
             {section.items.map((item) => {
               const isActive = isItemActive(item);
-
               const btn = (
                 <ListItemButton
-                  onClick={() => {
-                    navigate(item.path);
-                    if (isMobile) setDrawerOpen(false);
-                  }}
+                  onClick={() => { navigate(item.path); if (isMobile) setDrawerOpen(false); }}
+                  aria-current={isActive ? 'page' : undefined}
                   sx={{
-                    borderRadius: 1.5,
-                    py: 0.85,
-                    px: drawerOpen ? 1.4 : 1,
+                    position: 'relative',
+                    borderRadius: '10px',
+                    py: 0.9,
+                    px: drawerOpen ? 1.5 : 1,
+                    mb: 0.25,
                     justifyContent: drawerOpen ? 'initial' : 'center',
-                    background: isActive ? 'linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%)' : 'transparent',
-                    borderLeft: isActive ? '3.5px solid #4f46e5' : '3.5px solid transparent',
-                    boxShadow: isActive ? 'inset 0 0 0 1px rgba(79,70,229,0.12), 0 4px 12px -6px rgba(79,70,229,0.35)' : 'none',
-                    mb: 0.35,
-                    '&:hover': {
-                      background: isActive ? 'linear-gradient(90deg, #e0e7ff 0%, #ede9fe 100%)' : '#f4f5fb',
-                    },
-                    transition: 'all 0.16s ease',
+                    background: isActive ? SB.on : 'transparent',
+                    '&::before': isActive ? {
+                      content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 3,
+                      borderRadius: 3, background: SB.gold,
+                    } : undefined,
+                    '&:hover': { background: isActive ? SB.on : SB.hover },
+                    '&.Mui-focusVisible': { outline: `2px solid ${SB.gold}`, outlineOffset: -2 },
+                    transition: 'background 0.15s ease',
                   }}
                 >
                   <ListItemIcon sx={{
-                    color: isActive ? '#4f46e5' : '#8b93a7',
+                    color: isActive ? SB.gold : SB.icon,
                     minWidth: drawerOpen ? 34 : 'auto',
                     justifyContent: 'center',
-                    '& .MuiSvgIcon-root': { fontSize: 18 },
-                    transition: 'color 0.15s ease',
+                    '& .MuiSvgIcon-root': { fontSize: 19 },
                   }}>
                     {item.icon}
                   </ListItemIcon>
-
                   {drawerOpen && (
                     <ListItemText
                       primary={item.label}
                       sx={{
                         my: 0,
                         '& .MuiListItemText-primary': {
-                          fontWeight: isActive ? 800 : 600,
-                          fontSize: '0.8rem',
+                          fontWeight: isActive ? 700 : 500,
+                          fontSize: '0.86rem',
                           lineHeight: 1.3,
-                          color: isActive ? '#312e81' : '#475569',
-                          fontFamily: '"Plus Jakarta Sans", sans-serif',
-                          letterSpacing: '-0.01em',
+                          color: isActive ? SB.textOn : SB.text,
                         },
-                      }}
-                    />
-                  )}
-
-                  {drawerOpen && item.badge && (
-                    <Chip
-                      label={item.badge}
-                      size="small"
-                      sx={{
-                        height: 18,
-                        borderRadius: 1,
-                        fontSize: '0.58rem',
-                        fontWeight: 800,
-                        backgroundColor: alpha(item.color, 0.09),
-                        color: item.color,
-                        border: `1px solid ${alpha(item.color, 0.22)}`,
-                        px: 0.25,
                       }}
                     />
                   )}
                 </ListItemButton>
               );
-
               return (
                 <ListItem key={item.path} disablePadding sx={{ display: 'block' }}>
-                  {!drawerOpen && !isMobile
-                    ? <Tooltip title={item.label} placement="right">{btn}</Tooltip>
-                    : btn
-                  }
+                  {!drawerOpen && !isMobile ? <Tooltip title={item.label} placement="right">{btn}</Tooltip> : btn}
                 </ListItem>
               );
             })}
@@ -530,54 +433,35 @@ export default function AppLayout() {
         ))}
       </List>
 
-      {/* ── Footer Status & Sign Out ─────────────────────────────────────────── */}
-      {drawerOpen && (
-        <Box sx={{ px: 1.5, pb: 0.5 }}>
-          <Box sx={{
-            p: 1.2,
-            borderRadius: 1.5,
-            background: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)',
-            border: '1px solid #d1fae5',
-            mb: 1,
-          }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <FiberManualRecord sx={{ fontSize: 8, color: '#10b981' }} />
-              <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: '#065f46' }}>
-                Session 2026-27 · Active
+      {/* Signed-in user and sign out */}
+      <Box sx={{ p: drawerOpen ? 1.25 : 1, borderTop: `1px solid ${SB.line}`, flexShrink: 0 }}>
+        {drawerOpen ? (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 0.75 }}>
+            <Avatar sx={{ width: 34, height: 34, borderRadius: '10px', background: '#0f5f58', color: '#fff', fontSize: '0.85rem', fontWeight: 800 }}>
+              {user?.full_name?.[0]?.toUpperCase() || 'U'}
+            </Avatar>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '0.82rem', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {user?.full_name || 'Signed in'}
+              </Typography>
+              <Typography sx={{ color: SB.muted, fontSize: '0.7rem', lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {getRoleLabel()}
               </Typography>
             </Box>
-            <Typography sx={{ fontSize: '0.62rem', color: '#047857', mt: 0.2, fontWeight: 600 }}>
-              UDISE+ Live State Telemetry
-            </Typography>
+            <Tooltip title="Sign out">
+              <IconButton
+                onClick={handleLogout}
+                aria-label="Sign out"
+                size="small"
+                sx={{ color: SB.muted, borderRadius: '9px', '&:hover': { color: '#fecaca', background: 'rgba(244,63,94,0.14)' } }}
+              >
+                <Logout fontSize="small" />
+              </IconButton>
+            </Tooltip>
           </Box>
-        </Box>
-      )}
-
-      <Box sx={{ p: drawerOpen ? 1.5 : 1, borderTop: '1px solid #eef0f6', flexShrink: 0 }}>
-        {drawerOpen ? (
-          <ListItemButton
-            onClick={handleLogout}
-            sx={{
-              borderRadius: 1.5,
-              py: 0.85,
-              color: '#e11d48',
-              background: '#fff1f2',
-              border: '1px solid #ffe4e6',
-              '&:hover': { background: '#ffe4e6', borderColor: '#fda4af' },
-              transition: 'all 0.15s ease'
-            }}
-          >
-            <ListItemIcon sx={{ color: '#e11d48', minWidth: 32 }}>
-              <Logout fontSize="small" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Sign Out"
-              sx={{ '& .MuiListItemText-primary': { fontWeight: 800, fontSize: '0.8rem', color: '#e11d48' } }}
-            />
-          </ListItemButton>
         ) : (
-          <Tooltip title="Sign Out" placement="right">
-            <IconButton onClick={handleLogout} sx={{ color: '#e11d48', mx: 'auto', display: 'flex' }}>
+          <Tooltip title="Sign out" placement="right">
+            <IconButton onClick={handleLogout} aria-label="Sign out" sx={{ color: SB.muted, mx: 'auto', display: 'flex', '&:hover': { color: '#fecaca' } }}>
               <Logout fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -588,18 +472,23 @@ export default function AppLayout() {
 
   // ── Main Layout ─────────────────────────────────────────────────────────────
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f6f7fb' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f3f6f5' }}>
 
       {/* ── Top AppBar ─────────────────────────────────────────────────────────── */}
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
-          zIndex: theme.zIndex.drawer + 1,
-          background: 'rgba(255,255,255,0.96)',
+          left: isMobile ? 0 : drawerWidth,
+          width: isMobile ? '100%' : `calc(100% - ${drawerWidth}px)`,
+          transition: theme.transitions.create(['left', 'width'], {
+            easing: theme.transitions.easing.sharp,
+            duration: theme.transitions.duration.enteringScreen,
+          }),
+          background: 'rgba(255,255,255,0.94)',
           backdropFilter: 'blur(16px)',
-          borderBottom: '1px solid #e2e8f0',
-          color: '#0f172a',
+          borderBottom: '1px solid #e1eae8',
+          color: '#0d1f1e',
         }}
       >
         <Toolbar sx={{ minHeight: 64, px: { xs: 1.5, sm: 2.5 }, gap: 1 }}>
@@ -607,12 +496,13 @@ export default function AppLayout() {
           {/* Hamburger */}
           <IconButton
             onClick={() => setDrawerOpen(v => !v)}
+            aria-label={drawerOpen ? 'Collapse menu' : 'Expand menu'}
             sx={{
-              color: '#374151', mr: 0.5,
-              borderRadius: 1.5,
-              border: '1px solid #e5e7eb',
+              color: '#33504c', mr: 0.5,
+              borderRadius: '10px',
+              border: '1px solid #dde8e5',
               p: 0.8,
-              '&:hover': { background: '#f9fafb', borderColor: '#d1d5db' },
+              '&:hover': { background: '#f1f7f5', borderColor: '#c4d6d2' },
             }}
           >
             <MenuIcon sx={{ fontSize: 20 }} />
@@ -620,9 +510,9 @@ export default function AppLayout() {
 
           {/* Page Title */}
           <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', gap: 1.5, overflow: 'hidden' }}>
-            <Typography sx={{
-              fontWeight: 900, color: '#0f172a',
-              fontSize: { xs: '0.88rem', sm: '1.02rem' },
+            <Typography component="h1" sx={{
+              fontWeight: 800, color: '#0d1f1e',
+              fontSize: { xs: '0.92rem', sm: '1.08rem' },
               fontFamily: '"Plus Jakarta Sans", sans-serif',
               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               letterSpacing: '-0.02em',
@@ -633,12 +523,12 @@ export default function AppLayout() {
               display: { xs: 'none', md: 'flex' },
               alignItems: 'center', gap: 0.5,
               px: 1.2, py: 0.35, borderRadius: 20, flexShrink: 0,
-              background: 'rgba(16,185,129,0.08)',
-              border: '1px solid rgba(16,185,129,0.2)',
+              background: '#e3f3f0',
+              border: '1px solid #c3e5de',
             }}>
-              <FiberManualRecord sx={{ fontSize: 7, color: '#10b981' }} />
-              <Typography sx={{ fontSize: '0.67rem', fontWeight: 800, color: '#059669' }}>
-                2026-27 · Live
+              <FiberManualRecord sx={{ fontSize: 7, color: '#138a7e' }} />
+              <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: '#0d5f58' }}>
+                Session 2026-27
               </Typography>
             </Box>
           </Box>
@@ -685,29 +575,21 @@ export default function AppLayout() {
               onClick={e => setAnchorEl(e.currentTarget)}
               sx={{
                 display: 'flex', alignItems: 'center', gap: 1,
-                cursor: 'pointer', px: 1.2, py: 0.5,
+                cursor: 'pointer', px: 0.75, py: 0.5,
                 borderRadius: 1.5,
-                border: '1px solid #e5e7eb',
-                background: '#f9fafb',
-                '&:hover': { background: '#f3f4f6', borderColor: '#d1d5db' },
+                border: '1px solid #dde8e5',
+                background: '#fff',
+                '&:hover': { background: '#f1f7f5', borderColor: '#c4d6d2' },
                 transition: 'all 0.15s ease',
               }}
             >
               <Avatar sx={{
-                width: 30, height: 30, borderRadius: 1.2,
-                background: getRoleBg(),
+                width: 30, height: 30, borderRadius: '9px',
+                background: '#0f5f58',
                 fontSize: '0.78rem', fontWeight: 800,
               }}>
                 {user?.full_name?.[0]?.toUpperCase() || 'U'}
               </Avatar>
-              <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'left' }}>
-                <Typography sx={{ fontWeight: 800, color: '#111827', lineHeight: 1.2, fontSize: '0.82rem' }}>
-                  {user?.full_name?.split(' ')[0]}
-                </Typography>
-                <Typography sx={{ color: '#6b7280', fontSize: '0.67rem', display: 'block', lineHeight: 1.2 }}>
-                  {getRoleLabel()}
-                </Typography>
-              </Box>
               <KeyboardArrowDown sx={{ fontSize: 15, color: '#9ca3af', display: { xs: 'none', sm: 'block' } }} />
             </Box>
 
@@ -795,7 +677,7 @@ export default function AppLayout() {
           minHeight: 'calc(100vh - 64px)',
           mt: '64px',
           p: { xs: 1.5, sm: 2, md: 2.5 },
-          background: '#f8fafc',
+          background: '#f3f6f5',
           boxSizing: 'border-box',
           transition: theme.transitions.create(['margin', 'width'], {
             easing: theme.transitions.easing.sharp,

@@ -181,7 +181,7 @@ function StateKpiCard({
 }
 
 // ── Light Section Header (same look as the section cards in stateKit) ──────
-function LightSectionHeader({ icon, title, subtitle, action, accentColor = '#4f46e5' }) {
+function LightSectionHeader({ icon, title, subtitle, action, accentColor = '#0d7f74' }) {
   return (
     <div className="sdx-section-head" style={{ padding: 0, marginBottom: 16, '--c': accentColor }}>
       <div className="sdx-section-title">
@@ -1786,10 +1786,10 @@ export default function StateDashboard() {
           <AdminPanelSettings sx={{ color: '#ffffff', fontSize: 36 }} />
         </Box>
         <Typography sx={{ color: '#0f172a', fontWeight: 800, fontSize: '1.1rem', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
-          Initializing Chhattisgarh Education Command Center…
+          Loading the state overview…
         </Typography>
         <Typography sx={{ color: '#64748b', fontSize: '0.82rem' }}>
-          Aggregating telemetry across all districts, schools, and student assessments
+          Collecting results from every district, school and assessment.
         </Typography>
         <CircularProgress sx={{ color: '#4f46e5', mt: 1 }} size={36} thickness={3.5} />
       </Box>
@@ -2579,9 +2579,9 @@ export default function StateDashboard() {
                       size="small"
                       onClick={() => setActiveTab(2)}
                       endIcon={<KeyboardArrowRight sx={{ fontSize: 16 }} />}
-                      sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#4f46e5' }}
+                      sx={{ fontSize: '0.76rem', fontWeight: 700, color: '#0d5f58', textTransform: 'none' }}
                     >
-                      View Full League
+                      Full league table
                     </Button>
                   }
                 />
@@ -2592,10 +2592,15 @@ export default function StateDashboard() {
                       <XAxis
                         dataKey="district_name"
                         tick={{ fill: '#475569', fontSize: 10, fontWeight: 600 }}
+                        tickFormatter={(v) => {
+                          // 'MANENDRAGARH-CHIRMIRI-BHARATPUR' -> 'Manendragarh…' so labels never clip
+                          const t = String(v || '').toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+                          return t.length > 13 ? `${t.slice(0, 12)}…` : t;
+                        }}
                         angle={-45}
                         textAnchor="end"
                         interval={0}
-                        height={65}
+                        height={72}
                         dx={-4}
                         dy={4}
                       />
@@ -2633,7 +2638,7 @@ export default function StateDashboard() {
                   <LightSectionHeader
                     icon={<TrendingUp sx={{ fontSize: 20 }} />}
                     title="Assessment Activity & School Participation Trend"
-                    subtitle="Monthly telemetry of submitted evaluations across Chhattisgarh"
+                    subtitle="Assessments submitted each month across Chhattisgarh"
                   />
                   <Box sx={{ height: 250 }}>
                     <ResponsiveContainer width="100%" height="100%">

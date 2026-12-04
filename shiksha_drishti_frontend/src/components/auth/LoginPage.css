@@ -87,7 +87,7 @@
   font-size: 0.84rem; font-weight: 700; color: #fff; letter-spacing: -0.005em;
   background: rgba(4, 31, 33, 0.82); border: 1px solid rgba(227, 169, 58, 0.6);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
-  opacity: 0; transition: opacity 420ms ease;
+  opacity: 0; transition: opacity 240ms ease;
   margin-top: -14px;
 }
 .sd-map-label::after {
