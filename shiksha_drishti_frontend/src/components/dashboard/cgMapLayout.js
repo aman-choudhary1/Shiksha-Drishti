@@ -233,19 +233,21 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
 // The KPI cards' own colour pairs: [color, gradientTo].
-const CARD = {
-  rose: ['#e11d48', '#fb7185'],
-  orange: ['#ea7a1a', '#fbbf24'],
-  sky: ['#0284c7', '#38bdf8'],
-  indigo: ['#4f46e5', '#818cf8'],
-  emerald: ['#059669', '#34d399'],
-};
-const LOW_TO_HIGH = [CARD.rose, CARD.orange, CARD.sky, CARD.indigo, CARD.emerald];
+// Red (low) to green (high), each class a [deep, light] pair for the
+// diagonal gradient the map paints on every district.
+const RED_TO_GREEN = [
+  ['#dc2626', '#f87171'], // red
+  ['#ea580c', '#fb923c'], // orange
+  ['#d99a06', '#fcd34d'], // amber
+  ['#65a30d', '#a3e635'], // lime
+  ['#059669', '#34d399'], // green
+];
+const LOW_TO_HIGH = RED_TO_GREEN;
 
 export const PALETTES = {
   good: LOW_TO_HIGH, // low → high score / pass rate
   achievers: LOW_TO_HIGH, // few → many
-  remedial: [...LOW_TO_HIGH].reverse(), // many remedial students = rose
+  remedial: [...LOW_TO_HIGH].reverse(), // many remedial students = red
 };
 
 // Four cut points splitting the values into five equal-count groups.
