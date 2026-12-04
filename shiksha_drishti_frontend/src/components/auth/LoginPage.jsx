@@ -106,7 +106,7 @@ const STATS = [
   { value: '33', label: 'Districts', hi: 'ज़िले' },
   { value: '146+', label: 'Blocks', hi: 'ब्लॉक' },
   { value: '59K+', label: 'Schools', hi: 'स्कूल' },
-  { value: '30L+', label: 'Students', hi: 'विद्यार्थी' },
+  { value: '56L+', label: 'Students', hi: 'विद्यार्थी' },
 ];
 
 const rise = {
@@ -203,7 +203,7 @@ export default function LoginPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="sd-login">
-        {/* ── Brand side: vivid gradient, aurora light, orbiting chips ── */}
+        {/* ── Brand side: deep teal gradient, aurora light, orbiting chips ── */}
         <section className="sd-brand-side" aria-label="About Shiksha Drishti" onMouseMove={onBrandMove} onMouseLeave={onBrandLeave}>
           <div className="sd-aurora" aria-hidden="true">
             <span className="a1" /><span className="a2" /><span className="a3" />
@@ -240,9 +240,9 @@ export default function LoginPage() {
                 <img src={lessonSvg} alt="" />
               </motion.div>
               <motion.div className="sd-chip-layer" style={{ x: chipX, y: chipY }} aria-hidden="true">
-                <div className="sd-chip ch1"><CheckCircle2 size={14} /> NIPUN Bharat</div>
+                <div className="sd-chip ch1"><CheckCircle2 size={14} /> Student progress</div>
                 <div className="sd-chip ch2"><BarChart3 size={14} /> Live scorecards</div>
-                <div className="sd-chip ch3"><Layers size={14} /> FLN monitoring</div>
+                <div className="sd-chip ch3"><Layers size={14} /> District rankings</div>
               </motion.div>
             </motion.div>
 
