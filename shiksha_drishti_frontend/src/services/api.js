@@ -127,6 +127,7 @@ export const stateApi = {
   getStudentInsightsFilters: ()       => api.get('/state/student-insights/filters'),
   getStudentInsightsYear:    (params) => api.get('/state/student-insights/year',    { params }),
   getStudentInsightsCompare: (params) => api.get('/state/student-insights/compare', { params }),
+  getStudentInsightsMarks:   (params) => api.get('/state/student-insights/marks',   { params }),
   refreshStudentInsights:    ()       => api.post('/state/student-insights/refresh'),
 };
 

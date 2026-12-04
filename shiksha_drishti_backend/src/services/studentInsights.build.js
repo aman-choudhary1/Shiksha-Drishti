@@ -10,8 +10,10 @@
  * Both tables also keep a few older year_id rows (students whose record was
  * never moved forward); those are counted in meta but not analysed.
  *
- * district_cd / block_cd are empty in the source, so both are derived from the
- * school's UDISE code: first 4 digits = district, first 6 = block.
+ * district_cd / block_cd are empty in the source. The block is the first 6
+ * digits of the school's UDISE code; the district comes from udise_blocks,
+ * because schools in the newer districts (MCB, GPM, Sakti, Sarangarh, KCG,
+ * MMC) still carry their old district's code prefix.
  *
  * Local tables (all replaced together on each build):
  *   sd_si_cube        year x block x class x gender x category x status, with indicator counts
@@ -24,6 +26,9 @@
  */
 const pool = require('../config/db');
 const { udisePool } = require('../config/udiseDb');
+
+// Bump when the local tables change: an older snapshot is then rebuilt.
+const SCHEMA_VERSION = 3;
 
 const YEARS = [
   { key: '2025-26', table: 'student_2526', yearId: '12', refDate: '2025-09-30' },
@@ -59,6 +64,18 @@ const METRICS = {
   overage: "dob IS NOT NULL AND (CASE WHEN cls ~ '^[0-9]+$' THEN cls::int END) BETWEEN 1 AND 12 AND date_part('year', age(:ref::date, dob)) >= (CASE WHEN cls ~ '^[0-9]+$' THEN cls::int END) + 7",
   att_cnt: 'att > 0',
   marks_cnt: 'marks > 0',
+  // previous-year marks (examMarksPY, % of 100) in six bands; 0 / blank = not recorded
+  mb1: 'marks > 0 AND marks < 33',
+  mb2: 'marks >= 33 AND marks < 45',
+  mb3: 'marks >= 45 AND marks < 60',
+  mb4: 'marks >= 60 AND marks < 75',
+  mb5: 'marks >= 75 AND marks < 90',
+  mb6: 'marks >= 90',
+  // why marks are missing: 999 = new admission (no exam last year),
+  // 0 = not entered (most are marked "pass"), anything else non-numeric = blank
+  m999: "e->>'examMarksPY' ~ '^999(\\.0+)?$'",
+  mzero: "e->>'examMarksPY' ~ '^0+(\\.0+)?$'",
+  mblank: "coalesce(e->>'examMarksPY', '') !~ '^[0-9]+(\\.[0-9]+)?$'",
 };
 const SUMS = { att_sum: 'att', marks_sum: 'marks' };
 const METRIC_COLS = [...Object.keys(METRICS), ...Object.keys(SUMS)];
@@ -141,6 +158,60 @@ const TRANSITION_SQL = `
   ) j
   GROUP BY fblk, fcls, fst, tblk, tcls, g, cat, outcome, move`;
 
+// Kept narrow so the hash join fits in memory (no temp files): marks as real,
+// block instead of school, and "not found" also covers the ~0.1% whose
+// progression is pending.
+// Marks progress: every active 2025-26 student with their 2024-25 marks
+// (examMarksPY in the 2025-26 register) and, when found in 2026-27, their
+// 2025-26 marks (examMarksPY in the 2026-27 register). Bands as in METRICS.
+const BAND = (x) => `CASE WHEN ${x} IS NULL OR ${x} <= 0 THEN 0 WHEN ${x} < 33 THEN 1 WHEN ${x} < 45 THEN 2
+  WHEN ${x} < 60 THEN 3 WHEN ${x} < 75 THEN 4 WHEN ${x} < 90 THEN 5 ELSE 6 END`;
+const MARKS = (t) => `(${numExpr(`${t}.extra->>'examMarksPY'`, 100)})::real`;
+const MARKS_SQL = `
+  SELECT fblk, fcls, g, cat, aband, bband, outcome,
+    count(*)::int AS n,
+    count(am)::int AS a_cnt, coalesce(sum(am), 0)::numeric(14,1) AS a_sum,
+    count(bm)::int AS b_cnt, coalesce(sum(bm), 0)::numeric(14,1) AS b_sum,
+    count(*) FILTER (WHERE am > 0 AND bm > 0)::int AS both_cnt,
+    coalesce(sum(bm - am) FILTER (WHERE am > 0 AND bm > 0), 0)::numeric(14,1) AS delta_sum,
+    count(*) FILTER (WHERE am > 0 AND bm > 0 AND bm - am >= 3)::int AS improved,
+    count(*) FILTER (WHERE am > 0 AND bm > 0 AND bm - am <= -3)::int AS declined,
+    count(*) FILTER (WHERE am > 0 AND bm > 0 AND bm - am >= 10)::int AS big_gain,
+    count(*) FILTER (WHERE am > 0 AND bm > 0 AND bm - am <= -10)::int AS big_drop
+  FROM (
+    SELECT a.blk AS fblk, a.cls AS fcls, a.g, a.cat,
+      CASE WHEN a.am > 0 THEN a.am END AS am,
+      CASE WHEN b.bm > 0 THEN b.bm END AS bm,
+      ${BAND('a.am')} AS aband,
+      ${BAND('b.bm')} AS bband,
+      CASE
+        WHEN b.pen IS NULL THEN 'not_found'
+        WHEN b.st = '5' OR b.cls = '13' THEN 'completed'
+        WHEN a.cls = 'X' OR b.cls = 'X' THEN 'other'
+        WHEN b.cls::int > a.cls::int THEN 'promoted'
+        WHEN b.cls::int = a.cls::int THEN 'repeated'
+        ELSE 'other'
+      END AS outcome
+    FROM (
+      SELECT x.student_pen AS pen, left(x.udise_sch_code, 6) AS blk, ${CLS.replace(/class/g, 'x.class')} AS cls,
+             ${GEN.replace(/gender/g, 'x.gender')} AS g, ${CAT.replace(/social_category/g, 'x.social_category')} AS cat,
+             ${MARKS('x')} AS am
+      FROM public.student_2526 x
+      WHERE x.year_id = '12' AND x.udise_sch_code LIKE '22%' AND x.enrollment_status = '1'
+        AND coalesce(x.student_pen, '') <> ''
+      OFFSET 0 -- fence: compute the small columns here, so the big extra jsonb never enters the hash
+    ) a
+    LEFT JOIN (
+      SELECT y.student_pen AS pen, ${CLS.replace(/class/g, 'y.class')} AS cls, ${STA.replace(/enrollment_status/g, 'y.enrollment_status')} AS st,
+             ${MARKS('y')} AS bm
+      FROM public.students y
+      WHERE y.year_id = '13' AND y.udise_sch_code LIKE '22%' AND coalesce(y.student_pen, '') <> ''
+      OFFSET 0
+    ) b ON b.pen = a.pen
+  ) j
+  GROUP BY fblk, fcls, g, cat, aband, bband, outcome`;
+const MARKS_COLS = ['n', 'a_cnt', 'a_sum', 'b_cnt', 'b_sum', 'both_cnt', 'delta_sum', 'improved', 'declined', 'big_gain', 'big_drop'];
+
 // Session settings for the staging connection: aggregate in memory, never
 // sort the big tables, and cap temp files so a query can never fill the
 // server's disk (it fails instead).
@@ -175,10 +246,14 @@ const LOCAL_DDL = `
     ${METRIC_COLS.map((c) => `${c} BIGINT`).join(', ')}
   );
   CREATE TABLE IF NOT EXISTS sd_si_transition (
-    from_block TEXT, from_class TEXT, from_status TEXT, to_block TEXT, to_class TEXT,
+    from_district TEXT, to_district TEXT, from_block TEXT, from_class TEXT, from_status TEXT, to_block TEXT, to_class TEXT,
     gender TEXT, category TEXT, outcome TEXT, move TEXT, n INT
   );
   CREATE TABLE IF NOT EXISTS sd_si_flow (from_district TEXT, to_district TEXT, n INT);
+  CREATE TABLE IF NOT EXISTS sd_si_marks (
+    from_district TEXT, from_block TEXT, from_class TEXT, gender TEXT, category TEXT, aband INT, bband INT, outcome TEXT,
+    ${MARKS_COLS.map((c) => `${c} NUMERIC`).join(', ')}
+  );
   CREATE TABLE IF NOT EXISTS sd_si_geo (level TEXT, code TEXT, parent TEXT, name TEXT);
   CREATE TABLE IF NOT EXISTS sd_si_school_info (
     udise_code TEXT PRIMARY KEY, school_name TEXT, management TEXT, category TEXT, location TEXT
@@ -186,6 +261,7 @@ const LOCAL_DDL = `
   CREATE INDEX IF NOT EXISTS sd_si_cube_idx ON sd_si_cube (year, district_cd, block_cd);
   CREATE INDEX IF NOT EXISTS sd_si_school_idx ON sd_si_school (year, district_cd, block_cd);
   CREATE INDEX IF NOT EXISTS sd_si_tr_idx ON sd_si_transition (from_block, to_block);
+  CREATE INDEX IF NOT EXISTS sd_si_marks_idx ON sd_si_marks (from_block);
 `;
 
 async function ensureLocalTables(client = pool) {
@@ -213,9 +289,13 @@ async function buildSnapshot({ log = console.log } = {}) {
   if (!udisePool) throw new Error('UDISE_DB_* is not configured');
   const t0 = Date.now();
   const info = { years: {} };
-  const out = { cube: [], school: [], transition: [], flow: [], geo: [], schoolInfo: [] };
+  const out = { cube: [], school: [], transition: [], flow: [], geo: [], schoolInfo: [], marks: [] };
 
   const src = await udisePool.connect();
+  // A dropped connection to the staging server emits 'error' on the client;
+  // without a listener that would crash the whole API process.
+  let srcErr = null;
+  src.on('error', (e) => { srcErr = e; log(`[SI] staging connection error: ${e.message}`); });
   try {
     await prepareSession(src);
     // names
@@ -225,6 +305,8 @@ async function buildSnapshot({ log = console.log } = {}) {
       UNION ALL
       SELECT 'block', block_cd, district_cd, block_name FROM udise_blocks WHERE state_cd = '22'`);
     out.geo = geo.rows;
+    const blockDistrict = Object.fromEntries(geo.rows.filter((g) => g.level === 'block').map((g) => [g.code, g.parent]));
+    const distOf = (blk) => (blk ? blockDistrict[blk] || blk.slice(0, 4) : null);
 
     const schools = await src.query(`
       SELECT DISTINCT ON (udise_code) udise_code, school_name, school_management AS management,
@@ -239,13 +321,13 @@ async function buildSnapshot({ log = console.log } = {}) {
       const cube = await src.query(yearSql(y, 'cube'));
       for (const row of cube.rows) {
         out.cube.push({
-          year: y.key, district_cd: row.blk.slice(0, 4), block_cd: row.blk, class: row.cls, gender: row.g,
+          year: y.key, district_cd: distOf(row.blk), block_cd: row.blk, class: row.cls, gender: row.g,
           category: row.cat, status: row.st, ...pick(row),
         });
       }
       const sch = await src.query(yearSql(y, 'school'));
       for (const row of sch.rows) {
-        out.school.push({ year: y.key, udise_code: row.sch, district_cd: row.blk.slice(0, 4), block_cd: row.blk, ...pick(row) });
+        out.school.push({ year: y.key, udise_code: row.sch, district_cd: distOf(row.blk), block_cd: row.blk, ...pick(row) });
       }
       const other = await src.query(
         `SELECT year_id, count(*)::int AS n FROM public.${y.table} WHERE year_id <> $1 GROUP BY 1 ORDER BY 1`,
@@ -259,13 +341,18 @@ async function buildSnapshot({ log = console.log } = {}) {
     const tr = await src.query(TRANSITION_SQL);
     const flows = new Map();
     for (const row of tr.rows) {
+      const fd = distOf(row.fblk);
+      const td = distOf(row.tblk);
+      // the SQL compared code prefixes; re-check district moves with the real districts
+      let { move } = row;
+      if (move === 'same_district' || move === 'other_district') move = fd === td ? 'same_district' : 'other_district';
       out.transition.push({
-        from_block: row.fblk, from_class: row.fcls, from_status: row.fst,
-        to_block: row.tblk, to_class: row.tcls, gender: row.g, category: row.cat,
-        outcome: row.outcome, move: row.move, n: row.n,
+        from_block: row.fblk, from_district: fd, from_class: row.fcls, from_status: row.fst,
+        to_block: row.tblk, to_district: td, to_class: row.tcls, gender: row.g, category: row.cat,
+        outcome: row.outcome, move, n: row.n,
       });
-      if (row.fblk && row.tblk) {
-        const k = `${row.fblk.slice(0, 4)}>${row.tblk.slice(0, 4)}`;
+      if (fd && td && move !== 'na') {
+        const k = `${fd}>${td}`;
         flows.set(k, (flows.get(k) || 0) + row.n);
       }
     }
@@ -275,33 +362,56 @@ async function buildSnapshot({ log = console.log } = {}) {
     }
     info.transitionMs = Date.now() - t;
     log(`[SI] transitions: ${tr.rowCount} grouped rows in ${Date.now() - t} ms`);
+
+    const tm = Date.now();
+    const mk = await src.query(MARKS_SQL);
+    for (const row of mk.rows) {
+      out.marks.push({
+        from_block: row.fblk, from_district: distOf(row.fblk), from_class: row.fcls, gender: row.g, category: row.cat,
+        aband: row.aband, bband: row.bband, outcome: row.outcome,
+        ...Object.fromEntries(MARKS_COLS.map((c) => [c, Number(row[c]) || 0])),
+      });
+    }
+    info.marksMs = Date.now() - tm;
+    log(`[SI] marks progress: ${mk.rowCount} grouped rows in ${Date.now() - tm} ms`);
+  } catch (e) {
+    srcErr = srcErr || e;
+    throw e;
   } finally {
-    src.release();
+    // a broken connection is closed instead of going back to the pool
+    src.release(srcErr || undefined);
   }
 
   // Replace the local snapshot in one transaction so readers never see half of it.
   const client = await pool.connect();
+  let clientErr = null;
+  client.on('error', (e) => { clientErr = e; log(`[SI] local DB connection error: ${e.message}`); });
   try {
     await client.query('BEGIN');
+    await client.query('DROP TABLE IF EXISTS sd_si_cube, sd_si_school, sd_si_transition, sd_si_flow, sd_si_geo, sd_si_school_info, sd_si_marks');
     await ensureLocalTables(client);
-    await client.query('TRUNCATE sd_si_cube, sd_si_school, sd_si_transition, sd_si_flow, sd_si_geo, sd_si_school_info');
     await insertRows(client, 'sd_si_cube', out.cube);
     await insertRows(client, 'sd_si_school', out.school);
     await insertRows(client, 'sd_si_transition', out.transition);
     await insertRows(client, 'sd_si_flow', out.flow);
     await insertRows(client, 'sd_si_geo', out.geo);
     await insertRows(client, 'sd_si_school_info', out.schoolInfo);
+    await insertRows(client, 'sd_si_marks', out.marks);
     await client.query('COMMIT');
   } catch (e) {
-    await client.query('ROLLBACK');
+    clientErr = clientErr || e;
+    await client.query('ROLLBACK').catch(() => {});
     throw e;
   } finally {
-    client.release();
+    client.release(clientErr || undefined);
   }
 
   info.rows = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length]));
   info.durationMs = Date.now() - t0;
+  info.schemaVersion = SCHEMA_VERSION;
   return info;
 }
 
-module.exports = { buildSnapshot, ensureLocalTables, prepareSession, YEARS, METRIC_COLS, yearSql, TRANSITION_SQL };
+module.exports = {
+  buildSnapshot, ensureLocalTables, prepareSession, YEARS, METRIC_COLS, SCHEMA_VERSION, yearSql, TRANSITION_SQL, MARKS_SQL,
+};

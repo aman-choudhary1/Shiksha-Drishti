@@ -4,7 +4,7 @@
  */
 const pool = require('../config/db');
 const { udiseConfigured } = require('../config/udiseDb');
-const { buildSnapshot, ensureLocalTables, YEARS } = require('./studentInsights.build');
+const { buildSnapshot, ensureLocalTables, YEARS, SCHEMA_VERSION } = require('./studentInsights.build');
 
 const YEAR_KEYS = YEARS.map((y) => y.key);
 const cache = new Map(); // key -> value, cleared on every new snapshot
@@ -51,11 +51,13 @@ const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
 const num = (v) => Number(v) || 0;
 
 // ── Filters ───────────────────────────────────────────────────────────────
-// district = 4-digit UDISE district code, block = 6-digit block code
+// district = 4-digit UDISE district code, block = 6-digit block code. A
+// block's district is not its code prefix in the newer districts, so with a
+// block the filter uses the block alone.
 function scope({ district, block }) {
   const d = /^\d{4}$/.test(district || '') ? district : null;
   const b = /^\d{6}$/.test(block || '') ? block : null;
-  return { district: b ? b.slice(0, 4) : d, block: b };
+  return { district: b ? null : d, block: b, view: b ? 'block' : d ? 'district' : 'state' };
 }
 
 function where(alias, s, params, { districtCol = 'district_cd', blockCol = 'block_cd' } = {}) {
@@ -69,7 +71,8 @@ function where(alias, s, params, { districtCol = 'district_cd', blockCol = 'bloc
 async function latestMeta() {
   await ensureLocalTables();
   const r = await pool.query(`SELECT * FROM sd_si_meta ORDER BY id DESC LIMIT 5`);
-  const done = r.rows.find((m) => m.status === 'done') || null;
+  // a snapshot built by an older version of the builder lacks newer tables
+  const done = r.rows.find((m) => m.status === 'done' && Number(m.info?.schemaVersion) === SCHEMA_VERSION) || null;
   return { last: r.rows[0] || null, lastDone: done };
 }
 
@@ -93,6 +96,7 @@ function startBuild(reason = 'manual') {
   building = (async () => {
     await ensureLocalTables();
     const lock = await pool.connect();
+    lock.on('error', (e) => console.warn('[SI] lock connection error:', e.message));
     let metaId = null;
     try {
       // one build at a time, even with several app processes
@@ -380,15 +384,22 @@ async function yearReport(query) {
   const s = scope(query);
   return cached(`year:${year}:${s.district}:${s.block}`, async () => {
     const names = await geoNames();
-    const [kpis, classes, category, statuses, geo, schools] = await Promise.all([
+    const [kpis, classes, category, statuses, geo, schools, marksAll, marksClass] = await Promise.all([
       yearKpis(year, s),
       classTable(year, s),
       dimTable(year, s, 'category', CATEGORY),
       statusTable(year, s),
       s.block ? Promise.resolve([]) : geoTable(year, s, names),
       schoolStats(year, s),
+      marksByDim(year, s, "'all'"),
+      marksByDim(year, s, 'class'),
     ]);
+    const marks = {
+      examYear: EXAM_YEAR[year], ...marksAll.all,
+      classes: CLASS_ORDER.filter((c) => marksClass[c]?.withMarks).map((c) => ({ class: c, label: classLabel(c), avg: marksClass[c].avg, below33Pct: marksClass[c].below33Pct, above75Pct: marksClass[c].above75Pct })),
+    };
     return {
+      marks,
       year, scope: scopeInfo(s, names), kpis, classes, levels: levelsFrom(classes), category,
       statuses, geo, geoLevel: s.district ? 'block' : 'district', schools,
     };
@@ -396,8 +407,9 @@ async function yearReport(query) {
 }
 
 function scopeInfo(s, names) {
+  const district = s.district || (s.block ? names.blocks[s.block]?.district : null) || null;
   return {
-    district: s.district, districtName: s.district ? names.districts[s.district] || s.district : null,
+    district, districtName: district ? names.districts[district] || district : null,
     block: s.block, blockName: s.block ? names.blocks[s.block]?.name || s.block : null,
   };
 }
@@ -415,20 +427,20 @@ async function compareReport(query) {
 
     // what happened to every student active in 2025-26 (matched by PEN)
     const fp = [];
-    const fromWhere = where('', s, fp, { districtCol: 'left(from_block, 4)', blockCol: 'from_block' });
+    const fromWhere = where('', s, fp, { districtCol: 'from_district', blockCol: 'from_block' });
     const from = await pool.query(
-      `SELECT from_block, from_class, gender, category, outcome, move, sum(n)::bigint AS n
+      `SELECT from_block, from_district, from_class, gender, category, outcome, move, sum(n)::bigint AS n
        FROM sd_si_transition WHERE from_block IS NOT NULL AND from_status = '1'${fromWhere}
-       GROUP BY 1, 2, 3, 4, 5, 6`,
+       GROUP BY 1, 2, 3, 4, 5, 6, 7`,
       fp,
     );
     // where every 2026-27 student came from
     const tp = [];
-    const toWhere = where('', s, tp, { districtCol: 'left(to_block, 4)', blockCol: 'to_block' });
+    const toWhere = where('', s, tp, { districtCol: 'to_district', blockCol: 'to_block' });
     const to = await pool.query(
-      `SELECT to_block, to_class, gender, outcome, move, sum(n)::bigint AS n
+      `SELECT to_block, to_district, to_class, gender, outcome, move, sum(n)::bigint AS n
        FROM sd_si_transition WHERE to_block IS NOT NULL AND outcome NOT IN ('pending', 'not_found')${toWhere}
-       GROUP BY 1, 2, 3, 4, 5`,
+       GROUP BY 1, 2, 3, 4, 5, 6`,
       tp,
     );
 
@@ -503,20 +515,20 @@ async function compareReport(query) {
       for (const [yr, key] of [[y1, 'y1'], [y2, 'y2']]) {
         const p = [yr];
         const r = await pool.query(
-          `SELECT left(block_cd, ${unitLen}) AS code, sum(active)::bigint AS active
+          `SELECT ${unitLen === 6 ? 'block_cd' : 'district_cd'} AS code, sum(active)::bigint AS active
            FROM sd_si_cube WHERE year = $1${where('', s, p)} GROUP BY 1`,
           p,
         );
         for (const row of r.rows) unit(row.code)[key] = num(row.active);
       }
       for (const r of fromRows) {
-        const u = unit((r.from_block || '').slice(0, unitLen));
+        const u = unit(unitLen === 6 ? r.from_block : r.from_district);
         u.cohort += r.n;
         if (u[r.outcome] !== undefined) u[r.outcome] += r.n;
         if (crosses(r.move)) u.movedOut += r.n;
       }
       for (const r of toRows) {
-        const u = unit((r.to_block || '').slice(0, unitLen));
+        const u = unit(unitLen === 6 ? r.to_block : r.to_district);
         if (r.outcome === 'new') u.fresh += r.n;
         else if (crosses(r.move)) u.movedIn += r.n;
       }
@@ -604,6 +616,252 @@ async function compareReport(query) {
   });
 }
 
+// ── Marks report ───────────────────────────────────────────────────────────
+// examMarksPY is the previous year's result, so the 2025-26 register holds the
+// 2024-25 exam marks and the 2026-27 register holds the 2025-26 exam marks.
+const EXAM_YEAR = { [YEAR_KEYS[0]]: '2024-25', [YEAR_KEYS[1]]: '2025-26' };
+const BANDS = [
+  { key: 1, label: 'Below 33%', short: '<33', color: '#e11d48' },
+  { key: 2, label: '33-45%', short: '33-45', color: '#f97316' },
+  { key: 3, label: '45-60%', short: '45-60', color: '#f59e0b' },
+  { key: 4, label: '60-75%', short: '60-75', color: '#0ea5e9' },
+  { key: 5, label: '75-90%', short: '75-90', color: '#4f46e5' },
+  { key: 6, label: '90% and above', short: '90+', color: '#059669' },
+];
+const avg = (sum, cnt) => (num(cnt) > 0 ? Math.round((num(sum) / num(cnt)) * 10) / 10 : 0);
+
+const MARKS_CUBE_SQL = `
+  sum(active)::bigint AS active,
+  sum(marks_cnt) FILTER (WHERE status = '1')::bigint AS cnt,
+  sum(marks_sum) FILTER (WHERE status = '1')::bigint AS sum,
+  ${[1, 2, 3, 4, 5, 6].map((b) => `sum(mb${b}) FILTER (WHERE status = '1')::bigint AS b${b}`).join(',\n  ')},
+  sum(m999) FILTER (WHERE status = '1')::bigint AS m999,
+  sum(mzero) FILTER (WHERE status = '1')::bigint AS mzero,
+  sum(mblank) FILTER (WHERE status = '1')::bigint AS mblank`;
+
+function shapeMarksYear(r) {
+  const cnt = num(r.cnt);
+  const bands = BANDS.map((b) => ({ ...b, n: num(r[`b${b.key}`]), pct: pct(num(r[`b${b.key}`]), cnt) }));
+  const active = num(r.active);
+  const newAdm = num(r.m999);
+  const zero = num(r.mzero);
+  const blank = num(r.mblank);
+  const other = Math.max(0, active - cnt - newAdm - zero - blank);
+  return {
+    // how every active student's examMarksPY was treated; only "valid" is analysed
+    quality: [
+      { key: 'valid', label: 'Valid marks (above 0, up to 100)', n: cnt, pct: pct(cnt, active) },
+      { key: 'new', label: '999 · new admission, no exam last year', n: newAdm, pct: pct(newAdm, active) },
+      { key: 'zero', label: '0 · marks not entered', n: zero, pct: pct(zero, active) },
+      { key: 'blank', label: 'Blank / null', n: blank, pct: pct(blank, active) },
+      { key: 'other', label: 'Other invalid (above 100)', n: other, pct: pct(other, active) },
+    ],
+    active,
+    withMarks: cnt,
+    coveragePct: pct(cnt, num(r.active)),
+    avg: avg(r.sum, cnt),
+    bands,
+    below33: bands[0].n,
+    below33Pct: bands[0].pct,
+    above75Pct: Math.round((bands[4].pct + bands[5].pct) * 10) / 10,
+    above90Pct: bands[5].pct,
+  };
+}
+
+async function marksByDim(year, s, dim) {
+  const params = [year];
+  const r = await pool.query(
+    `SELECT ${dim} AS k, ${MARKS_CUBE_SQL} FROM sd_si_cube WHERE year = $1${where('', s, params)} GROUP BY 1`,
+    params,
+  );
+  return Object.fromEntries(r.rows.map((row) => [row.k, shapeMarksYear(row)]));
+}
+
+const PROGRESS_SQL = `
+  sum(n)::bigint AS n,
+  sum(both_cnt)::bigint AS both_cnt, sum(delta_sum) AS delta_sum,
+  sum(improved)::bigint AS improved, sum(declined)::bigint AS declined,
+  sum(big_gain)::bigint AS big_gain, sum(big_drop)::bigint AS big_drop,
+  sum(a_cnt)::bigint AS a_cnt, sum(a_sum) AS a_sum, sum(b_cnt)::bigint AS b_cnt, sum(b_sum) AS b_sum`;
+
+function shapeProgress(r) {
+  const both = num(r.both_cnt);
+  const improved = num(r.improved);
+  const declined = num(r.declined);
+  return {
+    students: num(r.n),
+    compared: both,
+    avgChange: both ? Math.round((num(r.delta_sum) / both) * 10) / 10 : 0,
+    improved, improvedPct: pct(improved, both),
+    declined, declinedPct: pct(declined, both),
+    steady: both - improved - declined, steadyPct: pct(both - improved - declined, both),
+    bigGain: num(r.big_gain), bigGainPct: pct(num(r.big_gain), both),
+    bigDrop: num(r.big_drop), bigDropPct: pct(num(r.big_drop), both),
+    avgBefore: avg(r.a_sum, r.a_cnt),
+    avgAfter: avg(r.b_sum, r.b_cnt),
+  };
+}
+
+async function marksReport(query) {
+  const s = scope(query);
+  const [y1, y2] = YEAR_KEYS;
+  return cached(`marks:${s.district}:${s.block}`, async () => {
+    const names = await geoNames();
+    const mp = [];
+    const mWhere = where('', s, mp, { districtCol: 'from_district', blockCol: 'from_block' });
+    const q = (sql) => pool.query(sql, mp);
+
+    const [t1, t2, cls1, cls2, gen1, gen2, cat1, cat2, prog, progClass, progGender, progCat, matrix, outcomeRows] = await Promise.all([
+      marksByDim(y1, s, "'all'"), marksByDim(y2, s, "'all'"),
+      marksByDim(y1, s, 'class'), marksByDim(y2, s, 'class'),
+      marksByDim(y1, s, 'gender'), marksByDim(y2, s, 'gender'),
+      marksByDim(y1, s, 'category'), marksByDim(y2, s, 'category'),
+      q(`SELECT ${PROGRESS_SQL} FROM sd_si_marks WHERE TRUE${mWhere}`),
+      q(`SELECT from_class AS k, ${PROGRESS_SQL} FROM sd_si_marks WHERE TRUE${mWhere} GROUP BY 1`),
+      q(`SELECT gender AS k, ${PROGRESS_SQL} FROM sd_si_marks WHERE TRUE${mWhere} GROUP BY 1`),
+      q(`SELECT category AS k, ${PROGRESS_SQL} FROM sd_si_marks WHERE TRUE${mWhere} GROUP BY 1`),
+      q(`SELECT aband, bband, sum(n)::bigint AS n FROM sd_si_marks WHERE aband > 0 AND bband > 0${mWhere} GROUP BY 1, 2`),
+      q(`SELECT aband, outcome, sum(n)::bigint AS n FROM sd_si_marks WHERE aband > 0${mWhere} GROUP BY 1, 2`),
+    ]);
+
+    const years = {
+      [y1]: { register: y1, examYear: EXAM_YEAR[y1], ...t1.all },
+      [y2]: { register: y2, examYear: EXAM_YEAR[y2], ...t2.all },
+    };
+    const progress = shapeProgress(prog.rows[0] || {});
+
+    // by current class (marks are from the class below, or the same class for repeaters)
+    const classes = CLASS_ORDER.filter((c) => c !== '13' && (cls1[c]?.withMarks || cls2[c]?.withMarks)).map((c) => {
+      const p = progClass.rows.find((r) => r.k === c);
+      return {
+        class: c, label: classLabel(c),
+        avg1: cls1[c]?.avg || 0, avg2: cls2[c]?.avg || 0,
+        below33Pct1: cls1[c]?.below33Pct || 0, below33Pct2: cls2[c]?.below33Pct || 0,
+        above75Pct2: cls2[c]?.above75Pct || 0,
+        withMarks2: cls2[c]?.withMarks || 0,
+        bands2: cls2[c]?.bands || [],
+        progress: p ? shapeProgress(p) : null,
+      };
+    });
+
+    const equity = (m1, m2, rows, labels) => Object.keys(labels)
+      .filter((k) => k !== '0' && (m1[k]?.withMarks || m2[k]?.withMarks))
+      .map((k) => {
+        const p = rows.find((r) => r.k === k);
+        return {
+          key: k, label: labels[k],
+          avg1: m1[k]?.avg || 0, avg2: m2[k]?.avg || 0,
+          below33Pct2: m2[k]?.below33Pct || 0, above75Pct2: m2[k]?.above75Pct || 0,
+          withMarks2: m2[k]?.withMarks || 0,
+          progress: p ? shapeProgress(p) : null,
+        };
+      })
+      .filter((x) => x.withMarks2 > 50);
+
+    // band in 2024-25 -> band in 2025-26 (same students)
+    const mtx = BANDS.map((from) => {
+      const row = matrix.rows.filter((r) => Number(r.aband) === from.key);
+      const total = row.reduce((a, r) => a + num(r.n), 0);
+      return {
+        from: from.label, fromKey: from.key, total,
+        cells: BANDS.map((to) => {
+          const n = num(row.find((r) => Number(r.bband) === to.key)?.n);
+          return { to: to.label, toKey: to.key, n, pct: pct(n, total) };
+        }),
+      };
+    });
+
+    // what happened next year, by 2024-25 marks band
+    const outcomesByBand = BANDS.map((b) => {
+      const rows = outcomeRows.rows.filter((r) => Number(r.aband) === b.key);
+      const n = rows.reduce((a, r) => a + num(r.n), 0);
+      const get = (o) => num(rows.find((r) => r.outcome === o)?.n);
+      return {
+        band: b.label, key: b.key, color: b.color, n,
+        promotedPct: pct(get('promoted'), n), repeatedPct: pct(get('repeated'), n),
+        completedPct: pct(get('completed'), n), pendingPct: pct(get('pending'), n),
+        notFoundPct: pct(get('not_found'), n), notFound: get('not_found'), repeated: get('repeated'),
+      };
+    });
+    const low = mtx[0];
+    const lowCrossed = low.cells.filter((c) => c.toKey >= 2).reduce((a, c) => a + c.n, 0);
+
+    // districts or blocks
+    const unitLen = s.district ? 6 : 4;
+    const unitName = (code) => (unitLen === 6 ? names.blocks[code]?.name || code : names.districts[code] || code);
+    let geo = [];
+    if (!s.block) {
+      const [g1, g2] = await Promise.all([y1, y2].map((yr) => {
+        const p = [yr];
+        return pool.query(
+          `SELECT ${unitLen === 6 ? 'block_cd' : 'district_cd'} AS k, ${MARKS_CUBE_SQL} FROM sd_si_cube WHERE year = $1${where('', s, p)} GROUP BY 1`, p,
+        );
+      }));
+      const gp = await q(`SELECT ${unitLen === 6 ? 'from_block' : 'from_district'} AS k, ${PROGRESS_SQL} FROM sd_si_marks WHERE TRUE${mWhere} GROUP BY 1`);
+      const m1 = Object.fromEntries(g1.rows.map((r) => [r.k, shapeMarksYear(r)]));
+      const m2 = Object.fromEntries(g2.rows.map((r) => [r.k, shapeMarksYear(r)]));
+      const pr = Object.fromEntries(gp.rows.map((r) => [r.k, shapeProgress(r)]));
+      geo = [...new Set([...Object.keys(m1), ...Object.keys(m2)])]
+        .filter((k) => (m2[k]?.withMarks || 0) > 0 || (m1[k]?.withMarks || 0) > 0)
+        .map((k) => ({
+          code: k, name: unitName(k),
+          avg1: m1[k]?.avg || 0, avg2: m2[k]?.avg || 0,
+          change: Math.round(((m2[k]?.avg || 0) - (m1[k]?.avg || 0)) * 10) / 10,
+          below33Pct2: m2[k]?.below33Pct || 0, above75Pct2: m2[k]?.above75Pct || 0,
+          below33_2: m2[k]?.below33 || 0, withMarks2: m2[k]?.withMarks || 0,
+          improvedPct: pr[k]?.improvedPct || 0, declinedPct: pr[k]?.declinedPct || 0, avgChange: pr[k]?.avgChange || 0,
+        }))
+        .sort((a, b) => b.avg2 - a.avg2);
+    }
+
+    // schools: average marks in both exam years (30+ students with marks in each)
+    const sp = [y1, y2];
+    const sr = await pool.query(
+      `SELECT a.udise_code, a.block_cd, a.marks_cnt AS c1, a.marks_sum AS s1, b.marks_cnt AS c2, b.marks_sum AS s2,
+              i.school_name, i.management
+       FROM (SELECT * FROM sd_si_school WHERE year = $1) a
+       JOIN (SELECT * FROM sd_si_school WHERE year = $2) b ON a.udise_code = b.udise_code
+       LEFT JOIN sd_si_school_info i ON i.udise_code = a.udise_code
+       WHERE a.marks_cnt >= 30 AND b.marks_cnt >= 30${where('a.', s, sp)}`,
+      sp,
+    );
+    const sch = sr.rows.map((x) => {
+      const a1 = avg(x.s1, x.c1);
+      const a2 = avg(x.s2, x.c2);
+      return {
+        udise: x.udise_code, name: x.school_name || x.udise_code, management: mgmtLabel(x.management),
+        block: names.blocks[x.block_cd]?.name || x.block_cd, students: num(x.c2), avg1: a1, avg2: a2,
+        change: Math.round((a2 - a1) * 10) / 10,
+      };
+    });
+    const schoolBands = [
+      { label: 'Below 40', max: 40 }, { label: '40-50', max: 50 }, { label: '50-60', max: 60 },
+      { label: '60-70', max: 70 }, { label: '70-80', max: 80 }, { label: '80+', max: Infinity },
+    ].map((b) => ({ ...b, schools: 0 }));
+    for (const x of sch) schoolBands.find((b) => x.avg2 < b.max).schools += 1;
+    const schools = {
+      compared: sch.length,
+      below40: sch.filter((x) => x.avg2 < 40).length,
+      improved5: sch.filter((x) => x.change >= 5).length,
+      declined5: sch.filter((x) => x.change <= -5).length,
+      bands: schoolBands.map(({ max, ...b }) => b),
+      topImproved: [...sch].sort((a, b) => b.change - a.change).slice(0, 15),
+      topDeclined: [...sch].sort((a, b) => a.change - b.change).slice(0, 15),
+      lowest: [...sch].sort((a, b) => a.avg2 - b.avg2).slice(0, 15),
+    };
+
+    return {
+      registers: [y1, y2], examYears: [EXAM_YEAR[y1], EXAM_YEAR[y2]], scope: scopeInfo(s, names),
+      years, progress, classes, bands: BANDS,
+      byGender: equity(gen1, gen2, progGender.rows, { 1: 'Boys', 2: 'Girls' }),
+      byCategory: equity(cat1, cat2, progCat.rows, CATEGORY),
+      matrix: mtx, outcomesByBand,
+      lowPerformers: { n: low.total, crossed: lowCrossed, crossedPct: pct(lowCrossed, low.total), stayed: low.cells[0].n, stayedPct: low.cells[0].pct },
+      geo, geoLevel: s.district ? 'block' : 'district', schools,
+    };
+  });
+}
+
 async function filters() {
   return cached('filters', async () => {
     const names = await geoNames();
@@ -620,4 +878,4 @@ async function filters() {
   });
 }
 
-module.exports = { getStatus, startBuild, startScheduler, yearReport, compareReport, filters };
+module.exports = { getStatus, startBuild, startScheduler, yearReport, compareReport, marksReport, filters };

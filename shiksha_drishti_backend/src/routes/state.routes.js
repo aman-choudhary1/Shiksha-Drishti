@@ -50,6 +50,11 @@ router.get('/student-insights/compare', asyncHandler(async (req, res) => {
   if (!data) return res.status(409).json({ error: 'Snapshot not built yet', status: await studentInsights.getStatus() });
   return res.json(data);
 }));
+router.get('/student-insights/marks', asyncHandler(async (req, res) => {
+  const data = await studentInsights.marksReport(req.query);
+  if (!data) return res.status(409).json({ error: 'Snapshot not built yet', status: await studentInsights.getStatus() });
+  return res.json(data);
+}));
 router.post('/student-insights/refresh', asyncHandler(async (req, res) => {
   studentInsights.startBuild(`manual:${req.user?.user_id || ''}`).catch(() => {});
   res.status(202).json(await studentInsights.getStatus());

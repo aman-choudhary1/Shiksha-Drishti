@@ -63,3 +63,23 @@
   .si-meter-row { grid-template-columns: minmax(0, 1fr) 54px; }
   .si-meter-row .sdx-meter { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Marks band movement matrix */
+.si-matrix-wrap { overflow-x: auto; }
+.si-matrix { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 0.8rem; }
+.si-matrix th { font-size: 0.7rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; white-space: nowrap; text-align: center; }
+.si-matrix tbody th { text-align: left; color: #0f172a; text-transform: none; font-size: 0.8rem; }
+.si-matrix th i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+.si-matrix td { text-align: center; font-weight: 800; padding: 11px 6px; border-radius: 10px; min-width: 70px; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.si-matrix td.same { outline: 2px solid #312e81; outline-offset: -2px; }
+.si-matrix td.total { background: #f8fafc; color: #334155; font-weight: 700; }
+
+/* Marks data coverage */
+.si-quality { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.si-quality-col { display: flex; flex-direction: column; gap: 12px; }
+.si-quality-head { font-size: 0.8rem; font-weight: 800; color: #0f172a; }
+.si-quality-head span { color: #94a3b8; font-weight: 600; }
+.si-quality .si-meter-row { grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 120px; }
+.si-quality .si-meter-row b { font-size: 0.85rem; white-space: nowrap; }
+.si-quality .si-meter-row b small { color: #94a3b8; font-weight: 700; font-size: 0.7rem; }
+@media (max-width: 1100px) { .si-quality { grid-template-columns: minmax(0, 1fr); } }
