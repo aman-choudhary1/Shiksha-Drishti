@@ -233,14 +233,15 @@ export const REMEDIAL_STOPS = [[0, '#fef9c3'], [0.35, '#fde68a'], [0.7, '#fdba74
 // paints most districts one colour. Quintile classes spread the 33 districts
 // evenly over the palette.
 // The KPI cards' own colour pairs: [color, gradientTo].
-// Red (low) to green (high), each class a [deep, light] pair for the
-// diagonal gradient the map paints on every district.
+// Low to high in the portal's own colours: rose and coral for weak results,
+// the portal gold in the middle, sea-green and the portal teal for strong
+// ones. Each class is a [deep, light] pair for the district gradient.
 const RED_TO_GREEN = [
-  ['#dc2626', '#f87171'], // red
-  ['#ea580c', '#fb923c'], // orange
-  ['#d99a06', '#fcd34d'], // amber
-  ['#65a30d', '#a3e635'], // lime
-  ['#059669', '#34d399'], // green
+  ['#d9485f', '#f28b9b'], // rose
+  ['#e2733a', '#f5a877'], // coral
+  ['#d49a2a', '#f1c96a'], // portal gold
+  ['#3c9f78', '#82cfaa'], // sea green
+  ['#0d7f74', '#4cbfb0'], // portal teal
 ];
 const LOW_TO_HIGH = RED_TO_GREEN;
 
