@@ -1,7 +1,8 @@
 // Chhattisgarh in 3D for the sign-in page: the 33 districts extruded from the
 // district GeoJSON, rising one after another from Raipur outwards, with gold
 // sparks drifting up from inside the state ("every child's learning, at a
-// glance"). Hovering a district lifts it and reports its name.
+// glance"). A slow tour lifts one district after another and names it;
+// pointing at a district takes over from the tour.
 //
 // Cost control: pixel ratio capped, rendering pauses when the tab is hidden
 // or the canvas is off-screen, a single static frame under reduced motion,
@@ -90,11 +91,16 @@ function glowTexture() {
   return t;
 }
 
-export default function CgMap3D({ onHover, onReady, onError }) {
+// Seconds each district stays up during the tour (slower while the person types)
+const TOUR_STEP = 3.2;
+const TOUR_STEP_TYPING = 7;
+const RESUME_AFTER = 2.2;
+
+export default function CgMap3D({ onHover, onReady, onError, paused = false }) {
   const hostRef = useRef(null);
-  // latest callbacks, read by the long-lived effect below
-  const cb = useRef({ onHover, onReady, onError });
-  useEffect(() => { cb.current = { onHover, onReady, onError }; });
+  // latest props, read by the long-lived effect below
+  const cb = useRef({ onHover, onReady, onError, paused });
+  useEffect(() => { cb.current = { onHover, onReady, onError, paused }; });
 
   useEffect(() => {
     const host = hostRef.current;
@@ -117,6 +123,12 @@ export default function CgMap3D({ onHover, onReady, onError }) {
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(renderer.domElement);
+
+    // name tag that follows the active district
+    const label = document.createElement('div');
+    label.className = 'sd-map-label';
+    label.setAttribute('aria-hidden', 'true');
+    host.appendChild(label);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -166,7 +178,32 @@ export default function CgMap3D({ onHover, onReady, onError }) {
     const pointer = new THREE.Vector2(10, 10);
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
     const raycaster = new THREE.Raycaster();
-    let hovered = null;
+    let hovered = null; // under the pointer
+    let touring = null; // current stop of the tour
+    let active = null; // the one lifted and named: hovered first, else touring
+    let tourOrder = [];
+    let tourIdx = 0;
+    let tourAt = 0;
+    let resumeAt = 0;
+    const anchor = new THREE.Vector3();
+
+    function setActive(d) {
+      if (d === active) return;
+      active = d;
+      if (d) label.textContent = d.name;
+      label.classList.toggle('is-on', Boolean(d));
+      cb.current.onHover?.(d ? d.name : null);
+    }
+
+    function placeLabel() {
+      if (!active) return;
+      anchor.set(active.label[0], HEIGHT + active.lift + 0.08, active.label[1]);
+      world.localToWorld(anchor);
+      anchor.project(camera);
+      const x = (anchor.x * 0.5 + 0.5) * host.clientWidth;
+      const y = (-anchor.y * 0.5 + 0.5) * host.clientHeight;
+      label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
 
     const onMove = (e) => {
       const r = renderer.domElement.getBoundingClientRect();
@@ -190,12 +227,30 @@ export default function CgMap3D({ onHover, onReady, onError }) {
       if (d !== hovered) {
         hovered = d;
         renderer.domElement.style.cursor = d ? 'pointer' : '';
-        cb.current.onHover?.(d ? d.name : null);
       }
+      if (reduce) setActive(hovered);
     }
 
     function renderOnce() {
+      if (active) { active.lift = 0.32; active.mat.color.copy(COLORS.hover); }
+      districts.forEach((d) => { if (d !== active) { d.lift = 0; d.mat.color.copy(d.base); } d.group.position.y = d.lift; });
+      world.updateMatrixWorld();
+      placeLabel();
       renderer.render(scene, camera);
+    }
+
+    // the tour: one district at a time; the pointer takes over, then it resumes
+    function stepTour(t, since) {
+      if (reduce || !tourOrder.length || since < RISE + 0.8) return;
+      if (hovered) {
+        resumeAt = t + RESUME_AFTER;
+        touring = null;
+      } else if (t >= resumeAt && t >= tourAt) {
+        touring = tourOrder[tourIdx % tourOrder.length];
+        tourIdx += 1;
+        tourAt = t + (cb.current.paused ? TOUR_STEP_TYPING : TOUR_STEP);
+      }
+      setActive(hovered || touring);
     }
 
     const clock = new THREE.Clock();
@@ -206,16 +261,19 @@ export default function CgMap3D({ onHover, onReady, onError }) {
       const t = clock.elapsedTime;
       const since = t - start;
 
+      pick();
+      stepTour(t, since);
+
       // rise, Raipur first, the edges last
       for (const d of districts) {
         const p = Math.min(1, Math.max(0, (since - d.delay) / 0.7));
         const eased = 1 - (1 - p) ** 3;
-        const lift = d === hovered ? 0.32 : 0;
-        d.lift += (lift - d.lift) * Math.min(1, dt * 9);
+        const lift = d === active ? 0.32 : 0;
+        d.lift += (lift - d.lift) * Math.min(1, dt * 6);
         d.group.scale.y = Math.max(0.001, eased);
         d.group.position.y = d.lift;
-        d.mat.color.lerp(d === hovered ? COLORS.hover : d.base, Math.min(1, dt * 8));
-        d.edgeMat.opacity = eased * 0.55 + (d === hovered ? 0.45 : 0);
+        d.mat.color.lerp(d === active ? COLORS.hover : d.base, Math.min(1, dt * 5));
+        d.edgeMat.opacity = eased * 0.55 + (d === active ? 0.45 : 0);
       }
 
       // gentle idle sway plus pointer tilt
@@ -236,7 +294,8 @@ export default function CgMap3D({ onHover, onReady, onError }) {
         sparks.material.opacity = Math.min(0.95, Math.max(0, (since - RISE * 0.6) / 1.2));
       }
 
-      pick();
+      world.updateMatrixWorld();
+      placeLabel();
       renderer.render(scene, camera);
       raf = requestAnimationFrame(frame);
     }
@@ -247,7 +306,8 @@ export default function CgMap3D({ onHover, onReady, onError }) {
       }
     };
 
-    fetch(`${import.meta.env.BASE_URL}chhattisgarh_districts.json`)
+    // a light copy of chhattisgarh_districts.json (~250 KB instead of 4.6 MB)
+    fetch(`${import.meta.env.BASE_URL}cg_districts_lite.json`)
       .then((r) => r.json())
       .then((geo) => {
         if (disposed) return;
@@ -293,15 +353,32 @@ export default function CgMap3D({ onHover, onReady, onError }) {
           world.add(group);
           disposables.push(geom, mat, sideMat, edgeMat);
 
+          // label anchor: area centroid of the largest ring (ring y is world -z)
+          const big = rings.reduce((a, r) => (r.length > a.length ? r : a), rings[0]);
+          let A = 0, lx = 0, ly = 0;
+          for (let i = 0, j = big.length - 1; i < big.length; j = i++) {
+            const cr = big[j][0] * big[i][1] - big[i][0] * big[j][1];
+            A += cr; lx += (big[j][0] + big[i][0]) * cr; ly += (big[j][1] + big[i][1]) * cr;
+          }
+          const labelPt = A ? [lx / (3 * A), -(ly / (3 * A))] : [c.x, c.z];
+
           const name = displayName(f.properties);
           if (/raipur/i.test(name)) raipur = [c.x, c.z];
-          all.push({ name, mesh, group, mat, edgeMat, base, lift: 0, center: [c.x, c.z], rings });
+          all.push({ name, mesh, group, mat, edgeMat, base, lift: 0, center: [c.x, c.z], label: labelPt, rings });
         });
 
         // rise order: distance from Raipur, the capital
         const maxD = Math.max(...all.map((d) => Math.hypot(d.center[0] - raipur[0], d.center[1] - raipur[1])));
         for (const d of all) d.delay = (Math.hypot(d.center[0] - raipur[0], d.center[1] - raipur[1]) / maxD) * (RISE - 0.7);
         districts.push(...all);
+
+        // tour order: Raipur, then a clockwise sweep around it starting north
+        const angle = (d) => {
+          const a = Math.atan2(d.center[0] - raipur[0], -(d.center[1] - raipur[1]));
+          return a < 0 ? a + Math.PI * 2 : a;
+        };
+        const first = all.find((d) => d.center[0] === raipur[0] && d.center[1] === raipur[1]);
+        tourOrder = [first, ...all.filter((d) => d !== first).sort((a, b) => angle(a) - angle(b))].filter(Boolean);
 
         // gold sparks, scattered inside the districts
         if (!reduce) {
@@ -363,6 +440,7 @@ export default function CgMap3D({ onHover, onReady, onError }) {
       disposables.forEach((d) => d.dispose?.());
       renderer.dispose();
       renderer.domElement.remove();
+      label.remove();
     };
   }, []);
 

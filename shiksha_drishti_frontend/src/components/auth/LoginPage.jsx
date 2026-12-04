@@ -126,6 +126,7 @@ export default function LoginPage() {
             <div className={`sd-map ${mapState === 'ready' ? 'is-ready' : ''}`}>
               <Suspense fallback={null}>
                 <CgMap3D
+                  paused={focus !== null}
                   onHover={setDistrict}
                   onReady={() => setMapState('ready')}
                   onError={() => setMapState('failed')}
@@ -137,7 +138,7 @@ export default function LoginPage() {
           {wide && mapState === 'ready' && (
             <div className="sd-map-caption" aria-hidden="true">
               <strong>{district || 'Chhattisgarh'}</strong>
-              <span>{district ? 'District' : '33 districts and 146 blocks. Point at a district to see its name.'}</span>
+              <span>{district ? 'District of Chhattisgarh' : '33 districts and 146 blocks'}</span>
             </div>
           )}
 

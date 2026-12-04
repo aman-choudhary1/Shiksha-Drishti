@@ -80,6 +80,22 @@
 .sd-map3d { position: absolute; inset: 9% -6% 3% 36%; }
 .sd-map3d canvas { width: 100% !important; height: 100% !important; display: block; outline: none; }
 
+/* Name tag that follows the district being shown (positioned by CgMap3D) */
+.sd-map-label {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  padding: 6px 11px 6px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 0.84rem; font-weight: 700; color: #fff; letter-spacing: -0.005em;
+  background: rgba(4, 31, 33, 0.82); border: 1px solid rgba(227, 169, 58, 0.6);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+  opacity: 0; transition: opacity 420ms ease;
+  margin-top: -14px;
+}
+.sd-map-label::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px;
+  background: linear-gradient(var(--sd-gold), rgba(227, 169, 58, 0));
+}
+.sd-map-label.is-on { opacity: 1; }
+
 .sd-map-caption {
   position: relative; z-index: 2; align-self: end; justify-self: start;
   display: flex; flex-direction: column; gap: 2px;
@@ -240,5 +256,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sd-spin { animation: none; }
-  .sd-map, .sd-submit, .sd-field, .sd-field-label, .sd-demo-chev { transition: none; }
+  .sd-map, .sd-submit, .sd-field, .sd-field-label, .sd-demo-chev, .sd-map-label { transition: none; }
 }
