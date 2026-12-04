@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from
 import {
   Users, UserRound, Accessibility, UserPlus, Repeat, Clock, IdCard, ShieldCheck, RefreshCw,
   GraduationCap, School, MapPin, TrendingUp, TrendingDown, ArrowRight, Layers, BarChart3,
-  Activity, AlertTriangle, ArrowLeftRight, Sparkles, Database, Smartphone, Search,
+  Activity, AlertTriangle, ArrowLeftRight, Sparkles, Database, Smartphone, Search, Info,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer,
@@ -659,21 +659,56 @@ function SchoolList({ rows, color }) {
 /* ─────────────────────────────── Page ─────────────────────────────── */
 /* ───────────────────────────── Marks tab ───────────────────────────── */
 // examMarksPY = the previous year's exam %, so the 2025-26 register gives the
-// 2024-25 exam and the 2026-27 register gives the 2025-26 exam.
-const M1 = '#a78bfa'; // 2024-25 exam
-const M2 = '#4f46e5'; // 2025-26 exam
-const heat = (p) => `rgba(79, 70, 229, ${Math.min(0.85, 0.06 + (p / 100) * 1.1)})`;
+// 2024-25 exam and the 2026-27 register gives the 2025-26 exam. Every block of
+// this tab carries a one-line Hindi "how to read" and the findings say what
+// to do next, so an officer can act without studying the charts.
+const M1 = '#a7b8b5'; // older exam (quiet)
+const M2 = '#0d7f74'; // newer exam (portal teal)
+const UP = '#10b981';
+const SAME = '#b6c4c1';
+const DOWN = '#f97316';
+const heat = (p) => `rgba(13, 127, 116, ${Math.min(0.85, 0.06 + (p / 100) * 1.1)})`;
+// marks ranges in the portal palette, low (rose) to high (teal)
+const BAND_COLORS = { 1: '#d9485f', 2: '#e2733a', 3: '#d49a2a', 4: '#3c9f78', 5: '#0d7f74', 6: '#0b5c55' };
+const bandTick = (v) => (String(v).endsWith('+') ? `${String(v).slice(0, -1)}%+` : `${v}%`);
+
+/* one-line "how to read this" under a chart, in plain Hindi */
+function Help({ children }) {
+  return (
+    <p className="si-help" lang="hi">
+      <Info size={14} aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/* a finding: what the data says, and what to do about it */
+function Finding({ tone = 'info', icon, children, action }) {
+  return (
+    <div className={`si-finding ${tone}`} lang="hi">
+      <span className="si-finding-icon" aria-hidden="true">{icon}</span>
+      <div>
+        <p className="si-finding-text">{children}</p>
+        {action && <p className="si-finding-action"><b>क्या करें:</b> {action}</p>}
+      </div>
+    </div>
+  );
+}
 
 function MarksView({ data, onDrill }) {
   const [E1, E2] = data.examYears;
   const a = data.years[data.registers[0]];
   const b = data.years[data.registers[1]];
   const p = data.progress;
+  const low = data.lowPerformers;
   const [geoSort, setGeoSort] = useState('avg2');
   const [schoolTab, setSchoolTab] = useState('improved');
+  const [showMatrix, setShowMatrix] = useState(false);
   const unit = data.geoLevel === 'block' ? 'Block' : 'District';
+  const unitHi = data.geoLevel === 'block' ? 'ब्लॉक' : 'ज़िले';
 
-  const bandRows = data.bands.map((band, i) => ({
+  const bands = data.bands.map((bd) => ({ ...bd, color: BAND_COLORS[bd.key] || bd.color }));
+  const bandRows = bands.map((band, i) => ({
     label: band.short, name: band.label, color: band.color,
     y1: a.bands[i]?.pct || 0, y2: b.bands[i]?.pct || 0, n2: b.bands[i]?.n || 0,
   }));
@@ -682,6 +717,14 @@ function MarksView({ data, onDrill }) {
     improvedPct: c.progress?.improvedPct || 0, declinedPct: c.progress?.declinedPct || 0,
     steadyPct: c.progress?.steadyPct || 0, avgChange: c.progress?.avgChange || 0,
   }));
+  // for each marks range of the older exam: share that moved up / stayed / moved down
+  const moveRows = data.matrix.filter((r) => r.total > 0).map((r) => {
+    const up = r.cells.filter((c) => c.toKey > r.fromKey).reduce((s, c) => s + c.n, 0);
+    const same = r.cells.find((c) => c.toKey === r.fromKey)?.n || 0;
+    const down = r.cells.filter((c) => c.toKey < r.fromKey).reduce((s, c) => s + c.n, 0);
+    const pc = (v) => (r.total ? Math.round((v / r.total) * 1000) / 10 : 0);
+    return { band: r.from, total: r.total, up: pc(up), same: pc(same), down: pc(down) };
+  });
   const geo = useMemo(() => {
     const asc = ['below33Pct2', 'declinedPct'].includes(geoSort) ? -1 : 1;
     return [...data.geo].sort((x, y) => asc * ((y[geoSort] || 0) - (x[geoSort] || 0)));
@@ -690,43 +733,85 @@ function MarksView({ data, onDrill }) {
   const schoolRows = { improved: data.schools.topImproved, declined: data.schools.topDeclined, lowest: data.schools.lowest }[schoolTab];
   const avgDelta = Math.round((b.avg - a.avg) * 10) / 10;
 
+  // findings, worked out from the numbers on this page
+  const lowOut = data.outcomesByBand.find((o) => o.key === 1);
+  const highOut = data.outcomesByBand.filter((o) => o.key >= 5);
+  const highN = highOut.reduce((s, o) => s + o.n, 0);
+  const highRepeat = highN ? Math.round((highOut.reduce((s, o) => s + (o.repeatedPct * o.n) / 100, 0) / highN) * 1000) / 10 : 0;
+  const worstClass = [...classRows].filter((c) => c.progress?.compared > 1000).sort((x, y) => y.declinedPct - x.declinedPct)[0];
+  const byAvg = [...data.geo].filter((g) => g.withMarks2 > 100).sort((x, y) => y.avg2 - x.avg2);
+  const best = byAvg[0];
+  const worst = byAvg[byAvg.length - 1];
+
   return (
     <div className="sdx-page">
-      <div className="si-banner">
-        <Sparkles size={18} />
+      <div className="si-intro" lang="hi">
+        <Sparkles size={20} aria-hidden="true" />
         <div>
-          <b>Marks are each student's previous-year exam result (examMarksPY).</b>
-          <div>{data.registers[0]} register → {E1} exam · {data.registers[1]} register → {E2} exam. Students are matched by PEN, so the same child's two results can be compared.</div>
+          <b>यह पेज बताता है कि बच्चों ने परीक्षा में कितने अंक पाए, और क्या वही बच्चे अगले साल आगे बढ़े या पीछे गए।</b>
+          <p>
+            अंक UDISE+ में दर्ज &quot;पिछले साल के अंक&quot; से लिए गए हैं: {E1} और {E2} की परीक्षा। हर बच्चे को उसके PEN नंबर से
+            दोनों साल में मिलाया गया है। नए दाखिले वाले बच्चों के अंक नहीं होते, इसलिए वे इसमें शामिल नहीं हैं।
+          </p>
         </div>
       </div>
 
+      <section className="si-findings" aria-label="Key findings">
+        <h3>मुख्य बातें <span>Key findings</span></h3>
+        <div className="si-findings-grid">
+          <Finding tone="bad" icon={<AlertTriangle size={18} />} action={`इनके लिए उपचारात्मक (remedial) कक्षाएँ चलाएँ। नीचे ${unitHi} की तालिका में देखें कि ऐसे बच्चे सबसे ज़्यादा कहाँ हैं।`}>
+            <b>{fmt(b.below33)} बच्चों</b> के {E2} की परीक्षा में <b>33% से कम</b> अंक आए ({b.below33Pct}%)।
+          </Finding>
+          {low.n > 0 && (
+            <Finding tone="bad" icon={<Repeat size={18} />} action="ये सबसे ज़्यादा मदद वाले बच्चे हैं। स्कूल स्तर पर इनकी सूची बनाकर हर बच्चे पर अलग से ध्यान दें।">
+              <b>{fmt(low.stayed)} बच्चे</b> लगातार <b>दोनों साल 33% से नीचे</b> रहे। पिछले साल 33% से नीचे वाले {fmt(low.n)} बच्चों में से {low.crossedPct}% इस बार 33% पार कर गए।
+            </Finding>
+          )}
+          {lowOut && lowOut.n > 0 && (
+            <Finding tone="warn" icon={<TrendingDown size={18} />} action="कम अंक वाले बच्चों पर साल के बीच में ही ध्यान दें, ताकि उन्हें दोबारा उसी कक्षा में न पढ़ना पड़े।">
+              जिनके 33% से कम अंक थे, उनमें से <b>{lowOut.repeatedPct}%</b> अगले साल <b>उसी कक्षा में रह गए</b>, जबकि 75% से ज़्यादा अंक वालों में सिर्फ़ {highRepeat}%।
+            </Finding>
+          )}
+          {worstClass && (
+            <Finding tone="warn" icon={<GraduationCap size={18} />} action="इस कक्षा की पढ़ाई और मूल्यांकन देखें। नई कक्षा का कठिन पाठ्यक्रम भी इसका कारण हो सकता है।">
+              अभी <b>{worstClass.label}</b> में पढ़ रहे बच्चों में से <b>{worstClass.declinedPct}%</b> के अंक पिछले साल से <b>घटे</b>। यह सबसे ज़्यादा गिरावट वाली कक्षा है।
+            </Finding>
+          )}
+          {best && worst && best !== worst && (
+            <Finding tone="good" icon={<MapPin size={18} />} action={`कमज़ोर ${unitHi} के अधिकारी अच्छे ${unitHi} के तरीकों से सीख सकते हैं।`}>
+              सबसे अच्छा औसत: <b>{title(best.name)} ({best.avg2}%)</b>। सबसे कम औसत: <b>{title(worst.name)} ({worst.avg2}%)</b>।
+            </Finding>
+          )}
+        </div>
+      </section>
+
       <KpiGrid cols={4}>
-        <KpiCard label={`Average Marks ${E2}`} value={`${b.avg}%`} icon={<BarChart3 size={20} />} color="#4f46e5" gradientTo="#818cf8"
-          badge={`${signed(avgDelta)} pts vs ${E1}`} progress={b.avg} sub={`${E1}: ${a.avg}%`} />
-        <KpiCard label="Scored 75% +" value={`${b.above75Pct}%`} icon={<GraduationCap size={20} />} color="#059669" gradientTo="#34d399"
-          badge={`${b.above90Pct}% got 90+`} progress={b.above75Pct} sub={`${E1}: ${a.above75Pct}%`} />
-        <KpiCard label="Below 33%" value={fmt(b.below33)} icon={<AlertTriangle size={20} />} color="#e11d48" gradientTo="#fb7185"
-          badge={`${b.below33Pct}%`} progress={b.below33Pct * 5} sub={`${E1}: ${fmt(a.below33)} (${a.below33Pct}%)`} />
-        <KpiCard label="Students with Marks" value={lakh(b.withMarks)} icon={<Users size={20} />} color="#0284c7" gradientTo="#38bdf8"
-          badge={`${b.coveragePct}%`} progress={b.coveragePct} sub="Of active students in the register" />
-        <KpiCard label="Improved (+3 pts)" value={`${p.improvedPct}%`} icon={<TrendingUp size={20} />} color="#059669" gradientTo="#34d399"
-          badge={lakh(p.improved)} progress={p.improvedPct} sub={`Same students, ${E1} → ${E2}`} />
-        <KpiCard label="Declined (−3 pts)" value={`${p.declinedPct}%`} icon={<TrendingDown size={20} />} color="#ea580c" gradientTo="#fbbf24"
-          badge={lakh(p.declined)} progress={p.declinedPct} sub={`Average change ${signed(p.avgChange)} pts`} />
-        <KpiCard label="Big Jump (+10 pts)" value={fmt(p.bigGain)} icon={<Sparkles size={20} />} color="#7c3aed" gradientTo="#a78bfa"
-          badge={`${p.bigGainPct}%`} progress={p.bigGainPct * 2} sub="Rose by 10 points or more" />
-        <KpiCard label="Big Fall (−10 pts)" value={fmt(p.bigDrop)} icon={<Activity size={20} />} color="#be123c" gradientTo="#fb7185"
-          badge={`${p.bigDropPct}%`} progress={p.bigDropPct * 2} sub="Fell by 10 points or more" />
+        <KpiCard label="Average marks" value={`${b.avg}%`} icon={<BarChart3 size={20} />} color="#0d7f74" gradientTo="#4cbfb0"
+          badge={`${E2} exam`} progress={b.avg} sub={<span lang="hi">पिछले साल ({E1}) {a.avg}% था ({signed(avgDelta)})</span>} />
+        <KpiCard label="Scored 75% or more" value={`${b.above75Pct}%`} icon={<GraduationCap size={20} />} color="#059669" gradientTo="#34d399"
+          badge={`${b.above90Pct}% got 90+`} progress={b.above75Pct} sub={<span lang="hi">पिछले साल {a.above75Pct}% था</span>} />
+        <KpiCard label="Scored below 33%" value={fmt(b.below33)} icon={<AlertTriangle size={20} />} color="#e11d48" gradientTo="#fb7185"
+          badge={`${b.below33Pct}%`} progress={b.below33Pct * 5} sub={<span lang="hi">फेल होने की कगार पर</span>} />
+        <KpiCard label="Marks recorded" value={lakh(b.withMarks)} icon={<Users size={20} />} color="#0284c7" gradientTo="#38bdf8"
+          badge={`${b.coveragePct}%`} progress={b.coveragePct} sub={<span lang="hi">बाकी नए दाखिले हैं या अंक दर्ज नहीं</span>} />
+        <KpiCard label="Marks went up" value={`${p.improvedPct}%`} icon={<TrendingUp size={20} />} color="#059669" gradientTo="#34d399"
+          badge={`${lakh(p.improved)} students`} progress={p.improvedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक ज़्यादा</span>} />
+        <KpiCard label="Marks went down" value={`${p.declinedPct}%`} icon={<TrendingDown size={20} />} color="#ea580c" gradientTo="#fbbf24"
+          badge={`${lakh(p.declined)} students`} progress={p.declinedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक कम</span>} />
+        <KpiCard label="Rose by 10+ marks" value={fmt(p.bigGain)} icon={<Sparkles size={20} />} color="#0d9488" gradientTo="#5eead4"
+          badge={`${p.bigGainPct}%`} progress={p.bigGainPct * 2} sub={<span lang="hi">बहुत अच्छा सुधार</span>} />
+        <KpiCard label="Fell by 10+ marks" value={fmt(p.bigDrop)} icon={<Activity size={20} />} color="#be123c" gradientTo="#fb7185"
+          badge={`${p.bigDropPct}%`} progress={p.bigDropPct * 2} sub={<span lang="hi">बड़ी गिरावट, कारण देखें</span>} />
       </KpiGrid>
 
       <div className="sdx-split">
-        <SectionCard icon={<BarChart3 size={18} />} title="Marks Distribution" subtitle={`Share of students in each marks band, ${E1} vs ${E2}`} color="#4f46e5">
-          <ResponsiveContainer width="100%" height={320}>
+        <SectionCard icon={<BarChart3 size={18} />} title="How many students in each marks range" subtitle={`${E1} exam compared with ${E2} exam`} color="#0d7f74">
+          <ResponsiveContainer width="100%" height={300}>
             <BarChart key={bandRows.length} data={bandRows} margin={{ top: 24, right: 10, left: -6, bottom: 0 }} barCategoryGap="22%">
               <CartesianGrid {...gridProps} />
-              <XAxis dataKey="label" {...axisProps} />
+              <XAxis dataKey="label" {...axisProps} tickFormatter={bandTick} />
               <YAxis {...axisProps} unit="%" />
-              <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
+              <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(13,127,116,0.06)' }} />
               <Bar dataKey="y1" name={`${E1} exam`} fill={M1} radius={[6, 6, 0, 0]} />
               <Bar dataKey="y2" name={`${E2} exam`} radius={[6, 6, 0, 0]}>
                 {bandRows.map((r) => <Cell key={r.label} fill={r.color} />)}
@@ -734,126 +819,140 @@ function MarksView({ data, onDrill }) {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <Legend items={[[`${E1} exam`, M1], [`${E2} exam (band colour)`, M2]]} />
+          <Legend items={[[`${E1} exam`, M1], [`${E2} exam`, M2]]} />
+          <Help>हर खंभा बताता है कि कितने % बच्चों के अंक उस सीमा में आए। दाईं ओर (75–90 और 90+) के खंभे जितने ऊँचे, उतना अच्छा। बाईं ओर (33% से कम) का खंभा जितना छोटा, उतना अच्छा।</Help>
         </SectionCard>
 
-        <SectionCard icon={<TrendingUp size={18} />} title="Same Students, Two Exams" subtitle={`${fmt(p.compared)} students with marks in both years`} color="#059669">
+        <SectionCard icon={<TrendingUp size={18} />} title="Did the same students do better?" subtitle={`${fmt(p.compared)} students had marks in both years`} color="#059669">
           <div className="si-flowbar" style={{ height: 34 }}>
-            <span style={{ flexGrow: p.improved, background: '#10b981' }} title={`Improved: ${p.improvedPct}%`} />
-            <span style={{ flexGrow: p.steady, background: '#cbd5e1' }} title={`Steady: ${p.steadyPct}%`} />
-            <span style={{ flexGrow: p.declined, background: '#f97316' }} title={`Declined: ${p.declinedPct}%`} />
+            <span style={{ flexGrow: p.improved, background: UP }} title={`Went up: ${p.improvedPct}%`} />
+            <span style={{ flexGrow: p.steady, background: SAME }} title={`About the same: ${p.steadyPct}%`} />
+            <span style={{ flexGrow: p.declined, background: DOWN }} title={`Went down: ${p.declinedPct}%`} />
           </div>
           <div className="si-stat-grid" style={{ marginTop: 14 }}>
-            <Stat label="Improved 3+ pts" value={`${p.improvedPct}%`} sub={fmt(p.improved)} color="#059669" />
-            <Stat label="Within ±3 pts" value={`${p.steadyPct}%`} sub={fmt(p.steady)} color="#64748b" />
-            <Stat label="Declined 3+ pts" value={`${p.declinedPct}%`} sub={fmt(p.declined)} color="#ea580c" />
-            <Stat label="Average change" value={`${signed(p.avgChange)} pts`} sub={`${p.avgBefore}% → ${p.avgAfter}%`} color={p.avgChange >= 0 ? '#059669' : '#e11d48'} />
+            <Stat label="Marks went up" value={`${p.improvedPct}%`} sub={`${fmt(p.improved)} students`} color="#059669" />
+            <Stat label="About the same" value={`${p.steadyPct}%`} sub={`${fmt(p.steady)} students`} color="#64748b" />
+            <Stat label="Marks went down" value={`${p.declinedPct}%`} sub={`${fmt(p.declined)} students`} color="#ea580c" />
+            <Stat label="Average change" value={`${signed(p.avgChange)} marks`} sub={`${p.avgBefore}% → ${p.avgAfter}%`} color={p.avgChange >= 0 ? '#059669' : '#e11d48'} />
           </div>
-          <div className="si-note">
-            Of the <b>{fmt(data.lowPerformers.n)}</b> students below 33% in {E1}, <b>{data.lowPerformers.crossedPct}%</b> crossed 33% in {E2};
-            {' '}<b>{data.lowPerformers.stayedPct}%</b> stayed below.
-          </div>
+          <Help>हरा = अंक 3 या ज़्यादा बढ़े। धूसर = लगभग वही रहे (3 अंक तक का फ़र्क)। नारंगी = अंक 3 या ज़्यादा घटे। ध्यान दें: बच्चा अगली कक्षा में गया, इसलिए पेपर और विषय बदले हैं।</Help>
         </SectionCard>
       </div>
 
-      <SectionCard icon={<Database size={18} />} title="Marks Data Coverage" subtitle="How every active student's examMarksPY was treated. Only valid marks are used in the averages and bands." color="#64748b">
-        <div className="si-quality">
-          {[[E1, a], [E2, b]].map(([ey, y]) => (
-            <div key={ey} className="si-quality-col">
-              <div className="si-quality-head">{ey} exam <span>· {fmt(y.active)} active students</span></div>
-              {(y.quality || []).filter((q) => q.key === 'valid' || q.n > 0).map((q) => {
-                const col = { valid: '#059669', new: '#0ea5e9', zero: '#f59e0b', blank: '#94a3b8', other: '#e11d48' }[q.key];
-                return (
-                  <div key={q.key} className="si-meter-row">
-                    <span>{q.label}</span>
-                    <Meter pct={q.pct} color={col} />
-                    <b style={{ color: col }}>{fmt(q.n)}<small> · {q.pct}%</small></b>
-                  </div>
-                );
-              })}
+      <SectionCard
+        icon={<Layers size={18} />}
+        title="Did students move to a higher or lower marks range?"
+        subtitle={`Each row is the students in one marks range in the ${E1} exam`}
+        color="#0d7f74"
+        action={(
+          <button type="button" className="sdx-abtn" onClick={() => setShowMatrix((v) => !v)} aria-expanded={showMatrix}>
+            {showMatrix ? 'Hide detailed table' : 'Show detailed table'}
+          </button>
+        )}
+      >
+        <div className="si-move">
+          {moveRows.map((r) => (
+            <div key={r.band} className="si-move-row">
+              <div className="si-move-label">
+                <b>{r.band}</b>
+                <span>{fmt(r.total)} students</span>
+              </div>
+              <div className="si-move-bar" role="img" aria-label={`${r.band}: ${r.up}% moved up, ${r.same}% stayed, ${r.down}% moved down`}>
+                {r.down > 0 && <span className="down" style={{ flexGrow: r.down }}>{r.down >= 7 ? `${r.down}%` : ''}</span>}
+                {r.same > 0 && <span className="same" style={{ flexGrow: r.same }}>{r.same >= 7 ? `${r.same}%` : ''}</span>}
+                {r.up > 0 && <span className="up" style={{ flexGrow: r.up }}>{r.up >= 7 ? `${r.up}%` : ''}</span>}
+              </div>
             </div>
           ))}
         </div>
-      </SectionCard>
+        <Legend items={[['Moved to a lower range', DOWN], ['Stayed in the same range', SAME], ['Moved to a higher range', UP]]} />
+        <Help>
+          हर पंक्ति {E1} की परीक्षा में एक अंक-सीमा वाले बच्चे हैं। नारंगी = {E2} में नीचे की सीमा में आए, धूसर = उसी सीमा में रहे, हरा = ऊपर की सीमा में गए।
+          {low.n > 0 && <> उदाहरण: {E1} में 33% से कम पाने वाले {fmt(low.n)} बच्चों में से {low.crossedPct}% अगले साल 33% पार कर गए।</>}
+        </Help>
 
-      <SectionCard icon={<Layers size={18} />} title="How Students Moved Between Marks Bands" subtitle={`Each row: students in that band in ${E1}. Cells: where they were in ${E2} (% of the row)`} color="#7c3aed">
-        <div className="si-matrix-wrap">
-          <table className="si-matrix">
-            <thead>
-              <tr>
-                <th>{E1} ↓ / {E2} →</th>
-                {data.bands.map((bd) => <th key={bd.key}><i style={{ background: bd.color }} />{bd.short}</th>)}
-                <th>Students</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.matrix.map((row) => (
-                <tr key={row.fromKey}>
-                  <th><i style={{ background: data.bands[row.fromKey - 1].color }} />{row.from}</th>
-                  {row.cells.map((c) => (
-                    <td key={c.toKey} className={c.toKey === row.fromKey ? 'same' : ''} style={{ background: heat(c.pct), color: c.pct > 45 ? '#fff' : '#1e1b4b' }} title={`${fmt(c.n)} students`}>
-                      {c.pct}%
-                    </td>
-                  ))}
-                  <td className="total">{fmt(row.total)}</td>
+        {showMatrix && (
+          <div className="si-matrix-wrap" style={{ marginTop: 14 }}>
+            <table className="si-matrix">
+              <thead>
+                <tr>
+                  <th>{E1} range ↓ / {E2} range →</th>
+                  {bands.map((bd) => <th key={bd.key}><i style={{ background: bd.color }} />{bandTick(bd.short)}</th>)}
+                  <th>Students</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Legend items={[['Diagonal = stayed in the same band', '#c7d2fe'], ['Right of diagonal = moved up', '#10b981'], ['Left = moved down', '#f97316']]} />
+              </thead>
+              <tbody>
+                {data.matrix.map((row) => (
+                  <tr key={row.fromKey}>
+                    <th><i style={{ background: bands[row.fromKey - 1].color }} />{row.from}</th>
+                    {row.cells.map((c) => (
+                      <td key={c.toKey} className={c.toKey === row.fromKey ? 'same' : ''} style={{ background: heat(c.pct), color: c.pct > 45 ? '#fff' : '#0d1f1e' }} title={`${fmt(c.n)} students`}>
+                        {c.pct}%
+                      </td>
+                    ))}
+                    <td className="total">{fmt(row.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Help>एक पंक्ति पढ़ें: बाईं ओर पिछले साल की सीमा है, और हर खाने में बताया है कि उनमें से कितने % बच्चे इस साल उस सीमा में पहुँचे। मोटी किनारी वाला खाना = उसी सीमा में रहे।</Help>
+          </div>
+        )}
       </SectionCard>
 
       <div className="sdx-split even">
-        <SectionCard icon={<GraduationCap size={18} />} title="Average Marks by Class" subtitle={`By the class the student is in now (marks are from the year before) · line = % below 33 in ${E2}`} color="#4f46e5">
-          <ResponsiveContainer width="100%" height={320}>
+        <SectionCard icon={<GraduationCap size={18} />} title="Average marks in each class" subtitle={`${E1} and ${E2} exams`} color="#0d7f74">
+          <ResponsiveContainer width="100%" height={300}>
             <ComposedChart key={classRows.length} data={classRows} margin={{ top: 10, right: 6, left: -6, bottom: 0 }} barCategoryGap="20%">
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="short" {...axisProps} interval={0} />
               <YAxis {...axisProps} unit="%" domain={[0, 100]} />
-              <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
-              <Bar dataKey="avg1" name={`Avg ${E1}`} fill={M1} radius={[5, 5, 0, 0]} />
-              <Bar dataKey="avg2" name={`Avg ${E2}`} fill={M2} radius={[5, 5, 0, 0]} />
+              <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(13,127,116,0.06)' }} />
+              <Bar dataKey="avg1" name={`Average ${E1}`} fill={M1} radius={[5, 5, 0, 0]} />
+              <Bar dataKey="avg2" name={`Average ${E2}`} fill={M2} radius={[5, 5, 0, 0]} />
               <Line type="monotone" dataKey="below33Pct2" name={`Below 33% (${E2})`} stroke="#e11d48" strokeWidth={2.5} dot={{ r: 3 }} />
             </ComposedChart>
           </ResponsiveContainer>
-          <Legend items={[[`Avg ${E1}`, M1], [`Avg ${E2}`, M2], ['Below 33%', '#e11d48']]} />
+          <Legend items={[[`Average ${E1}`, M1], [`Average ${E2}`, M2], ['Below 33%', '#e11d48']]} />
+          <Help>नीचे लिखी कक्षा वह है जिसमें बच्चा अभी पढ़ रहा है; अंक उसकी पिछली कक्षा के हैं। लाल रेखा बताती है कि उस कक्षा के कितने % बच्चों के 33% से कम अंक थे।</Help>
         </SectionCard>
-        <SectionCard icon={<TrendingUp size={18} />} title="Progress by Class" subtitle="Share of each class that improved, held steady or declined" color="#059669">
-          <ResponsiveContainer width="100%" height={320}>
+        <SectionCard icon={<TrendingUp size={18} />} title="Which classes improved?" subtitle="Share of each class whose marks went up, stayed or went down" color="#059669">
+          <ResponsiveContainer width="100%" height={300}>
             <BarChart key={classRows.length} data={classRows} margin={{ top: 10, right: 6, left: -6, bottom: 0 }} barCategoryGap="20%">
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="short" {...axisProps} interval={0} />
               <YAxis {...axisProps} unit="%" domain={[0, 100]} allowDataOverflow ticks={[0, 25, 50, 75, 100]} />
               <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(16,185,129,0.06)' }} />
-              <Bar dataKey="improvedPct" name="Improved" stackId="p" fill="#10b981" />
-              <Bar dataKey="steadyPct" name="Steady" stackId="p" fill="#cbd5e1" />
-              <Bar dataKey="declinedPct" name="Declined" stackId="p" fill="#f97316" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="improvedPct" name="Went up" stackId="p" fill={UP} />
+              <Bar dataKey="steadyPct" name="About the same" stackId="p" fill={SAME} />
+              <Bar dataKey="declinedPct" name="Went down" stackId="p" fill={DOWN} radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-          <Legend items={[['Improved 3+', '#10b981'], ['Steady', '#cbd5e1'], ['Declined 3+', '#f97316']]} />
+          <Legend items={[['Went up', UP], ['About the same', SAME], ['Went down', DOWN]]} />
+          <Help>जिस कक्षा में हरा हिस्सा बड़ा है, वहाँ ज़्यादातर बच्चों के अंक बढ़े। नारंगी हिस्सा बड़ा हो तो उस कक्षा पर ध्यान दें।</Help>
         </SectionCard>
       </div>
 
       <div className="sdx-split">
-        <SectionCard icon={<AlertTriangle size={18} />} title="Low Marks and What Happened Next" subtitle={`By ${E1} marks band: share of students who repeated a class or were not found in ${data.registers[1]}`} color="#e11d48">
-          <ResponsiveContainer width="100%" height={300}>
+        <SectionCard icon={<AlertTriangle size={18} />} title="Low marks lead to repeating a class" subtitle={`Grouped by ${E1} marks: what happened in ${data.registers[1]}`} color="#e11d48">
+          <ResponsiveContainer width="100%" height={290}>
             <BarChart key={data.outcomesByBand.length} data={data.outcomesByBand} margin={{ top: 22, right: 10, left: -6, bottom: 0 }} barCategoryGap="24%">
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="band" {...axisProps} tickFormatter={(v) => v.replace(' and above', '+')} />
               <YAxis {...axisProps} unit="%" />
               <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(225,29,72,0.05)' }} />
-              <Bar dataKey="repeatedPct" name="Repeated class" fill="#f59e0b" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="repeatedPct" name="Repeated the class" fill="#f59e0b" radius={[6, 6, 0, 0]}>
                 <LabelList dataKey="repeatedPct" position="top" formatter={(v) => `${v}%`} style={{ fontSize: 10.5, fontWeight: 800, fill: '#92400e' }} />
               </Bar>
-              <Bar dataKey="notFoundPct" name="Not found" fill="#e11d48" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="notFoundPct" name="Not found next year" fill="#e11d48" radius={[6, 6, 0, 0]}>
                 <LabelList dataKey="notFoundPct" position="top" formatter={(v) => `${v}%`} style={{ fontSize: 10.5, fontWeight: 800, fill: '#9f1239' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <Legend items={[['Repeated class', '#f59e0b'], ['Not found (possible drop-out)', '#e11d48']]} />
+          <Legend items={[['Repeated the class', '#f59e0b'], ['Not found next year (may have left school)', '#e11d48']]} />
+          <Help>बाईं ओर कम अंक वाले बच्चे हैं। पीला खंभा = कितने % अगले साल उसी कक्षा में रह गए। लाल = कितने % अगले साल रजिस्टर में नहीं मिले। कम अंक, ज़्यादा जोखिम।</Help>
         </SectionCard>
-        <SectionCard icon={<Users size={18} />} title="Girls, Boys & Categories" subtitle={`Average marks ${E1} → ${E2}, and share who improved`} color="#db2777">
+        <SectionCard icon={<Users size={18} />} title="Girls, boys and social groups" subtitle={`Average marks, ${E1} → ${E2}`} color="#db2777">
           <div className="sdx-rows">
             {[...data.byGender, ...data.byCategory].map((r, i) => {
               const col = i < data.byGender.length ? (r.key === '2' ? GIRL : BOY) : CHART_COLORS[(i + 3) % CHART_COLORS.length];
@@ -861,32 +960,33 @@ function MarksView({ data, onDrill }) {
                 <div key={`${i}-${r.key}`} className="sdx-row" style={{ '--c': col }}>
                   <span className="si-swatch" style={{ background: col }} />
                   <div style={{ minWidth: 0 }}>
-                    <div className="sdx-row-name">{r.label} <span className="si-sub" style={{ display: 'inline' }}>· {r.avg1}% → {r.avg2}%</span></div>
-                    <div className="sdx-row-sub">{r.progress?.improvedPct || 0}% improved · {r.below33Pct2}% below 33 · {r.above75Pct2}% scored 75+</div>
+                    <div className="sdx-row-name">{r.label}</div>
+                    <div className="sdx-row-sub">Was {r.avg1}%. {r.progress?.improvedPct || 0}% of students went up, {r.below33Pct2}% below 33%.</div>
                     <Meter pct={r.avg2} color={col} />
                   </div>
-                  <div className="sdx-row-val">{r.avg2}%<small><Delta value={r.avg2 - r.avg1} unit=" pts" small /></small></div>
+                  <div className="sdx-row-val">{r.avg2}%<small><Delta value={r.avg2 - r.avg1} unit=" marks" small /></small></div>
                 </div>
               );
             })}
           </div>
+          <Help>बड़ा अंक = {E2} का औसत। नीचे पिछले साल का औसत, कितने % बच्चों के अंक बढ़े, और कितने % 33% से नीचे रहे।</Help>
         </SectionCard>
       </div>
 
       {geo.length > 0 && (
         <SectionCard
           icon={<MapPin size={18} />}
-          title={`${unit}-wise Marks`}
-          subtitle={`Average marks in both exams and how the same students moved. ${data.geoLevel === 'district' ? 'Click a district for its blocks.' : 'Click a block to focus on it.'}`}
-          color="#4f46e5"
+          title={`${unit}-wise marks`}
+          subtitle={data.geoLevel === 'district' ? 'Click a district to see its blocks' : 'Click a block to see only that block'}
+          color="#0d7f74"
           action={(
-            <select className="sdx-select" value={geoSort} onChange={(e) => setGeoSort(e.target.value)}>
-              <option value="avg2">Sort: highest average</option>
-              <option value="change">Sort: most improved average</option>
-              <option value="improvedPct">Sort: most students improved</option>
-              <option value="above75Pct2">Sort: most 75%+</option>
-              <option value="below33Pct2">Sort: fewest below 33%</option>
-              <option value="declinedPct">Sort: fewest declined</option>
+            <select className="sdx-select" value={geoSort} onChange={(e) => setGeoSort(e.target.value)} aria-label="Sort">
+              <option value="avg2">Highest average first</option>
+              <option value="change">Most improved average first</option>
+              <option value="improvedPct">Most students went up first</option>
+              <option value="above75Pct2">Most 75%+ first</option>
+              <option value="below33Pct2">Fewest below 33% first</option>
+              <option value="declinedPct">Fewest went down first</option>
             </select>
           )}
         >
@@ -894,7 +994,7 @@ function MarksView({ data, onDrill }) {
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
-                  {['#', unit, `Avg ${E1}`, `Avg ${E2}`, 'Change', '75% +', 'Below 33%', 'Improved', 'Declined', 'Students'].map((h) => <TableCell key={h}>{h}</TableCell>)}
+                  {['#', unit, `Average ${E1}`, `Average ${E2}`, 'Change', '75% or more', 'Below 33%', 'Marks went up', 'Marks went down', 'Students'].map((h) => <TableCell key={h}>{h}</TableCell>)}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -903,10 +1003,10 @@ function MarksView({ data, onDrill }) {
                     <TableCell><span className={`sdx-rank ${i < 3 ? `g${i + 1}` : ''}`}>{i + 1}</span></TableCell>
                     <TableCell sx={{ fontWeight: 800, color: '#0f172a', minWidth: 160 }}>{title(g.name)}</TableCell>
                     <TableCell>{g.avg1}%</TableCell>
-                    <TableCell sx={{ minWidth: 130 }}><b>{g.avg2}%</b><Meter pct={(g.avg2 / maxAvg) * 100} color="#4f46e5" /></TableCell>
-                    <TableCell><Delta value={g.change} unit=" pts" small /></TableCell>
+                    <TableCell sx={{ minWidth: 130 }}><b>{g.avg2}%</b><Meter pct={(g.avg2 / maxAvg) * 100} color="#0d7f74" /></TableCell>
+                    <TableCell><Delta value={g.change} unit=" marks" small /></TableCell>
                     <TableCell><Pill color="#059669">{g.above75Pct2}%</Pill></TableCell>
-                    <TableCell><Pill color={g.below33Pct2 > b.below33Pct ? '#e11d48' : '#64748b'}>{g.below33Pct2}%</Pill><div className="si-sub">{fmt(g.below33_2)}</div></TableCell>
+                    <TableCell><Pill color={g.below33Pct2 > b.below33Pct ? '#e11d48' : '#64748b'}>{g.below33Pct2}%</Pill><div className="si-sub">{fmt(g.below33_2)} students</div></TableCell>
                     <TableCell sx={{ color: '#047857', fontWeight: 800 }}>{g.improvedPct}%</TableCell>
                     <TableCell sx={{ color: '#c2410c', fontWeight: 800 }}>{g.declinedPct}%</TableCell>
                     <TableCell>{fmt(g.withMarks2)}</TableCell>
@@ -915,43 +1015,45 @@ function MarksView({ data, onDrill }) {
               </TableBody>
             </Table>
           </TableContainer>
+          <Help>&quot;Below 33%&quot; लाल हो तो वहाँ कमज़ोर बच्चे राज्य के औसत ({b.below33Pct}%) से ज़्यादा हैं। ऊपर के ड्रॉपडाउन से क्रम बदलें।</Help>
         </SectionCard>
       )}
 
       <div className="sdx-split">
-        <SectionCard icon={<School size={18} />} title="Schools by Average Marks" subtitle={`${fmt(data.schools.compared)} schools with 30+ students with marks in both exams · ${E2} average`} color="#f59e0b">
-          <ResponsiveContainer width="100%" height={270}>
+        <SectionCard icon={<School size={18} />} title="Schools by average marks" subtitle={`${fmt(data.schools.compared)} schools with 30 or more students with marks in both years`} color="#f59e0b">
+          <ResponsiveContainer width="100%" height={260}>
             <BarChart key={data.schools.compared} data={data.schools.bands} margin={{ top: 22, right: 10, left: -4, bottom: 0 }}>
               <CartesianGrid {...gridProps} />
               <XAxis dataKey="label" {...axisProps} />
               <YAxis {...axisProps} tickFormatter={fmt} />
               <RTooltip content={<ChartTooltip unit="" />} cursor={{ fill: 'rgba(245,158,11,0.08)' }} />
               <Bar dataKey="schools" name="Schools" radius={[8, 8, 0, 0]} maxBarSize={60}>
-                {data.schools.bands.map((bd, i) => <Cell key={bd.label} fill={['#e11d48', '#f97316', '#f59e0b', '#0ea5e9', '#4f46e5', '#059669'][i]} />)}
+                {data.schools.bands.map((bd, i) => <Cell key={bd.label} fill={['#d9485f', '#e2733a', '#d49a2a', '#3c9f78', '#0d7f74', '#0b5c55'][i]} />)}
                 <LabelList dataKey="schools" position="top" formatter={fmt} style={{ fontSize: 11, fontWeight: 800, fill: '#334155' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
           <div className="si-stat-grid three" style={{ marginTop: 6 }}>
-            <Stat label="Average below 40" value={fmt(data.schools.below40)} color="#e11d48" />
-            <Stat label="Improved 5+ pts" value={fmt(data.schools.improved5)} color="#059669" />
-            <Stat label="Fell 5+ pts" value={fmt(data.schools.declined5)} color="#ea580c" />
+            <Stat label="Average below 40" value={fmt(data.schools.below40)} sub="schools" color="#e11d48" />
+            <Stat label="Average rose 5+" value={fmt(data.schools.improved5)} sub="schools" color="#059669" />
+            <Stat label="Average fell 5+" value={fmt(data.schools.declined5)} sub="schools" color="#ea580c" />
           </div>
+          <Help>हर खंभा बताता है कि कितने स्कूलों का औसत उस सीमा में है। 40 से कम औसत वाले स्कूलों को सबसे पहले सहायता चाहिए।</Help>
         </SectionCard>
         <SectionCard
           icon={<Sparkles size={18} />}
-          title="School Watch-list"
-          subtitle="Average marks, previous exam → latest exam"
-          color="#7c3aed"
+          title="Schools to look at"
+          subtitle="Average marks, last year → this year"
+          color="#0d7f74"
           action={(
             <div className="sdx-seg">
-              {[['improved', 'Most improved', '#059669'], ['declined', 'Most declined', '#ea580c'], ['lowest', 'Lowest', '#e11d48']].map(([k, l, c]) => (
+              {[['improved', 'Most improved', '#059669'], ['declined', 'Biggest fall', '#ea580c'], ['lowest', 'Lowest average', '#e11d48']].map(([k, l, c]) => (
                 <button key={k} type="button" className={schoolTab === k ? 'on' : ''} style={{ '--c': c }} onClick={() => setSchoolTab(k)}>{l}</button>
               ))}
             </div>
           )}
         >
-          <div className="sdx-rows" style={{ maxHeight: 440, overflow: 'auto', paddingRight: 4 }}>
+          <div className="sdx-rows" style={{ maxHeight: 420, overflow: 'auto', paddingRight: 4 }}>
             {schoolRows.map((r) => {
               const col = schoolTab === 'improved' ? '#059669' : schoolTab === 'declined' ? '#ea580c' : '#e11d48';
               return (
@@ -959,16 +1061,38 @@ function MarksView({ data, onDrill }) {
                   <span className="sdx-dot-icon" style={{ '--c': col }}><School /></span>
                   <div style={{ minWidth: 0 }}>
                     <div className="sdx-row-name" title={r.name}>{title(r.name)}</div>
-                    <div className="sdx-row-sub">{r.udise} · {title(r.block)} · {r.management} · {fmt(r.students)} students</div>
+                    <div className="sdx-row-sub">{title(r.block)}, {r.management}, {fmt(r.students)} students. UDISE {r.udise}</div>
                     <Meter pct={r.avg2} color={col} />
                   </div>
-                  <div className="sdx-row-val">{r.avg2}%<small>{r.avg1}% → <b style={{ color: col }}>{signed(r.change)}</b></small></div>
+                  <div className="sdx-row-val">{r.avg2}%<small>was {r.avg1}% (<b style={{ color: col }}>{signed(r.change)}</b>)</small></div>
                 </div>
               );
             })}
           </div>
+          <Help>&quot;Most improved&quot; वाले स्कूलों से अच्छे तरीके सीखें। &quot;Biggest fall&quot; और &quot;Lowest average&quot; वाले स्कूलों का दौरा और सहायता पहले करें।</Help>
         </SectionCard>
       </div>
+
+      <SectionCard icon={<Database size={18} />} title="About this data" subtitle="Which students' marks are counted" color="#64748b">
+        <div className="si-quality">
+          {[[E1, a], [E2, b]].map(([ey, y]) => (
+            <div key={ey} className="si-quality-col">
+              <div className="si-quality-head">{ey} exam <span>({fmt(y.active)} active students)</span></div>
+              {(y.quality || []).filter((q) => q.key === 'valid' || q.n > 0).map((q) => {
+                const col = { valid: '#059669', new: '#0ea5e9', zero: '#f59e0b', blank: '#94a3b8', other: '#e11d48' }[q.key];
+                return (
+                  <div key={q.key} className="si-meter-row">
+                    <span>{q.label}</span>
+                    <Meter pct={q.pct} color={col} />
+                    <b style={{ color: col }}>{fmt(q.n)}<small> ({q.pct}%)</small></b>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <Help>औसत और सारे चार्ट सिर्फ़ सही अंकों (0 से ज़्यादा और 100 तक) से बने हैं। 999 = नया दाखिला (पिछले साल कोई परीक्षा नहीं), 0 = अंक दर्ज नहीं हुए।</Help>
+      </SectionCard>
     </div>
   );
 }
