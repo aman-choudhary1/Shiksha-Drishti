@@ -1779,9 +1779,9 @@ export default function StateDashboard() {
       <Box sx={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2.5 }}>
         <Box sx={{
           width: 72, height: 72, borderRadius: 3,
-          background: 'linear-gradient(135deg, #312e81, #4f46e5)',
+          background: 'linear-gradient(135deg, #0b3b3c, #138a7e)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 8px 24px rgba(79, 70, 229, 0.3)',
+          boxShadow: '0 8px 24px rgba(13, 95, 88, 0.3)',
         }}>
           <AdminPanelSettings sx={{ color: '#ffffff', fontSize: 36 }} />
         </Box>
@@ -1791,7 +1791,7 @@ export default function StateDashboard() {
         <Typography sx={{ color: '#64748b', fontSize: '0.82rem' }}>
           Collecting results from every district, school and assessment.
         </Typography>
-        <CircularProgress sx={{ color: '#4f46e5', mt: 1 }} size={36} thickness={3.5} />
+        <CircularProgress sx={{ color: '#0d7f74', mt: 1 }} size={36} thickness={3.5} />
       </Box>
     );
   }

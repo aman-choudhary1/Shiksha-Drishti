@@ -260,18 +260,20 @@ export default function AppLayout() {
   };
 
   // ── Sidebar Content ──────────────────────────────────────────────────────────
-  // Deep sal-forest teal rail, the same identity as the sign-in page: brand at
-  // the top, plain section names, a gold marker on the current page.
+  // Light rail with the brand teal: logo and name at the top, plain section
+  // names, a teal marker on the current page.
   const SB = {
-    bg: 'linear-gradient(180deg, #072f31 0%, #06292b 55%, #041f21 100%)',
-    text: 'rgba(233,247,244,0.74)',
-    textOn: '#ffffff',
-    icon: 'rgba(123,224,207,0.62)',
+    bg: 'linear-gradient(180deg, #ffffff 0%, #fbfdfc 60%, #f5faf8 100%)',
+    text: '#3d5753',
+    textOn: '#0b3b3c',
+    title: '#0b3b3c',
+    icon: '#7f9a96',
+    accent: '#0d7f74',
     gold: '#e3a93a',
-    line: 'rgba(123,224,207,0.12)',
-    hover: 'rgba(255,255,255,0.06)',
-    on: 'rgba(123,224,207,0.13)',
-    muted: 'rgba(233,247,244,0.42)',
+    line: '#e4ecea',
+    hover: '#f1f7f5',
+    on: '#e3f3f0',
+    muted: '#8aa19d',
   };
   const sidebarContent = (
     <Box sx={{
@@ -281,6 +283,7 @@ export default function AppLayout() {
       background: SB.bg,
       color: SB.text,
       overflowX: 'hidden',
+      borderRight: `1px solid ${SB.line}`,
     }}>
       {/* Brand */}
       <Box sx={{
@@ -296,16 +299,16 @@ export default function AppLayout() {
         >
           <Box sx={{
             width: 38, height: 38, borderRadius: '50%', flexShrink: 0, background: '#fff',
-            display: 'grid', placeItems: 'center', boxShadow: '0 0 0 3px rgba(123,224,207,0.16)',
+            display: 'grid', placeItems: 'center', boxShadow: '0 0 0 1px #dbe7e4, 0 4px 10px -4px rgba(11,59,60,0.25)',
           }}>
             <Box component="img" src={cgLogo} alt="" sx={{ width: '86%', height: '86%', objectFit: 'contain' }} />
           </Box>
           {drawerOpen && (
             <Box sx={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
-              <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '0.98rem', lineHeight: 1.15, letterSpacing: '-0.01em' }}>
+              <Typography sx={{ color: SB.title, fontWeight: 800, fontSize: '0.98rem', lineHeight: 1.15, letterSpacing: '-0.01em' }}>
                 Shiksha Drishti
               </Typography>
-              <Typography lang="hi" sx={{ color: '#7be0cf', fontSize: '0.86rem', lineHeight: 1.2, fontFamily: '"Tiro Devanagari Hindi", "Noto Serif Devanagari", serif' }}>
+              <Typography lang="hi" sx={{ color: SB.accent, fontSize: '0.86rem', lineHeight: 1.2, fontFamily: '"Tiro Devanagari Hindi", "Noto Serif Devanagari", serif' }}>
                 शिक्षा दृष्टि
               </Typography>
             </Box>
@@ -317,7 +320,7 @@ export default function AppLayout() {
               size="small"
               onClick={() => setDrawerOpen(false)}
               aria-label="Collapse menu"
-              sx={{ color: SB.muted, borderRadius: 1.5, p: 0.5, '&:hover': { color: '#fff', background: SB.hover } }}
+              sx={{ color: SB.muted, borderRadius: 1.5, p: 0.5, '&:hover': { color: SB.title, background: SB.hover } }}
             >
               <ChevronLeft fontSize="small" />
             </IconButton>
@@ -363,7 +366,7 @@ export default function AppLayout() {
         sx={{
           flex: 1, px: 1, pt: 1, overflowY: 'auto',
           '&::-webkit-scrollbar': { width: 4 },
-          '&::-webkit-scrollbar-thumb': { background: 'rgba(123,224,207,0.2)', borderRadius: 2 },
+          '&::-webkit-scrollbar-thumb': { background: '#d5e3e0', borderRadius: 2 },
         }}
       >
         {navSections.map((section, sIdx) => (
@@ -392,15 +395,15 @@ export default function AppLayout() {
                     background: isActive ? SB.on : 'transparent',
                     '&::before': isActive ? {
                       content: '""', position: 'absolute', left: 0, top: 8, bottom: 8, width: 3,
-                      borderRadius: 3, background: SB.gold,
+                      borderRadius: 3, background: SB.accent,
                     } : undefined,
                     '&:hover': { background: isActive ? SB.on : SB.hover },
-                    '&.Mui-focusVisible': { outline: `2px solid ${SB.gold}`, outlineOffset: -2 },
+                    '&.Mui-focusVisible': { outline: `2px solid ${SB.accent}`, outlineOffset: -2 },
                     transition: 'background 0.15s ease',
                   }}
                 >
                   <ListItemIcon sx={{
-                    color: isActive ? SB.gold : SB.icon,
+                    color: isActive ? SB.accent : SB.icon,
                     minWidth: drawerOpen ? 34 : 'auto',
                     justifyContent: 'center',
                     '& .MuiSvgIcon-root': { fontSize: 19 },
@@ -441,7 +444,7 @@ export default function AppLayout() {
               {user?.full_name?.[0]?.toUpperCase() || 'U'}
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: '0.82rem', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <Typography sx={{ color: SB.title, fontWeight: 700, fontSize: '0.82rem', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user?.full_name || 'Signed in'}
               </Typography>
               <Typography sx={{ color: SB.muted, fontSize: '0.7rem', lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -453,7 +456,7 @@ export default function AppLayout() {
                 onClick={handleLogout}
                 aria-label="Sign out"
                 size="small"
-                sx={{ color: SB.muted, borderRadius: '9px', '&:hover': { color: '#fecaca', background: 'rgba(244,63,94,0.14)' } }}
+                sx={{ color: SB.muted, borderRadius: '9px', '&:hover': { color: '#be123c', background: '#fff1f2' } }}
               >
                 <Logout fontSize="small" />
               </IconButton>
@@ -461,7 +464,7 @@ export default function AppLayout() {
           </Box>
         ) : (
           <Tooltip title="Sign out" placement="right">
-            <IconButton onClick={handleLogout} aria-label="Sign out" sx={{ color: SB.muted, mx: 'auto', display: 'flex', '&:hover': { color: '#fecaca' } }}>
+            <IconButton onClick={handleLogout} aria-label="Sign out" sx={{ color: SB.muted, mx: 'auto', display: 'flex', '&:hover': { color: '#be123c', background: '#fff1f2' } }}>
               <Logout fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -472,7 +475,7 @@ export default function AppLayout() {
 
   // ── Main Layout ─────────────────────────────────────────────────────────────
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f3f6f5' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', background: '#f6f9f8' }}>
 
       {/* ── Top AppBar ─────────────────────────────────────────────────────────── */}
       <AppBar
@@ -677,7 +680,7 @@ export default function AppLayout() {
           minHeight: 'calc(100vh - 64px)',
           mt: '64px',
           p: { xs: 1.5, sm: 2, md: 2.5 },
-          background: '#f3f6f5',
+          background: '#f6f9f8',
           boxSizing: 'border-box',
           transition: theme.transitions.create(['margin', 'width'], {
             easing: theme.transitions.easing.sharp,

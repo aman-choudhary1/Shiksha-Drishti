@@ -500,7 +500,7 @@ export default function StateHeatmapMap({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #f5f9f8 55%, #e7f0ee 100%)',
+            background: 'radial-gradient(110% 85% at 50% 40%, #ffffff 0%, #f7fbfa 50%, #eaf3f1 100%)',
             border: '1px solid #e2e8f0',
             boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.02)',
             minHeight: compact ? { xs: 420, lg: 0 } : { xs: 480, md: 580, lg: 640 },
@@ -586,7 +586,7 @@ export default function StateHeatmapMap({
 
               {/* 3D Relief Elevation Shadow for the Entire State */}
               <filter id="cg-relief-shadow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#312e81" floodOpacity="0.16" />
+                <feDropShadow dx="0" dy="16" stdDeviation="14" floodColor="#0b3b3c" floodOpacity="0.28" />
                 <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f172a" floodOpacity="0.1" />
               </filter>
 
@@ -614,21 +614,21 @@ export default function StateHeatmapMap({
                 transition: 'transform 0.3s cubic-bezier(0.2, 0, 0, 1)'
               }}
             >
-              {/* Layer 0: State Outline Ambient Silhouette Underlay (Creates Floating 3D Relief) */}
+              {/* Layer 0: the state as a raised slab, like the sign-in map: a soft
+                  shadow on the ground, then a deep-teal side wall built from the
+                  outline stepped downwards. */}
               <g filter="url(#cg-relief-shadow)">
-                {shapes.map((sh, idx) => {
-                  return (
-                    <path
-                      key={`shadow-${idx}`}
-                      d={sh.d}
-                      fill="#ffffff"
-                      stroke="#9fc7bf"
-                      strokeWidth="3.4"
-                      strokeLinejoin="round"
-                    />
-                  );
-                })}
+                {shapes.map((sh, idx) => (
+                  <path key={`wall-${idx}`} d={sh.d} transform="translate(0 10)" fill="#0b4f4a" stroke="#0b4f4a" strokeWidth="2.2" strokeLinejoin="round" />
+                ))}
               </g>
+              {[7, 4].map((dy) => (
+                <g key={`step-${dy}`} aria-hidden="true">
+                  {shapes.map((sh, idx) => (
+                    <path key={`step-${dy}-${idx}`} d={sh.d} transform={`translate(0 ${dy})`} fill={dy === 7 ? '#0f625b' : '#13766d'} stroke={dy === 7 ? '#0f625b' : '#13766d'} strokeWidth="2.2" strokeLinejoin="round" />
+                  ))}
+                </g>
+              ))}
 
               {/* Layer 1: district polygons. No text here, so a polygon drawn later can never cover a name. */}
               {districts.map((d) => {
@@ -639,15 +639,18 @@ export default function StateHeatmapMap({
                 let strokeVal = 'rgba(255,255,255,0.95)';
                 let strokeW = 1.1;
                 let filterVal = 'none';
+                let lift;
                 if (isSelected) {
                   fillVal = '#0b3b3c';
                   strokeVal = '#ffffff';
                   strokeW = 2.6;
+                  lift = 'translate(0 -4)';
                 } else if (isHovered) {
                   fillVal = d.colorInfo.hoverFill;
                   strokeVal = '#ffffff';
                   strokeW = 2;
                   filterVal = 'url(#cg-hover-glow)';
+                  lift = 'translate(0 -4)';
                 }
                 return (
                   <path
@@ -658,6 +661,7 @@ export default function StateHeatmapMap({
                     strokeWidth={strokeW}
                     strokeLinejoin="round"
                     filter={filterVal}
+                    transform={lift}
                     style={{ cursor: 'pointer', transition: 'fill 0.18s ease' }}
                     onClick={() => onSelectDistrict(d.stats?.district_name || d.rawName)}
                     onMouseEnter={(e) => {
