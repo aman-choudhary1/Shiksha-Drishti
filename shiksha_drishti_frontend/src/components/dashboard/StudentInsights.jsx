@@ -685,13 +685,13 @@ function Help({ children }) {
 /* a finding: what the data says, and what to do about it */
 function Finding({ tone = 'info', icon, children, action }) {
   return (
-    <div className={`si-finding ${tone}`} lang="hi">
+    <li className={`si-finding ${tone}`} lang="hi">
       <span className="si-finding-icon" aria-hidden="true">{icon}</span>
       <div>
         <p className="si-finding-text">{children}</p>
         {action && <p className="si-finding-action"><b>क्या करें:</b> {action}</p>}
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -704,6 +704,8 @@ function MarksView({ data, onDrill }) {
   const [geoSort, setGeoSort] = useState('avg2');
   const [schoolTab, setSchoolTab] = useState('improved');
   const [showMatrix, setShowMatrix] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [allFindings, setAllFindings] = useState(false);
   const unit = data.geoLevel === 'block' ? 'Block' : 'District';
   const unitHi = data.geoLevel === 'block' ? 'ब्लॉक' : 'ज़िले';
 
@@ -745,20 +747,44 @@ function MarksView({ data, onDrill }) {
 
   return (
     <div className="sdx-page">
+      <KpiGrid cols={4}>
+        <KpiCard label="Average marks" value={`${b.avg}%`} icon={<BarChart3 size={20} />} color="#0d7f74" gradientTo="#4cbfb0"
+          badge={`${E2} exam`} progress={b.avg} sub={<span lang="hi">पिछले साल ({E1}) {a.avg}% था ({signed(avgDelta)})</span>} />
+        <KpiCard label="Scored 75% or more" value={`${b.above75Pct}%`} icon={<GraduationCap size={20} />} color="#059669" gradientTo="#34d399"
+          badge={`${b.above90Pct}% got 90+`} progress={b.above75Pct} sub={<span lang="hi">पिछले साल {a.above75Pct}% था</span>} />
+        <KpiCard label="Scored below 33%" value={fmt(b.below33)} icon={<AlertTriangle size={20} />} color="#e11d48" gradientTo="#fb7185"
+          badge={`${b.below33Pct}%`} progress={b.below33Pct * 5} sub={<span lang="hi">फेल होने की कगार पर</span>} />
+        <KpiCard label="Marks recorded" value={lakh(b.withMarks)} icon={<Users size={20} />} color="#0284c7" gradientTo="#38bdf8"
+          badge={`${b.coveragePct}%`} progress={b.coveragePct} sub={<span lang="hi">बाकी नए दाखिले हैं या अंक दर्ज नहीं</span>} />
+        <KpiCard label="Marks went up" value={`${p.improvedPct}%`} icon={<TrendingUp size={20} />} color="#059669" gradientTo="#34d399"
+          badge={`${lakh(p.improved)} students`} progress={p.improvedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक ज़्यादा</span>} />
+        <KpiCard label="Marks went down" value={`${p.declinedPct}%`} icon={<TrendingDown size={20} />} color="#ea580c" gradientTo="#fbbf24"
+          badge={`${lakh(p.declined)} students`} progress={p.declinedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक कम</span>} />
+        <KpiCard label="Rose by 10+ marks" value={fmt(p.bigGain)} icon={<Sparkles size={20} />} color="#0d9488" gradientTo="#5eead4"
+          badge={`${p.bigGainPct}%`} progress={p.bigGainPct * 2} sub={<span lang="hi">बहुत अच्छा सुधार</span>} />
+        <KpiCard label="Fell by 10+ marks" value={fmt(p.bigDrop)} icon={<Activity size={20} />} color="#be123c" gradientTo="#fb7185"
+          badge={`${p.bigDropPct}%`} progress={p.bigDropPct * 2} sub={<span lang="hi">बड़ी गिरावट, कारण देखें</span>} />
+      </KpiGrid>
+
       <div className="si-intro" lang="hi">
-        <Sparkles size={20} aria-hidden="true" />
-        <div>
-          <b>यह पेज बताता है कि बच्चों ने परीक्षा में कितने अंक पाए, और क्या वही बच्चे अगले साल आगे बढ़े या पीछे गए।</b>
-          <p>
-            अंक UDISE+ में दर्ज &quot;पिछले साल के अंक&quot; से लिए गए हैं: {E1} और {E2} की परीक्षा। हर बच्चे को उसके PEN नंबर से
-            दोनों साल में मिलाया गया है। नए दाखिले वाले बच्चों के अंक नहीं होते, इसलिए वे इसमें शामिल नहीं हैं।
-          </p>
-        </div>
+        <Info size={16} aria-hidden="true" />
+        <p>
+          <b>यह पेज बताता है कि बच्चों के परीक्षा में कितने अंक आए, और क्या वही बच्चे अगले साल आगे बढ़े या पीछे गए।</b>
+          {showAbout && (
+            <> अंक UDISE+ में दर्ज &quot;पिछले साल के अंक&quot; से लिए गए हैं: {E1} और {E2} की परीक्षा। हर बच्चे को उसके PEN नंबर से
+            दोनों साल में मिलाया गया है। नए दाखिले वाले बच्चों के अंक नहीं होते, इसलिए वे इसमें शामिल नहीं हैं।</>
+          )}
+        </p>
+        <button type="button" className="si-link" onClick={() => setShowAbout((v) => !v)} aria-expanded={showAbout}>
+          {showAbout ? 'कम दिखाएँ' : 'और जानें'}
+        </button>
       </div>
 
       <section className="si-findings" aria-label="Key findings">
-        <h3>मुख्य बातें <span>Key findings</span></h3>
-        <div className="si-findings-grid">
+        <header>
+          <h3>मुख्य बातें और क्या करें <span>Key findings</span></h3>
+        </header>
+        <ul className={`si-findings-list ${allFindings ? 'all' : ''}`}>
           <Finding tone="bad" icon={<AlertTriangle size={18} />} action={`इनके लिए उपचारात्मक (remedial) कक्षाएँ चलाएँ। नीचे ${unitHi} की तालिका में देखें कि ऐसे बच्चे सबसे ज़्यादा कहाँ हैं।`}>
             <b>{fmt(b.below33)} बच्चों</b> के {E2} की परीक्षा में <b>33% से कम</b> अंक आए ({b.below33Pct}%)।
           </Finding>
@@ -782,27 +808,12 @@ function MarksView({ data, onDrill }) {
               सबसे अच्छा औसत: <b>{title(best.name)} ({best.avg2}%)</b>। सबसे कम औसत: <b>{title(worst.name)} ({worst.avg2}%)</b>।
             </Finding>
           )}
-        </div>
+        </ul>
+        <button type="button" className="si-link si-findings-more" onClick={() => setAllFindings((v) => !v)} aria-expanded={allFindings}>
+          {allFindings ? 'कम दिखाएँ' : 'सभी बातें देखें'}
+        </button>
       </section>
 
-      <KpiGrid cols={4}>
-        <KpiCard label="Average marks" value={`${b.avg}%`} icon={<BarChart3 size={20} />} color="#0d7f74" gradientTo="#4cbfb0"
-          badge={`${E2} exam`} progress={b.avg} sub={<span lang="hi">पिछले साल ({E1}) {a.avg}% था ({signed(avgDelta)})</span>} />
-        <KpiCard label="Scored 75% or more" value={`${b.above75Pct}%`} icon={<GraduationCap size={20} />} color="#059669" gradientTo="#34d399"
-          badge={`${b.above90Pct}% got 90+`} progress={b.above75Pct} sub={<span lang="hi">पिछले साल {a.above75Pct}% था</span>} />
-        <KpiCard label="Scored below 33%" value={fmt(b.below33)} icon={<AlertTriangle size={20} />} color="#e11d48" gradientTo="#fb7185"
-          badge={`${b.below33Pct}%`} progress={b.below33Pct * 5} sub={<span lang="hi">फेल होने की कगार पर</span>} />
-        <KpiCard label="Marks recorded" value={lakh(b.withMarks)} icon={<Users size={20} />} color="#0284c7" gradientTo="#38bdf8"
-          badge={`${b.coveragePct}%`} progress={b.coveragePct} sub={<span lang="hi">बाकी नए दाखिले हैं या अंक दर्ज नहीं</span>} />
-        <KpiCard label="Marks went up" value={`${p.improvedPct}%`} icon={<TrendingUp size={20} />} color="#059669" gradientTo="#34d399"
-          badge={`${lakh(p.improved)} students`} progress={p.improvedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक ज़्यादा</span>} />
-        <KpiCard label="Marks went down" value={`${p.declinedPct}%`} icon={<TrendingDown size={20} />} color="#ea580c" gradientTo="#fbbf24"
-          badge={`${lakh(p.declined)} students`} progress={p.declinedPct} sub={<span lang="hi">वही बच्चे, पिछले साल से 3+ अंक कम</span>} />
-        <KpiCard label="Rose by 10+ marks" value={fmt(p.bigGain)} icon={<Sparkles size={20} />} color="#0d9488" gradientTo="#5eead4"
-          badge={`${p.bigGainPct}%`} progress={p.bigGainPct * 2} sub={<span lang="hi">बहुत अच्छा सुधार</span>} />
-        <KpiCard label="Fell by 10+ marks" value={fmt(p.bigDrop)} icon={<Activity size={20} />} color="#be123c" gradientTo="#fb7185"
-          badge={`${p.bigDropPct}%`} progress={p.bigDropPct * 2} sub={<span lang="hi">बड़ी गिरावट, कारण देखें</span>} />
-      </KpiGrid>
 
       <div className="sdx-split">
         <SectionCard icon={<BarChart3 size={18} />} title="How many students in each marks range" subtitle={`${E1} exam compared with ${E2} exam`} color="#0d7f74">

@@ -86,32 +86,43 @@
 
 /* ── Plain-language layer for the Marks tab ─────────────────────────── */
 .si-intro {
-  display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px;
-  background: linear-gradient(135deg, #ecf7f5, #f7fbfa); border: 1px solid #cfe6e1; color: #0b3b3c;
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-}
-.si-intro svg { color: #0d7f74; flex-shrink: 0; margin-top: 2px; }
-.si-intro b { display: block; font-size: 0.98rem; line-height: 1.5; }
-.si-intro p { margin: 6px 0 0; font-size: 0.86rem; line-height: 1.65; color: #33504c; }
-
-.si-findings { background: #fff; border: 1px solid #e4ecea; border-radius: 18px; padding: 16px 18px 18px; }
-.si-findings h3 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; color: #0d1f1e; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
-.si-findings h3 span { margin-left: 8px; font-size: 0.78rem; font-weight: 600; color: #8aa19d; font-family: 'Plus Jakarta Sans', sans-serif; }
-.si-findings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
-.si-finding {
-  --tone: #0284c7; --bg: #f0f8fd;
-  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
-  background: var(--bg); border: 1px solid color-mix(in srgb, var(--tone) 22%, #fff); border-left: 4px solid var(--tone);
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 12px;
+  background: #f1f8f6; border: 1px solid #d5e8e3; color: #0b3b3c;
   font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-.si-finding.bad { --tone: #e11d48; --bg: #fff5f6; }
-.si-finding.warn { --tone: #d97706; --bg: #fffaf0; }
-.si-finding.good { --tone: #059669; --bg: #f2fbf7; }
-.si-finding-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, #fff); }
-.si-finding-text { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #0d1f1e; }
-.si-finding-text b { color: color-mix(in srgb, var(--tone) 75%, #0d1f1e); }
-.si-finding-action { margin: 6px 0 0; font-size: 0.82rem; line-height: 1.55; color: #33504c; }
-.si-finding-action b { color: #0d1f1e; }
+.si-intro svg { color: #0d7f74; flex-shrink: 0; margin-top: 4px; }
+.si-intro p { margin: 0; flex: 1; font-size: 0.86rem; line-height: 1.65; color: #33504c; }
+.si-intro p b { color: #0b3b3c; font-weight: 700; }
+.si-link {
+  border: none; background: none; padding: 2px 4px; cursor: pointer; flex-shrink: 0;
+  font: inherit; font-size: 0.82rem; font-weight: 700; color: #0d7f74; text-decoration: underline; text-underline-offset: 3px;
+}
+.si-link:hover { color: #0b5c55; }
+.si-link:focus-visible { outline: 2px solid #0d7f74; outline-offset: 2px; border-radius: 4px; }
+
+/* Key findings: a quiet list, three rows until expanded */
+.si-findings { background: #fff; border: 1px solid #e4ecea; border-radius: 16px; padding: 14px 18px 10px; }
+.si-findings h3 { margin: 0 0 4px; font-size: 0.98rem; font-weight: 800; color: #0d1f1e; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
+.si-findings h3 span { margin-left: 8px; font-size: 0.76rem; font-weight: 600; color: #8aa19d; font-family: 'Plus Jakarta Sans', sans-serif; }
+.si-findings-list { list-style: none; margin: 0; padding: 0; }
+.si-findings-list:not(.all) .si-finding:nth-child(n + 4) { display: none; }
+.si-finding {
+  --tone: #0284c7;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 11px 0; border-bottom: 1px solid #eef3f2;
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.si-finding:last-child { border-bottom: 0; }
+.si-finding.bad { --tone: #e11d48; }
+.si-finding.warn { --tone: #d97706; }
+.si-finding.good { --tone: #059669; }
+.si-finding-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--tone); background: color-mix(in srgb, var(--tone) 11%, #fff); }
+.si-finding-icon svg { width: 15px; height: 15px; }
+.si-finding-text { margin: 0; font-size: 0.88rem; line-height: 1.6; color: #0d1f1e; }
+.si-finding-text b { color: color-mix(in srgb, var(--tone) 80%, #0d1f1e); }
+.si-finding-action { margin: 2px 0 0; font-size: 0.8rem; line-height: 1.55; color: #5b6b69; }
+.si-finding-action b { color: #33504c; }
+.si-findings-more { margin: 2px 0 4px 40px; }
 
 .si-help {
   display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
