@@ -1,92 +1,17 @@
-import { useState, useCallback, useEffect, useId, useRef } from 'react';
+import { useState, useCallback, useEffect, useId, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
-  motion, AnimatePresence, MotionConfig, useMotionValue, useSpring, useTransform, useInView, animate, useReducedMotion,
-} from 'framer-motion';
-import {
-  User, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Loader2, ShieldCheck,
-  ChevronDown, BarChart3, School, Layers, Award, Sparkles, KeyRound, CheckCircle2,
+  User, Lock, Eye, EyeOff, AlertCircle, Loader2, ShieldCheck,
+  ChevronDown, BarChart3, School, Layers, Award, Sparkles, KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import lessonSvg from '../../assets/Lesson.svg';
 import cgLogo from '../../assets/cglogo.png';
-import LoginParticles from './LoginParticles';
 import './LoginPage.css';
 
-/* ─── Small animated pieces ──────────────────────────────────── */
-
-// "146+" counts 0 → 146 and keeps its "+", "59K+" keeps "K+", once in view.
-function CountUp({ text }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const match = String(text).match(/^(\d+)(.*)$/);
-  const numeric = Boolean(match);
-  const target = match ? Number(match[1]) : 0;
-  const suffix = match ? match[2] : text;
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!inView || !numeric || reduce) return undefined;
-    const controls = animate(0, target, { duration: 1.4, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, target, reduce, numeric]);
-  const shown = reduce ? target : n; // no counting when the OS asks for less motion
-  return <strong ref={ref}>{numeric ? `${shown}${suffix}` : text}</strong>;
-}
-
-// Headline words rise out of a soft blur one after another.
-function RevealWords({ text, className, delay = 0 }) {
-  return (
-    <span className={className}>
-      {/* The space sits between the inline-block words, not inside them:
-          trailing spaces inside an inline-block collapse and glue words together. */}
-      {text.split(' ').map((w, i, all) => (
-        <span key={`${w}-${i}`}>
-          <motion.span
-            className="sd-word"
-            initial={{ opacity: 0, y: '0.5em', filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.6, delay: delay + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {w}
-          </motion.span>
-          {i < all.length - 1 ? ' ' : null}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-// "For State · District · Block … officers", one level at a time.
-const LEVELS = ['State', 'District', 'Block', 'Cluster', 'School'];
-function RotatingLevel() {
-  const [i, setI] = useState(0);
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    if (reduce) return undefined;
-    const t = setInterval(() => setI((x) => (x + 1) % LEVELS.length), 2200);
-    return () => clearInterval(t);
-  }, [reduce]);
-  return (
-    <span className="sd-rotate" aria-label="For State, District, Block, Cluster and School officers">
-      For{' '}
-      <span className="sd-rotate-slot" aria-hidden="true">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.b
-            key={LEVELS[i]}
-            initial={{ y: '100%', opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '-100%', opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {LEVELS[i]}
-          </motion.b>
-        </AnimatePresence>
-      </span>{' '}
-      officers
-    </span>
-  );
-}
+// three.js is loaded only on screens wide enough to show the map
+const CgMap3D = lazy(() => import('./CgMap3D'));
+const WIDE = '(min-width: 961px)';
 
 // Remembers only the username on this device -- never the password.
 const REMEMBER_KEY = 'sd_remember_username';
@@ -101,19 +26,6 @@ const DEMO_ACCOUNTS = [
   { label: 'Teacher · Ananya', user: 'teacher.ananya', icon: Award, tone: 'rose' },
 ];
 const DEMO_PASSWORD = 'Admin@123';
-
-const STATS = [
-  { value: '33', label: 'Districts', hi: 'ज़िले' },
-  { value: '146+', label: 'Blocks', hi: 'ब्लॉक' },
-  { value: '59K+', label: 'Schools', hi: 'स्कूल' },
-  { value: '56L+', label: 'Students', hi: 'विद्यार्थी' },
-];
-
-const rise = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
-};
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } };
 
 function Field({ id, label, icon: Icon, children, focused, filled, invalid }) {
   return (
@@ -144,6 +56,16 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  const [district, setDistrict] = useState(null);
+  const [mapState, setMapState] = useState('loading'); // loading | ready | failed
+
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => { document.title = 'Sign in · Shiksha Drishti'; }, []);
 
@@ -179,99 +101,66 @@ export default function LoginPage() {
 
   const trackCaps = (e) => setCapsOn(Boolean(e.getModifierState?.('CapsLock')));
 
-  // Pointer parallax on the brand side: the illustration, orbits and chips
-  // shift a little against the pointer, at different depths.
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 60, damping: 18 });
-  const sy = useSpring(py, { stiffness: 60, damping: 18 });
-  const coreX = useTransform(sx, (v) => v * 14);
-  const coreY = useTransform(sy, (v) => v * 14);
-  const chipX = useTransform(sx, (v) => v * -26);
-  const chipY = useTransform(sy, (v) => v * -26);
-  const orbitX = useTransform(sx, (v) => v * 6);
-  const orbitY = useTransform(sy, (v) => v * 6);
-  const onBrandMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    px.set(((e.clientX - r.left) / r.width - 0.5) * 2);
-    py.set(((e.clientY - r.top) / r.height - 0.5) * 2);
-  };
-  const onBrandLeave = () => { px.set(0); py.set(0); };
   const userId = `${uid}-user`;
   const passId = `${uid}-pass`;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="sd-login">
-        {/* ── Brand side: deep teal gradient, aurora light, orbiting chips ── */}
-        <section className="sd-brand-side" aria-label="About Shiksha Drishti" onMouseMove={onBrandMove} onMouseLeave={onBrandLeave}>
-          <div className="sd-aurora" aria-hidden="true">
-            <span className="a1" /><span className="a2" /><span className="a3" />
+        {/* ── Brand side: the state in 3D ───────────────────────────── */}
+        <section className="sd-brand-side" aria-label="Shiksha Drishti">
+          <header className="sd-brand-top">
+            <span className="sd-logo-ring"><img src={cgLogo} alt="Government of Chhattisgarh" /></span>
+            <div>
+              <div className="sd-brand-name">Shiksha Drishti</div>
+              <div className="sd-brand-sub" lang="hi">शिक्षा दृष्टि</div>
+            </div>
+          </header>
+
+          <div className="sd-hero">
+            <h2 lang="hi">हर बच्चे की सीख,<br />एक नज़र में।</h2>
+            <p>Assessments, report cards and learning outcomes for every school in Chhattisgarh, from the state office to the classroom.</p>
           </div>
-          <span className="sd-lines" aria-hidden="true" />
-          <div className="sd-particles" aria-hidden="true"><LoginParticles variant="network" className="sd-particles-canvas" /></div>
 
-          <motion.div className="sd-brand-inner" variants={stagger} initial="hidden" animate="show">
-            <motion.div variants={rise} className="sd-brand-top">
-              <span className="sd-logo-ring"><img src={cgLogo} alt="Government of Chhattisgarh" /></span>
-              <div>
-                <div className="sd-brand-name">Shiksha Drishti</div>
-                <div className="sd-brand-sub">शिक्षा दृष्टि · Samagra Shiksha Chhattisgarh</div>
-              </div>
-            </motion.div>
+          {wide && mapState !== 'failed' && (
+            <div className={`sd-map ${mapState === 'ready' ? 'is-ready' : ''}`}>
+              <Suspense fallback={null}>
+                <CgMap3D
+                  onHover={setDistrict}
+                  onReady={() => setMapState('ready')}
+                  onError={() => setMapState('failed')}
+                />
+              </Suspense>
+            </div>
+          )}
 
-            <motion.div variants={rise} className="sd-hero-text">
-              <span className="sd-pill"><span className="sd-live" /> <RotatingLevel /></span>
-              <h2 aria-label="हर बच्चे की सीख, एक नज़र में।">
-                <RevealWords text="हर बच्चे की सीख," delay={0.15} />
-                <br />
-                <RevealWords text="एक नज़र में।" className="sd-gold" delay={0.5} />
-              </h2>
-              <p>From the state down to every classroom — assessments, report cards and learning outcomes in one place.</p>
-            </motion.div>
+          {wide && mapState === 'ready' && (
+            <div className="sd-map-caption" aria-hidden="true">
+              <strong>{district || 'Chhattisgarh'}</strong>
+              <span>{district ? 'District' : '33 districts and 146 blocks. Point at a district to see its name.'}</span>
+            </div>
+          )}
 
-            <motion.div variants={rise} className="sd-visual">
-              <motion.span className="sd-orbit-wrap" style={{ x: orbitX, y: orbitY }} aria-hidden="true">
-                <span className="sd-orbit o1"><span className="sd-orbit-dot" /></span>
-                <span className="sd-orbit o2"><span className="sd-orbit-dot amber" /></span>
-              </motion.span>
-              <motion.div className="sd-visual-core" style={{ x: coreX, y: coreY }}>
-                <span className="sd-core-glow" aria-hidden="true" />
-                <img src={lessonSvg} alt="" />
-              </motion.div>
-              <motion.div className="sd-chip-layer" style={{ x: chipX, y: chipY }} aria-hidden="true">
-                <div className="sd-chip ch1"><CheckCircle2 size={14} /> Student progress</div>
-                <div className="sd-chip ch2"><BarChart3 size={14} /> Live scorecards</div>
-                <div className="sd-chip ch3"><Layers size={14} /> District rankings</div>
-              </motion.div>
-            </motion.div>
-
-            <motion.ul variants={rise} className="sd-stats">
-              {STATS.map((s, i) => (
-                <motion.li key={s.label} whileHover={{ y: -3 }} style={{ '--i': i }}>
-                  <CountUp text={s.value} />
-                  <span>{s.label}</span>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </motion.div>
         </section>
 
         {/* ── Form side ─────────────────────────────────────────────── */}
         <main className="sd-form-side">
-          <div className="sd-particles soft" aria-hidden="true"><LoginParticles variant="bubbles" className="sd-particles-canvas" /></div>
           <span className="sd-tricolor" aria-hidden="true" />
-          <motion.div className="sd-form-wrap" variants={stagger} initial="hidden" animate="show">
-            <motion.div variants={rise} className="sd-mobile-brand">
+          <motion.div
+            className="sd-form-wrap"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="sd-mobile-brand">
               <img src={cgLogo} alt="" />
               <span>Shiksha Drishti</span>
-            </motion.div>
+            </div>
 
-            <motion.div variants={rise} className="sd-heading">
-              <span className="sd-kicker"><Sparkles size={14} /> Vidya Samiksha Kendra</span>
-              <h1>Welcome back</h1>
-              <p>Sign in to your account · अपने खाते में साइन इन करें</p>
-            </motion.div>
+            <div className="sd-heading">
+              <h1>Sign in</h1>
+              <p lang="hi">अपने खाते में प्रवेश करें</p>
+            </div>
 
             <AnimatePresence>
               {error && (
@@ -290,8 +179,8 @@ export default function LoginPage() {
               )}
             </AnimatePresence>
 
-            <motion.form variants={rise} className="sd-form" onSubmit={handleSubmit} noValidate>
-              <Field id={userId} label="Username / Official ID" icon={User} focused={focus === 'user'} filled={Boolean(username)} invalid={Boolean(error) && !username}>
+            <form className="sd-form" onSubmit={handleSubmit} noValidate>
+              <Field id={userId} label="Username or official ID" icon={User} focused={focus === 'user'} filled={Boolean(username)} invalid={Boolean(error) && !username}>
                 <input
                   id={userId} className="sd-input" type="text" value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -335,17 +224,14 @@ export default function LoginPage() {
                 Remember my username
               </label>
 
-              <motion.button
-                type="submit" className="sd-submit" disabled={loading}
-                whileHover={loading ? undefined : { y: -2 }} whileTap={loading ? undefined : { scale: 0.985 }}
-              >
+              <button type="submit" className="sd-submit" disabled={loading}>
                 {loading
                   ? <><Loader2 size={19} className="sd-spin" aria-hidden="true" /> Signing in…</>
-                  : <>Sign in <span className="sd-submit-arrow"><ArrowRight size={17} aria-hidden="true" /></span></>}
-              </motion.button>
-            </motion.form>
+                  : 'Sign in'}
+              </button>
+            </form>
 
-            <motion.div variants={rise} className={`sd-demo ${demoOpen ? 'is-open' : ''}`}>
+            <div className={`sd-demo ${demoOpen ? 'is-open' : ''}`}>
               <button
                 type="button" className="sd-demo-toggle" onClick={() => setDemoOpen((v) => !v)}
                 aria-expanded={demoOpen} aria-controls={`${uid}-demo`}
@@ -376,18 +262,18 @@ export default function LoginPage() {
                         );
                       })}
                     </div>
-                    <p className="sd-demo-note">Fills the form — press Sign in to continue.</p>
+                    <p className="sd-demo-note">Choosing an account fills the form. Press Sign in to continue.</p>
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </div>
 
-            <motion.footer variants={rise} className="sd-foot">
-              <ShieldCheck size={14} aria-hidden="true" />
-              <span>Secure sign-in · State, District, Block, Cluster, School &amp; Teacher users</span>
-            </motion.footer>
+            <footer className="sd-foot">
+              <ShieldCheck size={15} aria-hidden="true" />
+              <span>For officers and teachers of Samagra Shiksha Chhattisgarh. Only your username is remembered on this device, never your password.</span>
+            </footer>
           </motion.div>
-          <p className="sd-copyright">© Samagra Shiksha Chhattisgarh · Vidya Samiksha Kendra</p>
+          <p className="sd-copyright">© Samagra Shiksha Chhattisgarh, Vidya Samiksha Kendra</p>
         </main>
       </div>
     </MotionConfig>
