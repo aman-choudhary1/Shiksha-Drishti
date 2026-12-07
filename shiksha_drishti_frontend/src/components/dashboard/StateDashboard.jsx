@@ -2401,9 +2401,9 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Schools` : 'Total Schools'}
                   value={(filteredKpis.total_schools || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.total_blocks || 0} Blocks · ${filteredKpis.total_clusters || 0} Clusters`}
-                  color="#4f46e5"
-                  gradientTo="#818cf8"
-                  waveColor="blue"
+                  color="#0d7f74"
+                  gradientTo="#4cbfb0"
+                  waveColor="cyan"
                   waveTop="25%"
                   icon={<School sx={{ fontSize: 22 }} />}
                   badge={districtFilter !== 'ALL' ? districtFilter : 'Infrastructure'}
@@ -2432,7 +2432,7 @@ export default function StateDashboard() {
                   label={districtFilter !== 'ALL' ? `${districtFilter} Teachers` : 'Teaching Cadre'}
                   value={(filteredKpis.total_teachers || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.assessment_compliance || 0}% Assessment Compliance`}
-                  color="#ea7a1a"
+                  color="#ea580c"
                   gradientTo="#fbbf24"
                   waveColor="amber"
                   waveTop="30%"
@@ -2464,9 +2464,9 @@ export default function StateDashboard() {
                   label="High Achievers"
                   value={(filteredKpis.high_achievers_count || 0).toLocaleString('en-IN')}
                   sub={`${filteredKpis.total_students > 0 ? Math.round((filteredKpis.high_achievers_count / filteredKpis.total_students) * 100) : 0}% of cohort scoring ≥70%`}
-                  color="#9333ea"
-                  gradientTo="#c084fc"
-                  waveColor="purple"
+                  color="#0d9488"
+                  gradientTo="#5eead4"
+                  waveColor="cyan"
                   waveTop="45%"
                   icon={<EmojiEvents sx={{ fontSize: 22 }} />}
                   badge="≥70% Score"
@@ -2907,7 +2907,7 @@ export default function StateDashboard() {
                 color="#d97706" gradientTo="#fbbf24" badge={top ? `${top.avg_score_pct}%` : undefined}
                 progress={top ? Number(top.avg_score_pct) : undefined} sub="Highest average score" />
               <KpiCard label="District Average" value={`${leagueAvg}%`} icon={<BarChart sx={{ fontSize: 20 }} />}
-                color="#4f46e5" gradientTo="#818cf8" badge={`${withData.length} reporting`} progress={leagueAvg} sub="Mean of district averages" />
+                color="#0d7f74" gradientTo="#4cbfb0" badge={`${withData.length} reporting`} progress={leagueAvg} sub="Mean of district averages" />
               <KpiCard label="Excellent Tier" value={String(tierCount('Excellent'))} icon={<CheckCircle sx={{ fontSize: 20 }} />}
                 color="#059669" gradientTo="#34d399" badge={`of ${league.length}`} progress={league.length ? (tierCount('Excellent') / league.length) * 100 : 0}
                 sub="Districts in the top tier" />
@@ -3830,11 +3830,11 @@ export default function StateDashboard() {
                   />
                   <KpiGrid cols={4}>
                     <KpiCard label="Teachers Tracked" value={n.toLocaleString('en-IN')} icon={<Groups sx={{ fontSize: 20 }} />}
-                      color="#9333ea" gradientTo="#c084fc" badge="Faculty" waveTop="58%" sub="With assigned report cards" />
+                      color="#0d9488" gradientTo="#5eead4" badge="Faculty" waveTop="58%" sub="With assigned report cards" />
                     <KpiCard label="Avg Compliance" value={`${avg('compliance_rate')}%`} icon={<AssignmentTurnedIn sx={{ fontSize: 20 }} />}
                       color="#059669" gradientTo="#34d399" badge="Submitted" progress={avg('compliance_rate')} sub="Report cards submitted on time" />
                     <KpiCard label="Avg Student Score" value={`${avg('avg_student_score')}%`} icon={<School sx={{ fontSize: 20 }} />}
-                      color="#4f46e5" gradientTo="#818cf8" badge="Outcome" progress={avg('avg_student_score')} sub="Across each teacher's students" />
+                      color="#0284c7" gradientTo="#38bdf8" badge="Outcome" progress={avg('avg_student_score')} sub="Across each teacher's students" />
                     <KpiCard label="Outstanding Teachers" value={String(count('Outstanding'))} icon={<EmojiEvents sx={{ fontSize: 20 }} />}
                       color="#d97706" gradientTo="#fbbf24" badge={`${Math.round((count('Outstanding') / n) * 100)}%`} progress={(count('Outstanding') / n) * 100}
                       sub="Top-rated by student results" />
