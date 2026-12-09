@@ -12,6 +12,13 @@ async function startServer() {
     console.warn('⚠️ [Startup] Auto-migration note:', err.message);
   }
 
+  // Sign in with a VSK (attendance) account: sd_users.sso_sub / sso_read_only
+  try {
+    await require('./src/services/attendanceSso').ensureSchema();
+  } catch (err) {
+    console.warn('⚠️ [Startup] VSK sign-in columns:', err.message);
+  }
+
   // Student Insights: build the UDISE snapshot if missing, then nightly
   require('./src/services/studentInsights.service').startScheduler();
 

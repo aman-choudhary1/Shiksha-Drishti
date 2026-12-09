@@ -41,7 +41,14 @@ function ProtectedRoute({ children }) {
 }
 
 function PublicRoute({ children }) {
-  const { user, loading } = useAuth();
+  const { user, loading, ssoPending } = useAuth();
+  if (ssoPending) return (
+    <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f6f9f8', color: '#0d7f74', fontWeight: 700 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <CircularProgress sx={{ color: '#0d7f74' }} size={24} /> Signing you in with VSK…
+      </Box>
+    </Box>
+  );
   if (loading) return null;
   if (user) return <Navigate to="/dashboard" replace />;
   return children;

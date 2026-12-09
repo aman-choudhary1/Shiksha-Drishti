@@ -2,6 +2,8 @@ const { verifyToken } = require('../utils/jwt');
 const redis = require('../config/redis');
 const asyncHandler = require('../utils/asyncHandler');
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 /**
  * authenticate: Validates JWT Bearer token and populates req.user.
  * Session is stored in Redis (key: session:<user_id>) for single-session enforcement.
@@ -40,7 +42,15 @@ const authenticate = asyncHandler(async (req, res, next) => {
     primary_udise: payload.primary_udise,
     scope_type: payload.scope_type,
     scope_value: payload.scope_value,
+    read_only: Boolean(payload.read_only),
   };
+
+  // Read-only sessions (VSK teachers and non-teaching staff, VSK read-only
+  // assignments) may look at everything in their area but change nothing.
+  // Signing out is the one write they keep.
+  if (req.user.read_only && !SAFE_METHODS.has(req.method) && !req.originalUrl.startsWith('/api/auth/')) {
+    return res.status(403).json({ error: 'You have view-only access in Shiksha Drishti. / आपके पास केवल देखने की अनुमति है।', error_code: 'READ_ONLY' });
+  }
 
   next();
 });

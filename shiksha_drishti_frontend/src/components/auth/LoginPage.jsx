@@ -38,7 +38,7 @@ function Field({ id, label, icon: Icon, children, focused, filled, invalid }) {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, ssoError } = useAuth();
   const navigate = useNavigate();
   const uid = useId();
 
@@ -69,6 +69,9 @@ export default function LoginPage() {
 
   useEffect(() => { document.title = 'Sign in · Shiksha Drishti'; }, []);
 
+  // A VSK browser sign-in that was refused (e.g. this role has no dashboard here).
+  useEffect(() => { if (ssoError) setError(ssoError); }, [ssoError]);
+
   const fail = (msg) => { setError(msg); setShakeKey((k) => k + 1); };
 
   const handleSubmit = useCallback(async (e) => {
@@ -80,9 +83,10 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     try {
-      await login(username.trim().toLowerCase(), password);
+      // Sent as typed: VSK teacher codes are matched exactly; SD usernames are lower-cased by the API.
+      await login(username.trim(), password);
       try {
-        if (remember) localStorage.setItem(REMEMBER_KEY, username.trim().toLowerCase());
+        if (remember) localStorage.setItem(REMEMBER_KEY, username.trim());
         else localStorage.removeItem(REMEMBER_KEY);
       } catch { /* private mode: nothing to remember */ }
       navigate('/dashboard');
@@ -271,7 +275,7 @@ export default function LoginPage() {
 
             <footer className="sd-foot">
               <ShieldCheck size={15} aria-hidden="true" />
-              <span>For officers and teachers of Samagra Shiksha Chhattisgarh. Only your username is remembered on this device, never your password.</span>
+              <span>Use your Shiksha Drishti account, or the username / teacher code and password you use for VSK attendance. Only your username is remembered on this device, never your password.</span>
             </footer>
           </motion.div>
           <p className="sd-copyright">© Samagra Shiksha Chhattisgarh, Vidya Samiksha Kendra</p>

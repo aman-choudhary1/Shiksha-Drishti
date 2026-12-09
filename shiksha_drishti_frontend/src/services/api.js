@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    const isAuthRoute = err.config?.url?.includes('/auth/login') || err.config?.url?.includes('/auth/logout');
+    const isAuthRoute = ['/auth/login', '/auth/logout', '/auth/sso'].some((p) => err.config?.url?.includes(p));
     if (err.response?.status === 401 && !isAuthRoute) {
       localStorage.removeItem('sd_token');
       localStorage.removeItem('sd_user');
@@ -33,6 +33,7 @@ api.interceptors.response.use(
 // Auth
 export const authApi = {
   login: (data) => api.post('/auth/login', data),
+  sso: (code) => api.post('/auth/sso', { code }),
   logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me'),
 };

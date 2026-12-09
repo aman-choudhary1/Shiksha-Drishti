@@ -1,5 +1,14 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../services/api';
+import { createVskSso } from '../services/vskSso';
+
+// Sign in with VSK: a browser already signed in to another VSK portal opens
+// Shiksha Drishti without a password. Started at module load, before the
+// router can drop ?code= from the URL, and only when there is no session here.
+const sso = createVskSso('shiksha_drishti');
+const ssoStart = localStorage.getItem('sd_token')
+  ? null
+  : sso.start((code) => authApi.sso(code).then((res) => res.data));
 
 const AuthContext = createContext(null);
 
@@ -10,17 +19,36 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('sd_token'));
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [ssoPending, setSsoPending] = useState(Boolean(ssoStart));
+  const [ssoError, setSsoError] = useState('');
+
+  const saveSession = useCallback((data) => {
+    localStorage.setItem('sd_token', data.token);
+    localStorage.setItem('sd_user', JSON.stringify(data.user));
+    setToken(data.token);
+    setUser(data.user);
+    setAssignments(data.assignments || []);
+  }, []);
 
   const login = useCallback(async (username, password) => {
     const res = await authApi.login({ username, password });
-    const { token: newToken, user: newUser, assignments: newAssignments } = res.data;
-    localStorage.setItem('sd_token', newToken);
-    localStorage.setItem('sd_user', JSON.stringify(newUser));
-    setToken(newToken);
-    setUser(newUser);
-    setAssignments(newAssignments || []);
-    return newUser;
-  }, []);
+    saveSession(res.data);
+    // A VSK account: remember the sign-in in this browser so the other
+    // VSK portals open without a password. No-op for an SD account.
+    await sso.bind(res.data.sso_bind_code);
+    return res.data.user;
+  }, [saveSession]);
+
+  // Finish a browser sign-in started at module load.
+  useEffect(() => {
+    if (!ssoStart) return undefined;
+    let live = true;
+    ssoStart
+      .then((data) => { if (live && data?.token) saveSession(data); })
+      .catch((err) => { if (live) setSsoError(err.response?.data?.error || 'VSK sign-in failed. Please sign in with your password.'); })
+      .finally(() => { if (live) { setSsoPending(false); setLoading(false); } });
+    return () => { live = false; };
+  }, [saveSession]);
 
 
   const clearSession = useCallback(() => {
@@ -41,6 +69,8 @@ export function AuthProvider({ children }) {
       /* ignore */
     } finally {
       clearSession();
+      // End this browser's VSK sign-in too, so the next portal asks for a password.
+      await sso.logout();
     }
   }, [clearSession]);
 
@@ -48,7 +78,7 @@ export function AuthProvider({ children }) {
   const refreshMe = useCallback(async () => {
     const currentToken = localStorage.getItem('sd_token');
     if (!currentToken) {
-      setLoading(false);
+      if (!ssoStart) setLoading(false);
       return;
     }
     try {
@@ -73,7 +103,7 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   return (
-    <AuthContext.Provider value={{ user, token, assignments, loading, login, logout, refreshMe }}>
+    <AuthContext.Provider value={{ user, token, assignments, loading, ssoPending, ssoError, login, logout, refreshMe }}>
       {children}
     </AuthContext.Provider>
   );
