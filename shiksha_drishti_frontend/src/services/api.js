@@ -84,6 +84,7 @@ export const principalApi = {
   getExams: (params) => api.get('/principal/exams', { params }),
   getLearningOutcomes: (params) => api.get('/principal/learning-outcomes', { params }),
   getSubjectBenchmark: (params) => api.get('/principal/subject-benchmark', { params }),
+  getUdiseMarks: (params) => api.get('/principal/udise-marks', { params }),
 };
 
 // Cluster Academic Coordinator (CAC) APIs

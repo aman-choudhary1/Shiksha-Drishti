@@ -1,0 +1,76 @@
+/* School Marks Report (principal): reuses StudentInsights.css for intro, findings, help, move bars. */
+.smr { display: flex; flex-direction: column; gap: 16px; }
+.smr-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.smr-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 800; color: #0d1f1e; }
+.smr-head h2 svg { color: #0d7f74; }
+.smr-head p { margin: 4px 0 0; font-size: 0.84rem; color: #5b6f6c; font-weight: 600; }
+
+.smr-state { display: flex; align-items: center; gap: 10px; padding: 28px; border-radius: 16px; background: #fff; border: 1px solid #e4ecea; color: #33504c; font-weight: 700; justify-content: center; }
+.smr-state.err { color: #be123c; background: #fff7f8; border-color: #fecdd3; }
+.smr-spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #cfe6e1; border-top-color: #0d7f74; animation: smr-spin .8s linear infinite; }
+@keyframes smr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .smr-spin { animation-duration: 2.4s; } }
+
+.smr-groupbar { display: flex; gap: 2px; border-radius: 10px; overflow: hidden; background: #eef3f2; }
+.smr-groupbar span { display: grid; place-items: center; min-width: 3px; color: #fff; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+
+.smr-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.smr-group { border: 1px solid #e4ecea; border-top: 4px solid var(--c); border-radius: 14px; padding: 12px 14px; background: #fbfdfc; }
+.smr-group-head span { display: block; font-weight: 800; color: #0d1f1e; font-size: 0.9rem; }
+.smr-group-head small { font-size: 0.76rem; color: #5b6f6c; font-weight: 600; }
+.smr-group-value { margin-top: 8px; font-size: 1.6rem; font-weight: 900; color: var(--c); letter-spacing: -0.02em; }
+.smr-group-value small { font-size: 0.78rem; color: #5b6f6c; font-weight: 700; letter-spacing: 0; }
+.smr-group dl { display: flex; gap: 18px; margin: 6px 0 0; }
+.smr-group dl div { display: flex; flex-direction: column; }
+.smr-group dt { font-size: 0.7rem; color: #7b8c8a; font-weight: 700; }
+.smr-group dd { margin: 0; font-weight: 800; color: #0d1f1e; font-size: 0.9rem; }
+.smr-group p { margin: 10px 0 0; font-size: 0.8rem; line-height: 1.6; color: #33504c; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif; }
+@media (max-width: 900px) { .smr-groups { grid-template-columns: minmax(0, 1fr); } }
+
+.smr-subhead { margin: 18px 0 6px; font-size: 0.86rem; font-weight: 800; color: #0d1f1e; }
+
+.smr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .smr-two { grid-template-columns: minmax(0, 1fr); } }
+
+.smr-bench { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.smr-bench-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 56px; gap: 12px; align-items: center; }
+.smr-bench-label { font-weight: 800; font-size: 0.86rem; color: #0d1f1e; }
+.smr-bench-label small { display: block; font-size: 0.72rem; color: #7b8c8a; font-weight: 600; }
+.smr-bench-track { height: 22px; border-radius: 8px; background: #eef3f2; overflow: hidden; }
+.smr-bench-track span { display: block; height: 100%; border-radius: 8px; }
+.smr-bench-row b { text-align: right; font-size: 0.95rem; color: #0d1f1e; }
+
+.smr-table { max-height: 560px; border: 1px solid #e4ecea; border-radius: 12px; }
+.smr-table th { font-weight: 800 !important; color: #33504c !important; background: #f5f9f8 !important; font-size: 0.76rem !important; white-space: nowrap; }
+.smr-table td { font-size: 0.82rem; }
+.smr-muted { color: #7b8c8a !important; }
+.smr-name { font-weight: 700 !important; color: #0d1f1e !important; }
+.smr-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 80%, #0d1f1e); background: color-mix(in srgb, var(--c) 13%, #fff); border: 1px solid color-mix(in srgb, var(--c) 30%, #fff); }
+
+.smr-growth { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: center; }
+.smr-growth-avg { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.smr-growth-avg div { display: flex; flex-direction: column; }
+.smr-growth-avg small { font-size: 0.72rem; color: #7b8c8a; font-weight: 700; }
+.smr-growth-avg b { font-size: 1.5rem; font-weight: 900; color: #0d1f1e; }
+.smr-growth .si-move-label b { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 900px) { .smr-growth { grid-template-columns: minmax(0, 1fr); } }
+.smr-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.smr-listbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.smr-listbar .sdx-seg { flex-wrap: wrap; }
+.smr-count { margin-left: 4px; font-size: 0.7rem; opacity: 0.75; }
+.smr-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.smr-select, .smr-search { height: 36px; border: 1px solid #d6e2df; border-radius: 10px; background: #fff; font: inherit; font-size: 0.82rem; font-weight: 600; color: #0d1f1e; }
+.smr-select { padding: 0 10px; }
+.smr-search { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; color: #7b8c8a; }
+.smr-search input { border: none; outline: none; font: inherit; color: #0d1f1e; width: 160px; background: transparent; }
+.smr-select:focus-visible, .smr-search:focus-within { outline: 2px solid #0d7f74; outline-offset: 1px; }
+.smr-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #0d7f74; background: #0d7f74; color: #fff; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.smr-btn:hover { background: #0b6b62; }
+.smr-btn:disabled { opacity: 0.5; cursor: default; }
+.smr-btn:focus-visible { outline: 2px solid #0d7f74; outline-offset: 2px; }
+.smr-more { margin-top: 10px; }
+.smr-table .si-sub { white-space: nowrap; }
+.smr-table th, .smr-table td { padding: 7px 9px !important; }
+.smr-table th:first-child, .smr-table td:first-child { padding-left: 14px !important; }

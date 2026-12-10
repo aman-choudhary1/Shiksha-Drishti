@@ -32,6 +32,7 @@ import { principalApi } from '../../services/api';
 import { exportSchoolSubjectBenchmarkXlsx } from '../../utils/excelExport';
 import ClassWiseAnalysisTab from './ClassWiseAnalysisTab';
 import AcademicOverview from './AcademicOverview';
+import SchoolMarksReport from './SchoolMarksReport';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
@@ -742,6 +743,12 @@ export default function PrincipalDashboard() {
             icon={<AssignmentTurnedIn sx={{ fontSize: 16 }} />}
             iconPosition="start"
             label={`Faculty (${teachers.length})`}
+          />
+          <Tab
+            value={8}
+            icon={<Insights sx={{ fontSize: 16 }} />}
+            iconPosition="start"
+            label="UDISE+ Marks"
           />
         </Tabs>
       </Card>
@@ -2879,6 +2886,11 @@ export default function PrincipalDashboard() {
       {/* ── TAB 7: Overall Academic Analytics (UDISE – State-wide data) ── */}
       {currentTab === 7 && (
         <AcademicOverview />
+      )}
+
+      {/* ── TAB 8: School Marks Report (real UDISE+ previous-year marks) ── */}
+      {currentTab === 8 && (
+        <SchoolMarksReport udise={user?.role === 'SCHOOL_ADMIN' ? undefined : searchParams.get('udise') || undefined} />
       )}
 
       {/* ── Modal: Student 360° Detailed Performance View ── */}

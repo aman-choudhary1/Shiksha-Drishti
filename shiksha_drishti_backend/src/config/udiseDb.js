@@ -30,4 +30,27 @@ if (udisePool) {
   udisePool.on('error', (err) => console.warn('[SD-UdiseDB] pool error:', err.message));
 }
 
-module.exports = { udisePool, udiseConfigured: configured };
+// Small pool for live, single-school reads (School Marks Report): index scans
+// on udise_sch_code / student_pen that finish in milliseconds. Kept apart from
+// udisePool so a long snapshot build never queues a principal's request.
+const udiseLivePool = configured
+  ? new Pool({
+      host: process.env.UDISE_DB_HOST,
+      port: Number(process.env.UDISE_DB_PORT) || 5432,
+      database: process.env.UDISE_DB_NAME,
+      user: process.env.UDISE_DB_USER,
+      password: process.env.UDISE_DB_PASSWORD,
+      max: 4,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 15000,
+      keepAlive: true,
+      application_name: 'shiksha_drishti_school_marks',
+      options: '-c default_transaction_read_only=on -c statement_timeout=45000',
+    })
+  : null;
+
+if (udiseLivePool) {
+  udiseLivePool.on('error', (err) => console.warn('[SD-UdiseDB] live pool error:', err.message));
+}
+
+module.exports = { udisePool, udiseLivePool, udiseConfigured: configured };
