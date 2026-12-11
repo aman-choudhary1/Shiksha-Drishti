@@ -106,6 +106,7 @@ export const blockApi = {
   getSchools: (params) => api.get('/block/schools', { params }),
   getQuestions: (params) => api.get('/block/questions', { params }),
   getFaculty: (params) => api.get('/block/faculty', { params }),
+  getUdiseMarks: (params) => api.get('/block/udise-marks', { params }),
 };
 
 // District Education Officer (DEO) / District Admin APIs

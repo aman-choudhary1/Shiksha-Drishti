@@ -29,4 +29,25 @@ router.get('/schools', getBlockSchools);
 router.get('/questions', getBlockQuestionAnalytics);
 router.get('/faculty', getBlockFacultyMatrix);
 
+// UDISE+ marks of the whole block, aggregates only (no student names or
+// rows): services/blockMarks.service.js. A block officer always gets their
+// own block; district / state users pass ?block_cd=.
+router.get('/udise-marks', async (req, res, next) => {
+  try {
+    const { blockReport } = require('../services/blockMarks.service');
+    const { ReportError } = require('../services/schoolMarks.service');
+    const own = ['BLOCK_OFFICER', 'BEO'].includes(req.user.role);
+    const blockCd = String(own ? req.user.scope_value || '' : (req.query.block_cd || req.user.scope_value || ''));
+    if (!blockCd) return res.status(400).json({ error: 'No block is linked to this account' });
+    try {
+      return res.json(await blockReport(blockCd, req.query.year || '2026-27'));
+    } catch (err) {
+      if (err instanceof ReportError) return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;

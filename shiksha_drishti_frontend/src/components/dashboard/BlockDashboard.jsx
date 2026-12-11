@@ -28,6 +28,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { blockApi } from '../../services/api';
 import { useSnackbar } from 'notistack';
+import BlockMarksReport from './BlockMarksReport';
 
 const GRADE_COLORS = {
   a_plus: '#10b981', // Emerald
@@ -218,8 +219,9 @@ export default function BlockDashboard() {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
 
-  // Tab State: 0: Overview, 1: Clusters, 2: Schools, 3: Questions, 4: Faculty
-  const [activeTab, setActiveTab] = useState(0);
+  // Tab State: 0: Overview, 1: Clusters, 2: Schools, 3: Questions, 4: Faculty, 5: UDISE+ marks
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => (searchParams.get('tab') === 'udise' ? 5 : 0));
 
   // Data States
   const [loading, setLoading] = useState(true);
@@ -610,6 +612,7 @@ export default function BlockDashboard() {
           <Tab value={3} icon={<AutoAwesome sx={{ fontSize: 18 }} />} iconPosition="start" label={`प्रश्न एवं LO निदानात्मक (${questions.length})`} />
           */}
           <Tab value={4} icon={<People sx={{ fontSize: 18 }} />} iconPosition="start" label={`शिक्षक एवं CAC मैट्रिक्स (${faculty.length})`} />
+          <Tab value={5} icon={<Assessment sx={{ fontSize: 18 }} />} iconPosition="start" label="UDISE+ अंक रिपोर्ट" />
         </Tabs>
       </Paper>
 
@@ -1405,6 +1408,9 @@ export default function BlockDashboard() {
           </Card>
         </motion.div>
       )}
+
+      {/* TAB 5: UDISE+ marks of the whole block (aggregates only) */}
+      {activeTab === 5 && <BlockMarksReport />}
 
       {/* ═══════════════════════════════════════════════════════════
           TAB 4: FACULTY & CAC ROSTER MATRIX

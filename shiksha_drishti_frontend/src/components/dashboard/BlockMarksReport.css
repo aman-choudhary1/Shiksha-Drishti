@@ -1,0 +1,30 @@
+/* Block Marks Report: extras on top of SchoolMarksReport.css (smr-*) and
+   StudentInsights.css (si-*). */
+.bmr-avg { display: inline-flex; flex-direction: column; gap: 4px; min-width: 76px; }
+.bmr-avg b { font-size: 0.86rem; }
+.bmr-avg-track { display: block; height: 5px; border-radius: 99px; background: #eef2f7; overflow: hidden; }
+.bmr-avg-track span { display: block; height: 100%; border-radius: 99px; }
+
+.bmr-school b { color: #0d1f1e; font-weight: 700; }
+.bmr-school .si-sub { white-space: normal; }
+
+.bmr-tall { max-height: none; }
+.bmr-click { cursor: pointer; }
+
+.bmr-linkbtn { all: unset; cursor: pointer; font-weight: 800; color: #0f172a; border-radius: 4px; }
+.bmr-linkbtn:hover { color: #0284c7; text-decoration: underline; }
+.bmr-linkbtn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
+
+.bmr-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.bmr-mini > div { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: baseline;
+  padding: 10px 12px; border-radius: 12px; background: #f7f9fc; border: 1px solid #eef2f7; }
+.bmr-mini span { grid-column: 1 / -1; font-size: 0.74rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
+.bmr-mini b { font-size: 0.95rem; }
+.bmr-mini small { font-size: 0.7rem; color: #7b8c8a; font-weight: 600; }
+
+.bmr-growth-avg { margin-bottom: 14px; }
+.bmr-quality { display: flex; flex-direction: column; gap: 10px; }
+.bmr-quality .si-move-bar span { color: #fff; }
+
+@media (max-width: 600px) { .bmr-mini { grid-template-columns: minmax(0, 1fr); } }
+.bmr-scroll { max-height: 460px; }
