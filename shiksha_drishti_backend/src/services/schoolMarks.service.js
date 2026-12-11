@@ -121,7 +121,7 @@ function groupStats(list) {
 
 async function fetchRegister(udise, reg) {
   const { rows } = await udiseLivePool.query(
-    `SELECT student_pen AS pen, student_name AS name, gender AS g, social_category AS cat,
+    `SELECT id::text AS id, student_pen AS pen, student_name AS name, gender AS g, social_category AS cat,
             class AS cls, section AS sec, extra->>'examMarksPY' AS mk, extra->>'attendencePy' AS att,
             extra->>'classPY' AS cpy, extra->>'cwsnYn' AS cwsn
      FROM public.${reg.table}
@@ -242,6 +242,7 @@ async function build(udise, year) {
     const prev = prevRow ? parseMarks(prevRow.mk).marks ?? null : null;
     const att = /^[0-9]+$/.test(String(r.att || '')) ? Number(r.att) : null;
     students.push({
+      id: r.id,
       pen: r.pen || null,
       name: (r.name || '').trim() || '—',
       cls: String(r.cls),
@@ -343,10 +344,10 @@ async function build(udise, year) {
     growth,
     // One row per student with marks, for the lists on the page. Arrays, not
     // objects: a large school has ~6,000 students and the API is not gzipped.
-    studentCols: ['name', 'cls', 'sec', 'marks', 'prev', 'group', 'classGroup'],
+    studentCols: ['name', 'cls', 'sec', 'marks', 'prev', 'group', 'classGroup', 'id'],
     students: students
       .sort((a, b) => b.marks - a.marks)
-      .map((s) => [s.name, s.cls, s.sec, r1(s.marks), s.prev == null ? null : r1(s.prev), s.group, s.classGroup]),
+      .map((s) => [s.name, s.cls, s.sec, r1(s.marks), s.prev == null ? null : r1(s.prev), s.group, s.classGroup, s.id]),
     generatedAt: new Date().toISOString(),
   };
 }
@@ -366,4 +367,4 @@ async function schoolReport(udise, year = '2026-27') {
   return data;
 }
 
-module.exports = { schoolReport, ReportError };
+module.exports = { schoolReport, ReportError, REGISTERS, parseMarks, classLabel };

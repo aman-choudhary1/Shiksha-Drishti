@@ -4,7 +4,7 @@
 // between; then compared with the block, district and state, class by class,
 // against the same students' marks a year earlier, and by gender, category
 // and attendance. Data: GET /principal/udise-marks (schoolMarks.service.js).
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import {
   Award, Users, AlertTriangle, TrendingUp, TrendingDown, BarChart3, Database, Info, Layers,
@@ -14,6 +14,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
 import { principalApi } from '../../services/api';
+import StudentProfile from './StudentProfile';
 import { SectionCard, KpiGrid, KpiCard, PageHead, Pill, ChartTooltip, ChartEmpty, axisProps, gridProps } from './stateKit';
 import './StudentInsights.css';
 import './SchoolMarksReport.css';
@@ -108,7 +109,7 @@ const LISTS = [
   ['all', 'All students', '#475569'],
 ];
 
-function StudentLists({ data, list, setList }) {
+function StudentLists({ data, list, setList, onPick }) {
   const [cls, setCls] = useState('ALL');
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(50);
@@ -188,7 +189,7 @@ function StudentLists({ data, list, setList }) {
               {rows.slice(0, limit).map((s, i) => (
                 <TableRow key={`${s.name}-${s.cls}-${i}`} hover>
                   <TableCell className="smr-muted">{i + 1}</TableCell>
-                  <TableCell className="smr-name">{title(s.name)}</TableCell>
+                  <TableCell className="smr-name"><button type="button" className="smr-namebtn" onClick={() => onPick(s.id)}>{title(s.name)}</button></TableCell>
                   <TableCell>{classLabel(s.cls)}{s.sec ? `-${s.sec}` : ''}</TableCell>
                   <TableCell align="right"><b style={{ color: s.marks < 33 ? FAIL : '#0f172a' }}>{s.marks}%</b></TableCell>
                   {data.growth && <TableCell align="right" className="smr-muted">{s.prev == null ? 'New' : `${s.prev}%`}</TableCell>}
@@ -262,7 +263,82 @@ function Summary({ data, onOpen }) {
   );
 }
 
-function Report({ data }) {
+/* Search any active student of the school (with or without marks) and open
+   their full record. */
+function StudentFinder({ year, udise, onPick }) {
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) { setResults(null); return undefined; }
+    const my = ++seq.current;
+    const t = setTimeout(async () => {
+      setBusy(true);
+      try {
+        const res = await principalApi.searchUdiseStudents({ q: term, year, udise: udise || undefined });
+        if (my === seq.current) setResults(res.data.students || []);
+      } catch {
+        if (my === seq.current) setResults([]);
+      } finally {
+        if (my === seq.current) setBusy(false);
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [q, year, udise]);
+
+  return (
+    <SectionCard icon={<Search size={18} />} title="Student profile" color="#0ea5e9"
+      subtitle="Find any student by name, PEN or admission number to see their full UDISE+ record">
+      <div className="smr-finder">
+        <label className="smr-finder-box">
+          <Search size={18} aria-hidden="true" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="बच्चे का नाम, PEN या प्रवेश क्रमांक लिखें…" aria-label="Search a student" />
+          {busy && <span className="smr-spin" aria-label="Searching" />}
+        </label>
+        {results && results.length === 0 && !busy && <p className="smr-finder-note" lang="hi">इस नाम / नंबर से कोई बच्चा नहीं मिला।</p>}
+        {results && results.length > 0 && (
+          <ul className="smr-finder-results">
+            {results.map((r) => (
+              <li key={r.id}>
+                <button type="button" onClick={() => onPick(r.id, r.name)}>
+                  <span className="smr-finder-av" aria-hidden="true">{String(r.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+                  <span>
+                    <span className="smr-finder-name">{title(r.name)}</span>
+                    <span className="smr-finder-sub">{r.classLabel}{r.sec ? `-${r.sec}` : ''}{r.pen ? ` · PEN ${r.pen}` : ''}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!results && <p className="smr-finder-note" lang="hi">कम से कम 2 अक्षर लिखें। नीचे की सूची में किसी भी बच्चे के नाम पर क्लिक करके भी पूरी जानकारी देख सकते हैं।</p>}
+      </div>
+    </SectionCard>
+  );
+}
+
+function Report({ data, udise }) {
+  const [profile, setProfile] = useState(null);
+  const standing = useMemo(() => {
+    if (!profile) return null;
+    const s = data.students.find((x) => x.id === profile.id);
+    if (!s) return { name: profile.name };
+    const inClass = data.students.filter((x) => x.cls === s.cls);
+    const cls = data.byClass.find((c) => c.cls === s.cls);
+    return {
+      ...s,
+      exam: data.exam,
+      classRank: 1 + inClass.filter((x) => x.marks > s.marks).length,
+      classSize: inClass.length,
+      schoolRank: 1 + data.students.filter((x) => x.marks > s.marks).length,
+      schoolSize: data.students.length,
+      classAvg: cls ? cls.avg : null,
+    };
+  }, [profile, data]);
+  const pick = (id, name) => setProfile({ id: String(id), name });
   const [showAbout, setShowAbout] = useState(false);
   const [list, setList] = useState('below');
   const openList = (k) => {
@@ -306,6 +382,7 @@ function Report({ data }) {
   return (
     <>
       <Summary data={data} onOpen={openList} />
+      <StudentFinder year={data.year} udise={udise} onPick={pick} />
 
       <div className="si-intro" lang="hi">
         <Info size={16} aria-hidden="true" />
@@ -572,7 +649,7 @@ function Report({ data }) {
         ))}
       </div>
 
-      <div id="smr-lists" className="smr-anchor"><StudentLists data={data} list={list} setList={setList} /></div>
+      <div id="smr-lists" className="smr-anchor"><StudentLists data={data} list={list} setList={setList} onPick={pick} /></div>
 
       <p className="si-foot">
         <Database size={13} />
@@ -582,6 +659,7 @@ function Report({ data }) {
         {data.repeaters.count > 0 && ` ${fmt(data.repeaters.count)} students are repeating their class (average ${data.repeaters.avg}%, others ${data.repeaters.othersAvg}%).`}
         {' '}Block, district and state averages come from the Student Insights snapshot.
       </p>
+      <StudentProfile id={profile?.id} year={data.year} udise={udise} standing={standing} onClose={() => setProfile(null)} />
     </>
   );
 }
@@ -649,7 +727,7 @@ export default function SchoolMarksReport({ udise }) {
             : `No marks are recorded for this school's ${fmt(data.coverage.total)} students in the ${data.exam} exam.`}
         </div>
       )}
-      {!loading && !error && data?.overall && <Report data={data} />}
+      {!loading && !error && data?.overall && <Report data={data} udise={udise} />}
     </div>
   );
 }

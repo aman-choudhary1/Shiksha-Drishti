@@ -48,4 +48,37 @@ router.get('/udise-marks', asyncHandler(async (req, res) => {
   }
 }));
 
+// One student's full UDISE+ record (services/schoolStudent.service.js).
+// Same school rule as above; contact details only for the school's own login.
+function udiseFor(req) {
+  const own = ['SCHOOL_ADMIN', 'TEACHER'].includes(req.user.role);
+  return { own, udise: String(own ? req.user.primary_udise || '' : (req.query.udise || req.user.primary_udise || '')) };
+}
+
+router.get('/udise-students', asyncHandler(async (req, res) => {
+  const { search } = require('../services/schoolStudent.service');
+  const { ReportError } = require('../services/schoolMarks.service');
+  const { udise } = udiseFor(req);
+  if (!udise) return res.status(400).json({ error: 'No school is linked to this account' });
+  try {
+    res.json(await search(udise, req.query.q, req.query.year || '2026-27'));
+  } catch (err) {
+    if (err instanceof ReportError) return res.status(err.status).json({ error: err.message });
+    throw err;
+  }
+}));
+
+router.get('/udise-students/:id', asyncHandler(async (req, res) => {
+  const { detail } = require('../services/schoolStudent.service');
+  const { ReportError } = require('../services/schoolMarks.service');
+  const { udise, own } = udiseFor(req);
+  if (!udise) return res.status(400).json({ error: 'No school is linked to this account' });
+  try {
+    res.json(await detail(udise, req.params.id, req.query.year || '2026-27', { contact: own }));
+  } catch (err) {
+    if (err instanceof ReportError) return res.status(err.status).json({ error: err.message });
+    throw err;
+  }
+}));
+
 module.exports = router;
