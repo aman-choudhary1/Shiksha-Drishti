@@ -14,7 +14,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
 import { principalApi } from '../../services/api';
-import { SectionCard, Pill, ChartTooltip, ChartEmpty, axisProps, gridProps } from './stateKit';
+import { SectionCard, KpiGrid, KpiCard, PageHead, Pill, ChartTooltip, ChartEmpty, axisProps, gridProps } from './stateKit';
 import './StudentInsights.css';
 import './SchoolMarksReport.css';
 
@@ -28,7 +28,8 @@ const GROUP = {
   below: { label: 'Below average', hi: 'औसत से नीचे', color: LOW },
 };
 const BAND_COLORS = { 1: '#d9485f', 2: '#e2733a', 3: '#d49a2a', 4: '#3c9f78', 5: '#0d7f74', 6: '#0b5c55' };
-const AREA = { School: '#0d7f74', Block: '#a7c4bf', District: '#7fa8c9', State: '#c9b27f' };
+const AREA = { School: '#0d7f74', Block: '#6366f1', District: '#0ea5e9', State: '#f59e0b' };
+const ATT_COLORS = ['#e11d48', '#f97316', '#0ea5e9', '#059669'];
 const GENDER_HI = { Boys: 'लड़के', Girls: 'लड़कियाँ', Transgender: 'ट्रांसजेंडर' };
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
@@ -107,8 +108,7 @@ const LISTS = [
   ['all', 'All students', '#475569'],
 ];
 
-function StudentLists({ data }) {
-  const [list, setList] = useState('below');
+function StudentLists({ data, list, setList }) {
   const [cls, setCls] = useState('ALL');
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(50);
@@ -210,94 +210,69 @@ function StudentLists({ data }) {
   );
 }
 
-/* The headline numbers as cards: the school average against its block /
-   district / state, the three groups, and four counts to act on. */
-function Summary({ data }) {
+/* The headline numbers as KPI cards, in the Student Insights style. Group
+   cards open the matching student list. */
+function Summary({ data, onOpen }) {
   const o = data.overall;
   const g = o.groups;
   const bm = data.benchmark;
   const gr = data.growth;
   const share = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
-  const compare = [['Block', 'ब्लॉक', bm.block], ['District', 'ज़िला', bm.district], ['State', 'राज्य', bm.state]].filter(([, , v]) => v != null);
-  const stats = [
-    { label: 'Scored below 33%', hi: 'फेल होने की कगार पर', value: fmt(o.below33), pct: share(o.below33, o.n), sub: 'of students', color: o.below33 ? FAIL : '#64748b', icon: <AlertTriangle size={18} /> },
-    { label: 'Marks recorded', hi: 'जिनके अंक दर्ज हैं', value: fmt(data.coverage.recorded), pct: share(data.coverage.recorded, data.coverage.total), sub: `of ${fmt(data.coverage.total)} students`, color: '#0284c7', icon: <Database size={18} /> },
-    ...(gr && gr.matched ? [
-      { label: 'Marks went up', hi: 'पिछले साल से 3+ अंक ज़्यादा', value: fmt(gr.improved), pct: share(gr.improved, gr.matched), sub: 'of matched students', color: '#059669', icon: <TrendingUp size={18} /> },
-      { label: 'Marks went down', hi: 'पिछले साल से 3+ अंक कम', value: fmt(gr.declined), pct: share(gr.declined, gr.matched), sub: 'of matched students', color: '#ea580c', icon: <TrendingDown size={18} /> },
-    ] : [
-      { label: 'Highest marks', hi: 'सबसे ज़्यादा अंक', value: `${o.max}%`, pct: o.max, sub: 'top score', color: '#059669', icon: <Award size={18} /> },
-      { label: 'Middle student', hi: 'आधे बच्चे इससे ऊपर', value: `${o.median}%`, pct: o.median, sub: 'median', color: '#0d9488', icon: <Scale size={18} /> },
-    ]),
-  ];
-  const groupSub = { top: `${o.cutoff}% or more`, middle: `${o.avg}% to ${o.cutoff}%`, below: `under ${o.avg}%` };
-  const groupName = { top: 'Top 5%', middle: 'Between', below: 'Below average' };
-
+  const signed = (v) => (v == null ? '' : `${v > 0 ? '+' : ''}${v}`);
+  const vsBlock = diff(o.avg, bm.block);
+  const areaLine = [bm.district != null && `ज़िला ${bm.district}%`, bm.state != null && `राज्य ${bm.state}%`].filter(Boolean).join(' · ');
   return (
-    <section className="smr-cards" aria-label="Summary">
-      <article className="smr-card smr-card-avg">
-        <header className="smr-card-head">
-          <span className="smr-card-icon" style={{ '--c': TOP }} aria-hidden="true"><Target size={18} /></span>
-          <div><h4>School average</h4><small lang="hi">स्कूल का औसत</small></div>
-        </header>
-        <div className="smr-avg-big">{o.avg}<small>%</small></div>
-        <p className="smr-avg-caption" lang="hi">{fmt(o.n)} बच्चों का औसत, {data.exam} परीक्षा</p>
-        <ul className="smr-avg-compare">
-          {compare.map(([k, hi, v]) => (
-            <li key={k}>
-              <span className="smr-avg-name">{k}<small lang="hi">{hi}</small></span>
-              <span className="smr-avg-track" aria-hidden="true">
-                <i style={{ width: `${Math.min(100, v)}%`, background: AREA[k] }} />
-                <em style={{ left: `${Math.min(100, o.avg)}%` }} title={`School ${o.avg}%`} />
-              </span>
-              <b>{v}%</b>
-              <Delta value={diff(o.avg, v)} />
-            </li>
-          ))}
-        </ul>
-        <p className="smr-avg-note"><i aria-hidden="true" /> line = your school</p>
-      </article>
-
-      <article className="smr-card smr-card-groups">
-        <header className="smr-card-head">
-          <span className="smr-card-icon" style={{ '--c': TOP }} aria-hidden="true"><Users size={18} /></span>
-          <div><h4>Students in three groups</h4><small lang="hi">बच्चे तीन समूहों में, कुल {fmt(o.n)}</small></div>
-        </header>
-        <GroupBar groups={g} height={30} />
-        <div className="smr-grp-cols">
-          {['top', 'middle', 'below'].map((k) => (
-            <div key={k} className="smr-grp" style={{ '--c': GROUP[k].color }}>
-              <span className="smr-grp-name"><i aria-hidden="true" />{groupName[k]}</span>
-              <b>{fmt(g[k].count)}</b>
-              <span className="smr-grp-pct">{g[k].pct}% of students</span>
-              <span className="smr-grp-range">{groupSub[k]}</span>
-              <span className="smr-grp-hi" lang="hi">{GROUP[k].hi}</span>
-            </div>
-          ))}
-        </div>
-      </article>
-
-      <div className="smr-stats">
-        {stats.map((s) => (
-          <article key={s.label} className="smr-card smr-stat" style={{ '--c': s.color }}>
-            <div className="smr-stat-top">
-              <span className="smr-card-icon" aria-hidden="true">{s.icon}</span>
-              <span className="smr-stat-pct">{s.pct}%</span>
-            </div>
-            <b className="smr-stat-value">{s.value}</b>
-            <span className="smr-stat-label">{s.label}</span>
-            <span className="smr-stat-hi" lang="hi">{s.hi}</span>
-            <span className="smr-stat-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(2, s.pct))}%` }} /></span>
-            <span className="smr-stat-sub">{s.pct}% {s.sub}</span>
-          </article>
-        ))}
-      </div>
-    </section>
+    <KpiGrid cols={4}>
+      <KpiCard label="School average" value={`${o.avg}%`} icon={<Target size={20} />} color="#0d7f74" gradientTo="#4cbfb0"
+        badge={bm.block != null ? `Block ${bm.block}% (${signed(vsBlock)})` : `${data.exam} exam`} progress={o.avg}
+        sub={<span lang="hi">{areaLine || `${fmt(o.n)} बच्चों का औसत`}</span>} />
+      <KpiCard label="Top 5% students" value={fmt(g.top.count)} icon={<Award size={20} />} color="#059669" gradientTo="#34d399"
+        badge={`${g.top.pct}%`} progress={g.top.pct * 5} onClick={() => onOpen('top')}
+        sub={<span lang="hi">{o.cutoff}% या ज़्यादा अंक</span>} />
+      <KpiCard label="Between average and top" value={fmt(g.middle.count)} icon={<Users size={20} />} color="#0284c7" gradientTo="#38bdf8"
+        badge={`${g.middle.pct}%`} progress={g.middle.pct} onClick={() => onOpen('middle')}
+        sub={<span lang="hi">{o.avg}% से {o.cutoff}% के बीच</span>} />
+      <KpiCard label="Below school average" value={fmt(g.below.count)} icon={<TrendingDown size={20} />} color="#ea580c" gradientTo="#fbbf24"
+        badge={`${g.below.pct}%`} progress={g.below.pct} onClick={() => onOpen('below')}
+        sub={<span lang="hi">{o.avg}% से कम, इन्हें मदद चाहिए</span>} />
+      <KpiCard label="Scored below 33%" value={fmt(o.below33)} icon={<AlertTriangle size={20} />} color="#e11d48" gradientTo="#fb7185"
+        badge={`${share(o.below33, o.n)}%`} progress={share(o.below33, o.n) * 5} onClick={o.below33 ? () => onOpen('fail') : undefined}
+        sub={<span lang="hi">फेल होने की कगार पर</span>} />
+      <KpiCard label="Marks recorded" value={fmt(data.coverage.recorded)} icon={<Database size={20} />} color="#7c3aed" gradientTo="#a78bfa"
+        badge={`${share(data.coverage.recorded, data.coverage.total)}%`} progress={share(data.coverage.recorded, data.coverage.total)}
+        sub={<span lang="hi">{fmt(data.coverage.total)} बच्चों में से</span>} />
+      {gr && gr.matched ? (
+        <>
+          <KpiCard label="Marks went up" value={fmt(gr.improved)} icon={<TrendingUp size={20} />} color="#0d9488" gradientTo="#5eead4"
+            badge={`${share(gr.improved, gr.matched)}%`} progress={share(gr.improved, gr.matched)}
+            sub={<span lang="hi">पिछले साल से 3+ अंक ज़्यादा</span>} />
+          <KpiCard label="Marks went down" value={fmt(gr.declined)} icon={<ArrowDownRight size={20} />} color="#be123c" gradientTo="#f97316"
+            badge={`${share(gr.declined, gr.matched)}%`} progress={share(gr.declined, gr.matched)} onClick={gr.bigFall ? () => onOpen('fall') : undefined}
+            sub={<span lang="hi">पिछले साल से 3+ अंक कम</span>} />
+        </>
+      ) : (
+        <>
+          <KpiCard label="Highest marks" value={`${o.max}%`} icon={<Award size={20} />} color="#0d9488" gradientTo="#5eead4"
+            badge="Top score" progress={o.max} sub={<span lang="hi">स्कूल में सबसे ज़्यादा अंक</span>} />
+          <KpiCard label="Middle student" value={`${o.median}%`} icon={<Scale size={20} />} color="#be123c" gradientTo="#f97316"
+            badge="Median" progress={o.median} sub={<span lang="hi">आधे बच्चे इससे ऊपर</span>} />
+        </>
+      )}
+    </KpiGrid>
   );
 }
 
 function Report({ data }) {
   const [showAbout, setShowAbout] = useState(false);
+  const [list, setList] = useState('below');
+  const openList = (k) => {
+    setList(k);
+    requestAnimationFrame(() => {
+      const el = document.getElementById('smr-lists');
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  };
   const [allFindings, setAllFindings] = useState(false);
   const o = data.overall;
   const g = o.groups;
@@ -330,7 +305,7 @@ function Report({ data }) {
 
   return (
     <>
-      <Summary data={data} />
+      <Summary data={data} onOpen={openList} />
 
       <div className="si-intro" lang="hi">
         <Info size={16} aria-hidden="true" />
@@ -398,7 +373,7 @@ function Report({ data }) {
         </button>
       </section>
 
-      <SectionCard icon={<Target size={18} />} title="Three groups of students" color={TOP}
+      <SectionCard icon={<Target size={18} />} title="Three groups of students" color="#059669"
         subtitle={`Top 5% (${o.cutoff}% or more), between the average and the top, and below the school average of ${o.avg}%`}>
         <GroupBar groups={g} />
         <div className="smr-groups">
@@ -439,7 +414,7 @@ function Report({ data }) {
       </SectionCard>
 
       <div className="smr-two">
-        <SectionCard icon={<Scale size={18} />} title="School vs block, district and state" color={TOP}
+        <SectionCard icon={<Scale size={18} />} title="School vs block, district and state" color="#6366f1"
           subtitle={`Average marks, ${data.exam} exam`}>
           <div className="smr-bench">
             {benchRows.map(([k, hi, v]) => (
@@ -455,7 +430,7 @@ function Report({ data }) {
           <Help>आपका स्कूल (गहरा हरा) बाकी पट्टियों से छोटा है तो स्कूल का औसत उस क्षेत्र से कम है।</Help>
         </SectionCard>
 
-        <SectionCard icon={<CalendarCheck size={18} />} title="Attendance and marks" color={TOP}
+        <SectionCard icon={<CalendarCheck size={18} />} title="Attendance and marks" color="#0284c7"
           subtitle="Average marks by days attended last year">
           {attKnown.length ? (
             <ResponsiveContainer width="100%" height={210}>
@@ -464,7 +439,8 @@ function Report({ data }) {
                 <XAxis dataKey="label" {...axisProps} />
                 <YAxis {...axisProps} domain={[0, 100]} />
                 <RTooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(13,127,116,0.06)' }} />
-                <Bar dataKey="avg" name="Average marks" fill="#0d7f74" radius={[6, 6, 0, 0]} maxBarSize={56}>
+                <Bar dataKey="avg" name="Average marks" radius={[6, 6, 0, 0]} maxBarSize={56}>
+                  {data.attendance.map((a, i) => <Cell key={a.label} fill={ATT_COLORS[Math.min(i, ATT_COLORS.length - 1)]} />)}
                   <LabelList dataKey="avg" position="top" formatter={(v) => (v == null ? '' : `${v}%`)} style={{ fontSize: 11, fontWeight: 800, fill: '#334155' }} />
                 </Bar>
               </BarChart>
@@ -474,7 +450,7 @@ function Report({ data }) {
         </SectionCard>
       </div>
 
-      <SectionCard icon={<Layers size={18} />} title="Class-wise benchmark" color={TOP}
+      <SectionCard icon={<Layers size={18} />} title="Class-wise benchmark" color="#7c3aed"
         subtitle="Each class split into its own top 5%, middle and below-average groups, and compared with the same class in the block and state">
         <TableContainer className="smr-table">
           <Table size="small">
@@ -529,7 +505,7 @@ function Report({ data }) {
       </SectionCard>
 
       {gr && gr.matched > 0 && (
-        <SectionCard icon={<TrendingUp size={18} />} title="Did the same students do better?" color={TOP}
+        <SectionCard icon={<TrendingUp size={18} />} title="Did the same students do better?" color="#0d9488"
           subtitle={`${fmt(gr.matched)} students found in both years: ${gr.prevExam} exam vs ${data.exam} exam`}>
           <div className="smr-growth">
             <div className="smr-growth-avg">
@@ -565,7 +541,7 @@ function Report({ data }) {
 
       <div className="smr-two">
         {[['Boys and girls', data.byGender, 'लड़के और लड़कियाँ'], ['Social category', data.byCategory, 'सामाजिक वर्ग']].map(([t, rows, hi]) => (
-          <SectionCard key={t} icon={<Users size={18} />} title={t} subtitle={hi} color={TOP}>
+          <SectionCard key={t} icon={<Users size={18} />} title={t} subtitle={hi} color={t === 'Boys and girls' ? '#db2777' : '#ea580c'}>
             <TableContainer className="smr-table">
               <Table size="small">
                 <TableHead>
@@ -596,7 +572,7 @@ function Report({ data }) {
         ))}
       </div>
 
-      <StudentLists data={data} />
+      <div id="smr-lists" className="smr-anchor"><StudentLists data={data} list={list} setList={setList} /></div>
 
       <p className="si-foot">
         <Database size={13} />
@@ -639,23 +615,30 @@ export default function SchoolMarksReport({ udise }) {
 
   return (
     <div className="smr">
-      <div className="smr-head">
-        <div>
-          <h2><School size={20} aria-hidden="true" /> Marks Report <Pill color={TOP}>Real UDISE+ data</Pill></h2>
-          <p>
-            {data ? `${title(data.school.name)}, ${title(data.school.block)}, ${title(data.school.district)}. ` : ''}
-            Overall marks of every student in the school, from the {examOf[year]} exam.
-          </p>
-        </div>
-        <div className="sdx-seg" role="tablist" aria-label="Exam year">
-          {Object.entries(examOf).map(([reg, exam]) => (
-            <button key={reg} type="button" role="tab" aria-selected={year === reg} className={year === reg ? 'on' : ''} style={{ '--c': TOP }}
-              onClick={() => setYear(reg)} disabled={loading}>
-              {exam} exam
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHead
+        icon={<School />}
+        title="UDISE+ Marks Report"
+        subtitle={data ? `${title(data.school.name)}, ${title(data.school.block)}, ${title(data.school.district)}` : 'Overall marks of every student in the school'}
+        color="#0d7f74"
+        color2="#0ea5e9"
+        chips={(
+          <>
+            <Pill color={TOP}>Real UDISE+ data</Pill>
+            <Pill color="#0284c7">{examOf[year]} exam</Pill>
+            {data?.coverage && <Pill color="#7c3aed">{fmt(data.coverage.total)} students</Pill>}
+          </>
+        )}
+        actions={(
+          <div className="sdx-seg" role="tablist" aria-label="Exam year">
+            {Object.entries(examOf).map(([reg, exam]) => (
+              <button key={reg} type="button" role="tab" aria-selected={year === reg} className={year === reg ? 'on' : ''} style={{ '--c': TOP }}
+                onClick={() => setYear(reg)} disabled={loading}>
+                {exam} exam
+              </button>
+            ))}
+          </div>
+        )}
+      />
 
       {loading && <div className="smr-state"><span className="smr-spin" /> Reading the UDISE+ register…</div>}
       {!loading && error && <div className="smr-state err"><AlertTriangle size={18} /> {error} <button type="button" className="si-link" onClick={load}>Try again</button></div>}
