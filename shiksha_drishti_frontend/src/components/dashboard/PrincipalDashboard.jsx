@@ -644,8 +644,8 @@ export default function PrincipalDashboard() {
         </Card>
       </motion.div>
 
-      {/* ── 2. Compact 5-KPI Wave Metric Row ── */}
-      <Box sx={{
+      {/* ── 2. Compact 5-KPI Wave Metric Row (hidden on the UDISE+ Marks tab, which has its own summary) ── */}
+      {currentTab !== 8 && <Box sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)', lg: 'repeat(5, 1fr)' },
         gap: 1.5,
@@ -655,7 +655,7 @@ export default function PrincipalDashboard() {
         {kpiCardsData.map((kpi, idx) => (
           <PrincipalKpiCard key={idx} {...kpi} />
         ))}
-      </Box>
+      </Box>}
 
       {/* ── 3. Tab Navigation (Fits 100% on Screen) ── */}
       <Card sx={{
