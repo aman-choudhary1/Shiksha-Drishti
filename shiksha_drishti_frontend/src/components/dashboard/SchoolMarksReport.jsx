@@ -22,10 +22,11 @@ const TOP = '#0d7f74';
 const MID = '#5fb3a7';
 const LOW = '#f97316';
 const FAIL = '#d9485f';
+// name: short Hindi label shown everywhere; en: English (CSV, tooltips).
 const GROUP = {
-  top: { label: 'Top 5%', hi: 'सबसे ऊपर के 5%', color: TOP },
-  middle: { label: 'Between average and top 5%', hi: 'औसत और टॉप 5% के बीच', color: MID },
-  below: { label: 'Below average', hi: 'औसत से नीचे', color: LOW },
+  top: { name: 'टॉप 5%', en: 'Top 5%', hi: 'सबसे ऊपर के 5% बच्चे', color: TOP },
+  middle: { name: 'बीच वाले', en: 'Between average and top 5%', hi: 'औसत और टॉप 5% के बीच', color: MID },
+  below: { name: 'औसत से नीचे', en: 'Below average', hi: 'इन्हें मदद चाहिए', color: LOW },
 };
 const BAND_COLORS = { 1: '#d9485f', 2: '#e2733a', 3: '#d49a2a', 4: '#3c9f78', 5: '#0d7f74', 6: '#0b5c55' };
 const AREA = { School: '#0d7f74', Block: '#a7c4bf', District: '#7fa8c9', State: '#c9b27f' };
@@ -79,7 +80,7 @@ function GroupBar({ groups, height = 34, labels = true }) {
         const w = (groups[k].count / total) * 100;
         if (!groups[k].count) return null;
         return (
-          <span key={k} style={{ width: `${w}%`, background: GROUP[k].color }} title={`${GROUP[k].label}: ${groups[k].count} (${groups[k].pct}%)`}>
+          <span key={k} style={{ width: `${w}%`, background: GROUP[k].color }} title={`${GROUP[k].name}: ${groups[k].count} (${groups[k].pct}%)`}>
             {labels && w >= 9 ? `${groups[k].pct}%` : ''}
           </span>
         );
@@ -93,25 +94,24 @@ function toCsv(rows) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = rows.map((s) => [
     s.name, classLabel(s.cls), s.sec, s.marks, s.prev ?? '', s.prev == null ? '' : Math.round((s.marks - s.prev) * 10) / 10,
-    GROUP[s.group]?.label, GROUP[s.classGroup]?.label,
+    GROUP[s.group]?.en, GROUP[s.classGroup]?.en,
   ].map(esc).join(','));
   return [head.map(esc).join(','), ...lines].join('\n');
 }
 
 const LISTS = [
-  ['top', 'Top 5%', TOP],
-  ['middle', 'Between', MID],
-  ['below', 'Below average', LOW],
-  ['fail', 'Below 33%', FAIL],
-  ['fall', 'Big fall (10+)', '#be123c'],
-  ['all', 'All students', '#475569'],
+  ['below', 'औसत से नीचे', LOW],
+  ['fail', '33% से कम', FAIL],
+  ['fall', '10+ अंक गिरे', '#be123c'],
+  ['middle', 'बीच वाले', MID],
+  ['top', 'टॉप 5%', TOP],
+  ['all', 'सभी बच्चे', '#475569'],
 ];
 
-function StudentLists({ data }) {
-  const [list, setList] = useState('below');
-  const [cls, setCls] = useState('ALL');
+function StudentLists({ data, list, setList, cls, setCls }) {
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(50);
+  useEffect(() => { setLimit(50); }, [list, cls]);
 
   const rows = useMemo(() => {
     let r = data.students;
@@ -143,45 +143,45 @@ function StudentLists({ data }) {
   return (
     <SectionCard
       icon={<Users size={18} />}
-      title="Student lists"
-      subtitle="Every student with recorded marks, by group. Download any list as a spreadsheet."
+      title="बच्चों की सूची"
+      subtitle="Student lists by group. Pick a list, filter by class, and download it as a spreadsheet."
       color={TOP}
-      action={<button type="button" className="smr-btn" onClick={download} disabled={!rows.length}><Download size={15} /> Download CSV</button>}
+      action={<button type="button" className="smr-btn" onClick={download} disabled={!rows.length}><Download size={15} /> Download (Excel)</button>}
     >
       <div className="smr-listbar">
-        <div className="sdx-seg" role="tablist">
+        <div className="sdx-seg" role="tablist" lang="hi">
           {LISTS.filter(([k]) => k !== 'fall' || data.growth).map(([k, l, c]) => (
             <button key={k} type="button" role="tab" aria-selected={list === k} className={list === k ? 'on' : ''} style={{ '--c': c }}
-              onClick={() => { setList(k); setLimit(50); }}>
+              onClick={() => setList(k)}>
               {l} <span className="smr-count">{fmt(count(k))}</span>
             </button>
           ))}
         </div>
         <div className="smr-filters">
           <select className="smr-select" value={cls} onChange={(e) => setCls(e.target.value)} aria-label="Class">
-            <option value="ALL">All classes</option>
+            <option value="ALL">सभी कक्षाएँ</option>
             {data.byClass.map((c) => <option key={c.cls} value={c.cls}>{c.label}</option>)}
           </select>
           <label className="smr-search">
             <Search size={15} aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a name" aria-label="Search a student by name" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="नाम से खोजें" aria-label="Search a student by name" />
           </label>
         </div>
       </div>
 
-      {rows.length === 0 ? <ChartEmpty height={120}>No students in this list.</ChartEmpty> : (
+      {rows.length === 0 ? <ChartEmpty height={120}>इस सूची में कोई बच्चा नहीं है।</ChartEmpty> : (
         <TableContainer className="smr-table">
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell>#</TableCell>
-                <TableCell>Student</TableCell>
-                <TableCell>Class</TableCell>
-                <TableCell align="right">Marks</TableCell>
-                {data.growth && <TableCell align="right">Last year</TableCell>}
-                {data.growth && <TableCell align="right">Change</TableCell>}
-                <TableCell>In the school</TableCell>
-                <TableCell>In the class</TableCell>
+                <TableCell>नाम</TableCell>
+                <TableCell>कक्षा</TableCell>
+                <TableCell align="right">अंक</TableCell>
+                {data.growth && <TableCell align="right">पिछले साल</TableCell>}
+                {data.growth && <TableCell align="right">बदलाव</TableCell>}
+                <TableCell>स्कूल में समूह</TableCell>
+                <TableCell>कक्षा में समूह</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -191,10 +191,10 @@ function StudentLists({ data }) {
                   <TableCell className="smr-name">{title(s.name)}</TableCell>
                   <TableCell>{classLabel(s.cls)}{s.sec ? `-${s.sec}` : ''}</TableCell>
                   <TableCell align="right"><b style={{ color: s.marks < 33 ? FAIL : '#0f172a' }}>{s.marks}%</b></TableCell>
-                  {data.growth && <TableCell align="right" className="smr-muted">{s.prev == null ? 'New' : `${s.prev}%`}</TableCell>}
+                  {data.growth && <TableCell align="right" className="smr-muted">{s.prev == null ? 'नया' : `${s.prev}%`}</TableCell>}
                   {data.growth && <TableCell align="right">{s.prev == null ? '—' : <Delta value={Math.round((s.marks - s.prev) * 10) / 10} />}</TableCell>}
-                  <TableCell><span className="smr-tag" style={{ '--c': GROUP[s.group].color }}>{GROUP[s.group].label}</span></TableCell>
-                  <TableCell><span className="smr-tag" style={{ '--c': GROUP[s.classGroup].color }}>{GROUP[s.classGroup].label}</span></TableCell>
+                  <TableCell><span className="smr-tag" style={{ '--c': GROUP[s.group].color }} lang="hi">{GROUP[s.group].name}</span></TableCell>
+                  <TableCell><span className="smr-tag" style={{ '--c': GROUP[s.classGroup].color }} lang="hi">{GROUP[s.classGroup].name}</span></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -203,45 +203,105 @@ function StudentLists({ data }) {
       )}
       {rows.length > limit && (
         <button type="button" className="si-link smr-more" onClick={() => setLimit((l) => l + 100)}>
-          Show more ({fmt(rows.length - limit)} left)
+          और दिखाएँ ({fmt(rows.length - limit)} बाकी)
         </button>
       )}
     </SectionCard>
   );
 }
 
+/* One sentence that answers "how is my school doing?", coloured like a
+   traffic light, with buttons that open the lists a principal acts on. */
+function Verdict({ data, onOpen }) {
+  const o = data.overall;
+  const g = o.groups;
+  const bm = data.benchmark;
+  const ref = bm.block != null ? ['ब्लॉक', bm.block] : bm.district != null ? ['ज़िले', bm.district] : bm.state != null ? ['राज्य', bm.state] : null;
+  const gap = ref ? diff(o.avg, ref[1]) : null;
+  const failPct = o.n ? (o.below33 / o.n) * 100 : 0;
+  const tone = (gap != null && gap < -2) || failPct >= 10 ? 'bad' : (gap == null || gap > 2) && failPct < 5 ? 'good' : 'warn';
+  const head = { good: 'स्कूल अच्छा कर रहा है', warn: 'स्कूल ठीक है, पर सुधार की जगह है', bad: 'स्कूल को ध्यान देने की ज़रूरत है' }[tone];
+  const Icon = tone === 'good' ? Award : AlertTriangle;
+  return (
+    <section className={`smr-verdict ${tone}`} lang="hi" aria-label="एक नज़र में">
+      <span className="smr-verdict-icon" aria-hidden="true"><Icon size={22} /></span>
+      <div className="smr-verdict-text">
+        <h3>{head}</h3>
+        <p>
+          स्कूल का औसत <b>{o.avg}%</b>
+          {gap != null && <>, जो {ref[0]} ({ref[1]}%) से <b>{Math.abs(gap) < 0.05 ? 'बराबर' : `${Math.abs(gap)} अंक ${gap < 0 ? 'कम' : 'ज़्यादा'}`}</b> है</>}।
+          {' '}<b>{fmt(g.below.count)} बच्चों ({g.below.pct}%)</b> को अतिरिक्त मदद चाहिए
+          {o.below33 > 0 ? <>, इनमें <b>{fmt(o.below33)} बच्चे 33% से भी कम</b> पर हैं।</> : '।'}
+        </p>
+      </div>
+      <div className="smr-verdict-actions">
+        {o.below33 > 0 && <button type="button" className="smr-act" style={{ '--c': FAIL }} onClick={() => onOpen('fail')}>33% से कम वाले ({fmt(o.below33)})</button>}
+        <button type="button" className="smr-act" style={{ '--c': LOW }} onClick={() => onOpen('below')}>मदद वाले बच्चे ({fmt(g.below.count)})</button>
+        <button type="button" className="smr-act" style={{ '--c': TOP }} onClick={() => onOpen('top')}>टॉप 5% ({fmt(g.top.count)})</button>
+      </div>
+    </section>
+  );
+}
+
+const SECTIONS = [
+  ['smr-groups', 'तीन समूह'],
+  ['smr-compare', 'ब्लॉक/ज़िले से तुलना'],
+  ['smr-classes', 'कक्षावार'],
+  ['smr-growth', 'पिछले साल से'],
+  ['smr-gender', 'लड़के-लड़कियाँ, वर्ग'],
+  ['smr-lists', 'बच्चों की सूची'],
+];
+
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
+
+function SectionNav({ hasGrowth }) {
+  return (
+    <nav className="smr-nav" aria-label="रिपोर्ट के हिस्से" lang="hi">
+      <span>सीधे जाएँ:</span>
+      {SECTIONS.filter(([id]) => id !== 'smr-growth' || hasGrowth).map(([id, l]) => (
+        <button key={id} type="button" onClick={() => goTo(id)}>{l}</button>
+      ))}
+    </nav>
+  );
+}
+
 /* The headline numbers in one calm panel: the school average against its
-   block / district / state, the three groups, and the four counts to act on. */
-function Summary({ data }) {
+   block / district / state, the three groups, and the counts to act on. */
+function Summary({ data, onOpen }) {
   const o = data.overall;
   const g = o.groups;
   const bm = data.benchmark;
   const gr = data.growth;
   const share = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
-  const compare = [['Block', 'ब्लॉक', bm.block], ['District', 'ज़िला', bm.district], ['State', 'राज्य', bm.state]].filter(([, , v]) => v != null);
+  const compare = [['ब्लॉक', bm.block], ['ज़िला', bm.district], ['राज्य', bm.state]].filter(([, v]) => v != null);
   const side = [
-    { label: 'Scored below 33%', hi: 'फेल होने की कगार पर', value: fmt(o.below33), sub: `${share(o.below33, o.n)}%`, color: o.below33 ? FAIL : '#64748b', icon: <AlertTriangle size={16} /> },
-    { label: 'Marks recorded', hi: 'जिनके अंक दर्ज हैं', value: fmt(data.coverage.recorded), sub: `of ${fmt(data.coverage.total)}`, color: '#0284c7', icon: <Database size={16} /> },
+    { label: '33% से कम अंक', hi: 'फेल होने की कगार पर', value: fmt(o.below33), sub: `${share(o.below33, o.n)}%`, color: o.below33 ? FAIL : '#64748b', icon: <AlertTriangle size={16} />, list: o.below33 ? 'fail' : null },
     ...(gr && gr.matched ? [
-      { label: 'Marks went up', hi: 'पिछले साल से 3+ अंक ज़्यादा', value: fmt(gr.improved), sub: `${share(gr.improved, gr.matched)}%`, color: '#059669', icon: <TrendingUp size={16} /> },
-      { label: 'Marks went down', hi: 'पिछले साल से 3+ अंक कम', value: fmt(gr.declined), sub: `${share(gr.declined, gr.matched)}%`, color: '#ea580c', icon: <TrendingDown size={16} /> },
+      { label: 'अंक बढ़े', hi: 'पिछले साल से 3+ अंक ज़्यादा', value: fmt(gr.improved), sub: `${share(gr.improved, gr.matched)}%`, color: '#059669', icon: <TrendingUp size={16} /> },
+      { label: 'अंक घटे', hi: 'पिछले साल से 3+ अंक कम', value: fmt(gr.declined), sub: `${share(gr.declined, gr.matched)}%`, color: '#ea580c', icon: <TrendingDown size={16} />, list: gr.bigFall ? 'fall' : null },
     ] : [
-      { label: 'Highest marks', hi: 'सबसे ज़्यादा अंक', value: `${o.max}%`, sub: '', color: '#059669', icon: <Award size={16} /> },
-      { label: 'Middle student', hi: 'आधे बच्चे इससे ऊपर', value: `${o.median}%`, sub: 'median', color: '#0d9488', icon: <Scale size={16} /> },
+      { label: 'सबसे ज़्यादा अंक', hi: 'स्कूल में सबसे ऊँचा', value: `${o.max}%`, sub: '', color: '#059669', icon: <Award size={16} /> },
+      { label: 'बीच का बच्चा', hi: 'आधे बच्चे इससे ऊपर (median)', value: `${o.median}%`, sub: '', color: '#0d9488', icon: <Scale size={16} /> },
     ]),
+    { label: 'अंक दर्ज', hi: 'UDISE+ में जिनके अंक हैं', value: fmt(data.coverage.recorded), sub: `${fmt(data.coverage.total)} में से`, color: '#0284c7', icon: <Database size={16} /> },
   ];
-  const groupSub = { top: `${o.cutoff}% or more`, middle: `${o.avg}% to ${o.cutoff}%`, below: `under ${o.avg}%` };
+  const groupSub = { top: `${o.cutoff}% या ज़्यादा`, middle: `${o.avg}% से ${o.cutoff}%`, below: `${o.avg}% से कम` };
 
   return (
-    <section className="smr-summary" aria-label="Summary">
+    <section className="smr-summary" aria-label="सारांश" lang="hi">
       <div className="smr-sum-avg">
-        <span className="smr-sum-label">School average</span>
+        <span className="smr-sum-label">स्कूल का औसत</span>
         <div className="smr-sum-big">{o.avg}<small>%</small></div>
-        <span className="smr-sum-caption" lang="hi">{fmt(o.n)} बच्चों का औसत, {data.exam} परीक्षा</span>
+        <span className="smr-sum-caption">{fmt(o.n)} बच्चों का औसत, {data.exam} परीक्षा</span>
         <ul className="smr-sum-compare">
-          {compare.map(([k, hi, v]) => (
+          {compare.map(([k, v]) => (
             <li key={k}>
-              <span>{k} <small lang="hi">{hi}</small></span>
+              <span>{k}</span>
               <b>{v}%</b>
               <Delta value={diff(o.avg, v)} />
             </li>
@@ -250,28 +310,36 @@ function Summary({ data }) {
       </div>
 
       <div className="smr-sum-groups">
-        <span className="smr-sum-label">Students in three groups</span>
+        <span className="smr-sum-label">बच्चे तीन समूहों में</span>
         <GroupBar groups={g} height={10} labels={false} />
         <div className="smr-sum-tiles">
           {['top', 'middle', 'below'].map((k) => (
-            <div key={k} className="smr-sum-tile" style={{ '--c': GROUP[k].color }}>
-              <span className="smr-sum-tile-name"><i aria-hidden="true" />{k === 'middle' ? 'Between' : GROUP[k].label}</span>
-              <b>{fmt(g[k].count)}</b>
-              <span className="smr-sum-tile-sub">{groupSub[k]}, {g[k].pct}%</span>
-              <span className="smr-sum-tile-hi" lang="hi">{GROUP[k].hi}</span>
-            </div>
+            <button key={k} type="button" className="smr-sum-tile" style={{ '--c': GROUP[k].color }} onClick={() => onOpen(k)}
+              aria-label={`${GROUP[k].name}: ${g[k].count} बच्चे, सूची देखें`}>
+              <span className="smr-sum-tile-name"><i aria-hidden="true" />{GROUP[k].name}</span>
+              <b>{fmt(g[k].count)} <small>बच्चे</small></b>
+              <span className="smr-sum-tile-sub">{groupSub[k]} · {g[k].pct}%</span>
+              <span className="smr-sum-tile-link">सूची देखें</span>
+            </button>
           ))}
         </div>
       </div>
 
       <ul className="smr-sum-side">
-        {side.map((r) => (
-          <li key={r.label} style={{ '--c': r.color }}>
-            <span className="smr-sum-side-icon" aria-hidden="true">{r.icon}</span>
-            <span className="smr-sum-side-text">{r.label}<small lang="hi">{r.hi}</small></span>
-            <span className="smr-sum-side-value"><b>{r.value}</b>{r.sub && <small>{r.sub}</small>}</span>
-          </li>
-        ))}
+        {side.map((r) => {
+          const body = (
+            <>
+              <span className="smr-sum-side-icon" aria-hidden="true">{r.icon}</span>
+              <span className="smr-sum-side-text">{r.label}<small>{r.hi}</small></span>
+              <span className="smr-sum-side-value"><b>{r.value}</b>{r.sub && <small>{r.sub}</small>}</span>
+            </>
+          );
+          return (
+            <li key={r.label} style={{ '--c': r.color }}>
+              {r.list ? <button type="button" className="smr-sum-side-row" onClick={() => onOpen(r.list)}>{body}</button> : <div className="smr-sum-side-row">{body}</div>}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -280,6 +348,13 @@ function Summary({ data }) {
 function Report({ data }) {
   const [showAbout, setShowAbout] = useState(false);
   const [allFindings, setAllFindings] = useState(false);
+  const [list, setList] = useState('below');
+  const [listCls, setListCls] = useState('ALL');
+  const openList = (k, c = 'ALL') => {
+    setList(k);
+    setListCls(c);
+    requestAnimationFrame(() => goTo('smr-lists'));
+  };
   const o = data.overall;
   const g = o.groups;
   const bm = data.benchmark;
@@ -307,11 +382,18 @@ function Report({ data }) {
     ['District', 'ज़िला', bm.district],
     ['State', 'राज्य', bm.state],
   ].filter(([, , v]) => v != null);
+  const advice = {
+    top: 'आगे बढ़ाएँ: ओलंपियाड, छात्रवृत्ति परीक्षाएँ, और कमज़ोर साथियों को पढ़ाने (peer tutor) की ज़िम्मेदारी दें।',
+    middle: 'अच्छा कर रहे हैं। थोड़े अतिरिक्त अभ्यास से इनमें से कई टॉप समूह में आ सकते हैं।',
+    below: 'सबसे ज़्यादा मदद चाहिए: छोटे समूह में दोबारा पढ़ाएँ और हर महीने प्रगति देखें।',
+  };
   const benchMax = Math.max(1, ...benchRows.map(([, , v]) => v));
 
   return (
     <>
-      <Summary data={data} />
+      <Verdict data={data} onOpen={openList} />
+      <Summary data={data} onOpen={openList} />
+      <SectionNav hasGrowth={Boolean(gr && gr.matched > 0)} />
 
       <div className="si-intro" lang="hi">
         <Info size={16} aria-hidden="true" />
@@ -330,23 +412,6 @@ function Report({ data }) {
       <section className="si-findings">
         <header><h3>मुख्य बातें और क्या करें <span>Key findings</span></h3></header>
         <ul className={`si-findings-list ${allFindings ? 'all' : ''}`}>
-          <Finding tone={g.below.pct > 50 ? 'warn' : 'info'} icon={<TrendingDown size={18} />}
-            action="इन बच्चों की कक्षावार सूची नीचे है। हर कक्षा में इनके लिए अतिरिक्त अभ्यास और दोहराई (revision) की योजना बनाएँ।">
-            <b>{fmt(g.below.count)} बच्चे ({g.below.pct}%)</b> स्कूल औसत {o.avg}% से नीचे हैं। इनका औसत {g.below.avg}% है।
-          </Finding>
-          {vsBlock != null && (
-            <Finding tone={vsBlock < -2 ? 'bad' : vsBlock > 2 ? 'good' : 'info'} icon={<Scale size={18} />}
-              action={vsBlock < -2 ? 'ब्लॉक के अच्छे स्कूलों से पढ़ाने के तरीके सीखें और नीचे कक्षावार तालिका में सबसे पीछे वाली कक्षा पर पहले ध्यान दें।' : 'यह स्तर बनाए रखें और कमज़ोर कक्षाओं पर ध्यान दें।'}>
-              स्कूल का औसत <b>{o.avg}%</b> है, ब्लॉक का {bm.block}%: यानी स्कूल ब्लॉक से <b>{Math.abs(vsBlock)} अंक {vsBlock < 0 ? 'पीछे' : 'आगे'}</b> है।
-            </Finding>
-          )}
-          {o.below33 > 0 ? (
-            <Finding tone="bad" icon={<AlertTriangle size={18} />} action="इन बच्चों के लिए तुरंत उपचारात्मक (remedial) कक्षाएँ शुरू करें और अभिभावकों से बात करें। सूची नीचे 'Below 33%' में है।">
-              <b>{fmt(o.below33)} बच्चों</b> के 33% से कम अंक आए।
-            </Finding>
-          ) : (
-            <Finding tone="good" icon={<Award size={18} />}>कोई भी बच्चा <b>33% से नीचे नहीं</b> है।</Finding>
-          )}
           {weakest && weakest.avg < weakest.area.block && (
             <Finding tone="warn" icon={<Layers size={18} />} action={`${weakest.label} के शिक्षकों के साथ बैठक करें और इस कक्षा के कमज़ोर बच्चों की सूची देखें।`}>
               सबसे ज़्यादा पीछे <b>{weakest.label}</b> है: औसत {weakest.avg}%, जबकि ब्लॉक में इसी कक्षा का {weakest.area.block}%।
@@ -359,7 +424,7 @@ function Report({ data }) {
           )}
           {gr && gr.matched > 0 && (
             <Finding tone={gr.declined > gr.improved ? 'warn' : 'good'} icon={gr.declined > gr.improved ? <TrendingDown size={18} /> : <TrendingUp size={18} />}
-              action={gr.bigFall > 0 ? `जिन ${fmt(gr.bigFall)} बच्चों के 10 या ज़्यादा अंक गिरे, उनकी सूची 'Big fall' में है। उनसे और उनके अभिभावकों से कारण पूछें।` : undefined}>
+              action={gr.bigFall > 0 ? `जिन ${fmt(gr.bigFall)} बच्चों के 10 या ज़्यादा अंक गिरे, उनकी सूची '10+ अंक गिरे' में है। उनसे और उनके अभिभावकों से कारण पूछें।` : undefined}>
               वही {fmt(gr.matched)} बच्चे: पिछले साल औसत {gr.prevAvg}%, इस साल {gr.nowAvg}%। <b>{fmt(gr.improved)} के अंक बढ़े</b>, <b>{fmt(gr.declined)} के घटे</b>।
             </Finding>
           )}
@@ -373,37 +438,53 @@ function Report({ data }) {
               {attHigh.label.replace('days or more', 'या ज़्यादा दिन').replace('days', 'दिन')} आने वाले बच्चों का औसत <b>{attHigh.avg}%</b>, जबकि {attLow.label.replace('Under', 'से कम').replace('days', 'दिन')} वालों का <b>{attLow.avg}%</b>।
             </Finding>
           )}
+          <Finding tone={g.below.pct > 50 ? 'warn' : 'info'} icon={<TrendingDown size={18} />}
+            action="इन बच्चों की कक्षावार सूची नीचे है। हर कक्षा में इनके लिए अतिरिक्त अभ्यास और दोहराई (revision) की योजना बनाएँ।">
+            <b>{fmt(g.below.count)} बच्चे ({g.below.pct}%)</b> स्कूल औसत {o.avg}% से नीचे हैं। इनका औसत {g.below.avg}% है।
+          </Finding>
+          {vsBlock != null && (
+            <Finding tone={vsBlock < -2 ? 'bad' : vsBlock > 2 ? 'good' : 'info'} icon={<Scale size={18} />}
+              action={vsBlock < -2 ? 'ब्लॉक के अच्छे स्कूलों से पढ़ाने के तरीके सीखें और नीचे कक्षावार तालिका में सबसे पीछे वाली कक्षा पर पहले ध्यान दें।' : 'यह स्तर बनाए रखें और कमज़ोर कक्षाओं पर ध्यान दें।'}>
+              स्कूल का औसत <b>{o.avg}%</b> है, ब्लॉक का {bm.block}%: यानी स्कूल ब्लॉक से <b>{Math.abs(vsBlock)} अंक {vsBlock < 0 ? 'पीछे' : 'आगे'}</b> है।
+            </Finding>
+          )}
+          {o.below33 > 0 ? (
+            <Finding tone="bad" icon={<AlertTriangle size={18} />} action="इन बच्चों के लिए तुरंत उपचारात्मक (remedial) कक्षाएँ शुरू करें और अभिभावकों से बात करें। सूची नीचे '33% से कम' में है।">
+              <b>{fmt(o.below33)} बच्चों</b> के 33% से कम अंक आए।
+            </Finding>
+          ) : (
+            <Finding tone="good" icon={<Award size={18} />}>कोई भी बच्चा <b>33% से नीचे नहीं</b> है।</Finding>
+          )}
         </ul>
         <button type="button" className="si-link si-findings-more" onClick={() => setAllFindings((v) => !v)} aria-expanded={allFindings}>
           {allFindings ? 'कम दिखाएँ' : 'सभी बातें देखें'}
         </button>
       </section>
 
-      <SectionCard icon={<Target size={18} />} title="Three groups of students" color={TOP}
-        subtitle={`Top 5% (${o.cutoff}% or more), between the average and the top, and below the school average of ${o.avg}%`}>
-        <GroupBar groups={g} />
+      <div id="smr-groups" className="smr-anchor">
+      <SectionCard icon={<Target size={18} />} title="तीन समूह: हर समूह के लिए क्या करें" color={TOP}
+        subtitle={`Top 5% (${o.cutoff}% or more), between average and top, and below the school average of ${o.avg}%`}>
         <div className="smr-groups">
           {['top', 'middle', 'below'].map((k) => (
-            <div key={k} className="smr-group" style={{ '--c': GROUP[k].color }}>
+            <div key={k} className="smr-group" style={{ '--c': GROUP[k].color }} lang="hi">
               <div className="smr-group-head">
-                <span>{GROUP[k].label}</span>
-                <small lang="hi">{GROUP[k].hi}</small>
+                <span>{GROUP[k].name}</span>
+                <small>{GROUP[k].hi}</small>
               </div>
-              <div className="smr-group-value">{fmt(g[k].count)} <small>students ({g[k].pct}%)</small></div>
+              <div className="smr-group-value">{fmt(g[k].count)} <small>बच्चे ({g[k].pct}%)</small></div>
               <dl>
-                <div><dt>Average</dt><dd>{num(g[k].avg)}</dd></div>
-                <div><dt>Range</dt><dd>{g[k].count ? `${g[k].min}–${g[k].max}%` : '—'}</dd></div>
+                <div><dt>औसत</dt><dd>{num(g[k].avg)}</dd></div>
+                <div><dt>अंक</dt><dd>{g[k].count ? `${g[k].min}–${g[k].max}%` : '—'}</dd></div>
               </dl>
-              <p lang="hi">
-                {k === 'top' && 'इन्हें आगे बढ़ाएँ: ओलंपियाड, छात्रवृत्ति परीक्षाएँ और कक्षा में साथियों की मदद (peer tutor) की ज़िम्मेदारी दें।'}
-                {k === 'middle' && 'ये अच्छा कर रहे हैं। थोड़े अतिरिक्त अभ्यास से इनमें से कई टॉप समूह में आ सकते हैं।'}
-                {k === 'below' && 'इन्हें सबसे ज़्यादा मदद चाहिए: छोटे समूह में दोबारा पढ़ाएँ और हर महीने प्रगति देखें।'}
-              </p>
+              <p><b>क्या करें:</b> {advice[k]}</p>
+              <button type="button" className="smr-act" style={{ '--c': GROUP[k].color }} onClick={() => openList(k)} disabled={!g[k].count}>
+                सूची देखें ({fmt(g[k].count)})
+              </button>
             </div>
           ))}
         </div>
 
-        <h4 className="smr-subhead">How the marks are spread</h4>
+        <h4 className="smr-subhead" lang="hi">अंक किस सीमा में आए <small>How the marks are spread</small></h4>
         <ResponsiveContainer width="100%" height={230}>
           <BarChart data={data.bands} margin={{ top: 22, right: 8, left: -12, bottom: 0 }}>
             <CartesianGrid {...gridProps} />
@@ -418,14 +499,15 @@ function Report({ data }) {
         </ResponsiveContainer>
         <Help>हर खंभा बताता है कि कितने बच्चों के अंक उस सीमा में आए। बाईं ओर (लाल/नारंगी) जितने ज़्यादा बच्चे, उतनी ज़्यादा मदद की ज़रूरत।</Help>
       </SectionCard>
+      </div>
 
-      <div className="smr-two">
-        <SectionCard icon={<Scale size={18} />} title="School vs block, district and state" color={TOP}
-          subtitle={`Average marks, ${data.exam} exam`}>
+      <div className="smr-two smr-anchor" id="smr-compare">
+        <SectionCard icon={<Scale size={18} />} title="ब्लॉक, ज़िले और राज्य से तुलना" color={TOP}
+          subtitle={`School vs block, district and state: average marks, ${data.exam} exam`}>
           <div className="smr-bench">
             {benchRows.map(([k, hi, v]) => (
               <div key={k} className="smr-bench-row">
-                <span className="smr-bench-label">{k}<small lang="hi">{hi}</small></span>
+                <span className="smr-bench-label" lang="hi">{hi}</span>
                 <span className="smr-bench-track">
                   <span style={{ width: `${(v / benchMax) * 100}%`, background: AREA[k] }} />
                 </span>
@@ -436,7 +518,7 @@ function Report({ data }) {
           <Help>आपका स्कूल (गहरा हरा) बाकी पट्टियों से छोटा है तो स्कूल का औसत उस क्षेत्र से कम है।</Help>
         </SectionCard>
 
-        <SectionCard icon={<CalendarCheck size={18} />} title="Attendance and marks" color={TOP}
+        <SectionCard icon={<CalendarCheck size={18} />} title="उपस्थिति और अंक" color={TOP}
           subtitle="Average marks by days attended last year">
           {attKnown.length ? (
             <ResponsiveContainer width="100%" height={210}>
@@ -450,53 +532,73 @@ function Report({ data }) {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-          ) : <ChartEmpty height={210}>Attendance is not recorded for these students.</ChartEmpty>}
+          ) : <ChartEmpty height={210}>इन बच्चों की उपस्थिति दर्ज नहीं है।</ChartEmpty>}
           <Help>पिछले साल कितने दिन स्कूल आए और कितने अंक आए। आमतौर पर ज़्यादा उपस्थिति वाले बच्चों के अंक भी ज़्यादा होते हैं।</Help>
         </SectionCard>
       </div>
 
-      <SectionCard icon={<Layers size={18} />} title="Class-wise benchmark" color={TOP}
-        subtitle="Each class split into its own top 5%, middle and below-average groups, and compared with the same class in the block and state">
-        <TableContainer className="smr-table">
+      <div id="smr-classes" className="smr-anchor">
+      <SectionCard icon={<Layers size={18} />} title="कक्षावार: कौन सी कक्षा पीछे है" color={TOP}
+        subtitle="Class-wise benchmark: each class against the same class in the block, split into its own three groups">
+        <div className="smr-legend" lang="hi">
+          <span><i className="bar" /> स्कूल का औसत</span>
+          <span><i className="tick" /> ब्लॉक का औसत</span>
+          {['top', 'middle', 'below'].map((k) => <span key={k}><i style={{ background: GROUP[k].color }} /> {GROUP[k].name}</span>)}
+        </div>
+        <TableContainer className="smr-table smr-classtable">
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Class (now)</TableCell>
-                <TableCell align="right">Students</TableCell>
-                <TableCell align="right">Average</TableCell>
-                <TableCell align="right">vs block</TableCell>
-                <TableCell align="right">Top 5%</TableCell>
-                <TableCell align="right">Between</TableCell>
-                <TableCell align="right">Below avg.</TableCell>
-                <TableCell align="right">Below 33%</TableCell>
-                <TableCell sx={{ width: 90 }}>Split</TableCell>
-                {gr && <TableCell align="right">vs last year</TableCell>}
+                <TableCell>कक्षा</TableCell>
+                <TableCell align="right">बच्चे</TableCell>
+                <TableCell sx={{ minWidth: 170 }}>औसत अंक</TableCell>
+                <TableCell align="right">ब्लॉक से</TableCell>
+                <TableCell sx={{ minWidth: 150 }}>टॉप · बीच · नीचे</TableCell>
+                <TableCell align="right">33% से कम</TableCell>
+                {gr && <TableCell align="right">पिछले साल से</TableCell>}
+                <TableCell />
               </TableRow>
             </TableHead>
             <TableBody>
-              {classRows.map((c) => (
-                <TableRow key={c.cls} hover>
-                  <TableCell><b>{c.label}</b></TableCell>
-                  <TableCell align="right">{fmt(c.count)}</TableCell>
-                  <TableCell align="right"><b>{c.avg}%</b><div className="si-sub">block {num(c.area?.block)}, state {num(c.area?.state)}</div></TableCell>
-                  <TableCell align="right"><Delta value={diff(c.avg, c.area?.block)} /></TableCell>
-                  <TableCell align="right">{fmt(c.groups.top.count)}<div className="si-sub">{c.cutoff}%+</div></TableCell>
-                  <TableCell align="right">{fmt(c.groups.middle.count)}</TableCell>
-                  <TableCell align="right">{fmt(c.groups.below.count)}<div className="si-sub">under {c.avg}%</div></TableCell>
-                  <TableCell align="right" style={{ color: c.below33 ? FAIL : undefined, fontWeight: c.below33 ? 800 : 400 }}>{fmt(c.below33)}</TableCell>
-                  <TableCell><GroupBar groups={c.groups} height={14} labels={false} /></TableCell>
-                  {gr && <TableCell align="right">{c.growthN ? <Delta value={c.growth} /> : '—'}</TableCell>}
-                </TableRow>
-              ))}
+              {classRows.map((c) => {
+                const behind = c.area?.block != null && c.avg < c.area.block - 2;
+                return (
+                  <TableRow key={c.cls} hover className={behind ? 'smr-behind' : undefined}>
+                    <TableCell><b>{c.label}</b></TableCell>
+                    <TableCell align="right">{fmt(c.count)}</TableCell>
+                    <TableCell>
+                      <div className="smr-avgcell" title={`School ${c.avg}%, block ${num(c.area?.block)}, state ${num(c.area?.state)}`}>
+                        <b>{c.avg}%</b>
+                        <span className="smr-avgbar">
+                          <i style={{ width: `${Math.min(100, c.avg)}%` }} />
+                          {c.area?.block != null && <em style={{ left: `${Math.min(100, c.area.block)}%` }} />}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell align="right"><Delta value={diff(c.avg, c.area?.block)} /></TableCell>
+                    <TableCell>
+                      <GroupBar groups={c.groups} height={10} labels={false} />
+                      <span className="smr-split-n">
+                        <b style={{ color: TOP }}>{fmt(c.groups.top.count)}</b> · <b style={{ color: '#3d8f84' }}>{fmt(c.groups.middle.count)}</b> · <b style={{ color: '#c2570c' }}>{fmt(c.groups.below.count)}</b>
+                      </span>
+                    </TableCell>
+                    <TableCell align="right" style={{ color: c.below33 ? FAIL : '#94a3b8', fontWeight: c.below33 ? 800 : 400 }}>{fmt(c.below33)}</TableCell>
+                    {gr && <TableCell align="right">{c.growthN ? <Delta value={c.growth} /> : '—'}</TableCell>}
+                    <TableCell align="right">
+                      <button type="button" className="si-link smr-rowlink" onClick={() => openList('below', c.cls)} lang="hi">कमज़ोर बच्चे</button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </TableContainer>
         <Help>
-          "Class (now)" वह कक्षा है जिसमें बच्चा आज पढ़ रहा है; अंक उसकी पिछली कक्षा की {data.exam} की परीक्षा के हैं।
-          हर कक्षा के समूह उसी कक्षा के औसत और टॉप 5% से बने हैं।
+          कक्षा वह है जिसमें बच्चा आज पढ़ रहा है; अंक उसकी पिछली कक्षा की {data.exam} की परीक्षा के हैं।
+          हल्की लाल पंक्ति = ब्लॉक से 2 से ज़्यादा अंक पीछे। "कमज़ोर बच्चे" दबाकर उस कक्षा के औसत से नीचे वाले बच्चों की सूची देखें।
         </Help>
 
-        <h4 className="smr-subhead">Average marks by class</h4>
+        <h4 className="smr-subhead" lang="hi">कक्षावार औसत: स्कूल, ब्लॉक और राज्य <small>Average marks by class</small></h4>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={classChart} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
             <CartesianGrid {...gridProps} />
@@ -506,11 +608,13 @@ function Report({ data }) {
             {['School', 'Block', 'State'].map((k) => <Bar key={k} dataKey={k} fill={AREA[k]} radius={[5, 5, 0, 0]} maxBarSize={26} />)}
           </BarChart>
         </ResponsiveContainer>
-        <div className="sdx-legend">{['School', 'Block', 'State'].map((k) => <span key={k}><i style={{ background: AREA[k] }} />{k}</span>)}</div>
+        <div className="sdx-legend" lang="hi">{[['School', 'स्कूल'], ['Block', 'ब्लॉक'], ['State', 'राज्य']].map(([k, l]) => <span key={k}><i style={{ background: AREA[k] }} />{l}</span>)}</div>
       </SectionCard>
+      </div>
 
       {gr && gr.matched > 0 && (
-        <SectionCard icon={<TrendingUp size={18} />} title="Did the same students do better?" color={TOP}
+        <div id="smr-growth" className="smr-anchor">
+        <SectionCard icon={<TrendingUp size={18} />} title="क्या वही बच्चे पिछले साल से आगे बढ़े?" color={TOP}
           subtitle={`${fmt(gr.matched)} students found in both years: ${gr.prevExam} exam vs ${data.exam} exam`}>
           <div className="smr-growth">
             <div className="smr-growth-avg">
@@ -521,9 +625,9 @@ function Report({ data }) {
             </div>
             <div className="si-move">
               {[
-                ['up', 'Marks went up', 'अंक बढ़े (3+)', gr.improved, <ArrowUpRight key="u" size={15} />],
-                ['same', 'About the same', 'लगभग वही', gr.same, <Minus key="s" size={15} />],
-                ['down', 'Marks went down', 'अंक घटे (3+)', gr.declined, <ArrowDownRight key="d" size={15} />],
+                ['up', 'अंक बढ़े', '3 या ज़्यादा अंक', gr.improved, <ArrowUpRight key="u" size={15} />],
+                ['same', 'लगभग वही', '3 अंक से कम बदलाव', gr.same, <Minus key="s" size={15} />],
+                ['down', 'अंक घटे', '3 या ज़्यादा अंक', gr.declined, <ArrowDownRight key="d" size={15} />],
               ].map(([k, l, hi, n, icon]) => (
                 <div key={k} className="si-move-row">
                   <div className="si-move-label"><b>{icon} {l}</b><span lang="hi">{hi}</span></div>
@@ -535,28 +639,30 @@ function Report({ data }) {
             </div>
           </div>
           <div className="smr-chips">
-            <Pill color="#059669">{fmt(gr.bigGain)} rose by 10+ marks</Pill>
-            <Pill color="#be123c">{fmt(gr.bigFall)} fell by 10+ marks</Pill>
-            {gr.stuckBelow33 > 0 && <Pill color={FAIL}>{fmt(gr.stuckBelow33)} below 33% both years</Pill>}
-            {gr.newAdmissionsWithoutPrev > 0 && <Pill color="#64748b">{fmt(gr.newAdmissionsWithoutPrev)} without last year's marks</Pill>}
+            <Pill color="#059669">{fmt(gr.bigGain)} के 10+ अंक बढ़े</Pill>
+            <Pill color="#be123c">{fmt(gr.bigFall)} के 10+ अंक गिरे</Pill>
+            {gr.stuckBelow33 > 0 && <Pill color={FAIL}>{fmt(gr.stuckBelow33)} दोनों साल 33% से कम</Pill>}
+            {gr.newAdmissionsWithoutPrev > 0 && <Pill color="#64748b">{fmt(gr.newAdmissionsWithoutPrev)} के पिछले साल के अंक नहीं मिले</Pill>}
+            {gr.bigFall > 0 && <button type="button" className="smr-act" style={{ '--c': '#be123c' }} onClick={() => openList('fall')} lang="hi">गिरावट वाले बच्चों की सूची</button>}
           </div>
           <Help>हर बच्चे के इस साल के अंकों की तुलना उसी बच्चे के पिछले साल के अंकों से की गई है (PEN से मिलाकर), चाहे वह पिछले साल किसी और स्कूल में रहा हो।</Help>
         </SectionCard>
+        </div>
       )}
 
-      <div className="smr-two">
+      <div className="smr-two smr-anchor" id="smr-gender">
         {[['Boys and girls', data.byGender, 'लड़के और लड़कियाँ'], ['Social category', data.byCategory, 'सामाजिक वर्ग']].map(([t, rows, hi]) => (
-          <SectionCard key={t} icon={<Users size={18} />} title={t} subtitle={hi} color={TOP}>
+          <SectionCard key={t} icon={<Users size={18} />} title={hi} subtitle={t} color={TOP}>
             <TableContainer className="smr-table">
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Group</TableCell>
-                    <TableCell align="right">Students</TableCell>
-                    <TableCell align="right">Average</TableCell>
-                    <TableCell align="right">75%+</TableCell>
-                    <TableCell align="right">Below 33%</TableCell>
-                    <TableCell align="right">Top 5%</TableCell>
+                    <TableCell>समूह</TableCell>
+                    <TableCell align="right">बच्चे</TableCell>
+                    <TableCell align="right">औसत</TableCell>
+                    <TableCell align="right">75%+ वाले</TableCell>
+                    <TableCell align="right">33% से कम</TableCell>
+                    <TableCell align="right">टॉप 5% में</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -577,7 +683,9 @@ function Report({ data }) {
         ))}
       </div>
 
-      <StudentLists data={data} />
+      <div id="smr-lists" className="smr-anchor">
+        <StudentLists data={data} list={list} setList={setList} cls={listCls} setCls={setListCls} />
+      </div>
 
       <p className="si-foot">
         <Database size={13} />
